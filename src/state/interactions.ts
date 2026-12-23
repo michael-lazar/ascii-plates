@@ -644,7 +644,7 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
 
     case "stampGrab":
       store.set({ drag: null });
-      store.grabStamp(drag.rect, drag.cut, info.cell);
+      store.grabStamp(drag.rect, drag.cut, info.cell, !drag.strayed);
       return;
 
     case "move": {

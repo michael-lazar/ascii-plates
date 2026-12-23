@@ -22,8 +22,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- The Stamp refuses a pick-up whose cells all show nothing (empty, or a plain space with no background), keeping what it held and saying why in the status bar (see https://claude.ai/artifact/S9UuBiHjWfBcECch5Xb5Ks). Open: the rule, whether a refusal keeps a loaded stamp, trimming empty edges, the outline over empty cells, and the message wording.
-
 
 ## Parked Issues
 

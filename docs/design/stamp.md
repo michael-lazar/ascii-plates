@@ -42,11 +42,18 @@ PabloDraw move a block by floating it and erasing the source.
 - **Empty.** A dashed box round the cell under the pointer, round the
   whole glyph over either half of a wide one, as the Dropper's outline is.
 - **Click** takes one cell. On either half of a wide glyph it takes the
-  whole glyph.
+  whole glyph. A click on a cell that shows nothing (empty, or a plain
+  space with no background, the cells Transparent skips) is refused: the
+  stamp keeps whatever it held, a cut lifts nothing, and the status bar
+  says _Nothing to pick up_. Under Transparent an empty stamp would land
+  nothing and the tool would still look loaded. A space with a
+  background, or a line through or under it, is taken.
 - **Drag** takes exactly the box dragged, by Copy's rule (`copySelection`):
   a wide glyph comes only when both halves are inside, and one an edge
   cuts through is left where it is, neither copied nor cut. The box is not
-  widened to whole glyphs.
+  widened to whole glyphs. A drag is taken even when every cell in it is
+  empty: refusing that too was offered, and turned down in favor of
+  refusing only the click (https://claude.ai/artifact/S9UuBiHjWfBcECch5Xb5Ks).
 - **Copy or Cut.** A switch on the bar, captioned _Pick up_, with
   segments _Copy_ and _Cut_. Holding Alt shows the other segment pressed
   for as long as it is held, and a grab made then does that. So Alt-drag
@@ -85,6 +92,7 @@ PabloDraw move a block by floating it and erasing the source.
 | Hint | Click or drag to pick up cells |
 | Message once picked up | Click to stamp, or press Esc to clear the stamp |
 | Message while cut cells are held | Click to place the cells. Press Esc to cancel or Delete to remove them. |
+| Message when a click finds nothing | Nothing to pick up |
 | Switch | _Pick up:_ Copy, Cut. Tooltips _Copy the cells_ and _Cut the cells_ |
 | Command | Cancel, tooltip _Clear the stamp (Esc)_, or _Put the cells back (Esc)_ while cut cells are held |
 | Undo labels | Stamp, Move cells |

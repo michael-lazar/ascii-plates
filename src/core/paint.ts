@@ -601,8 +601,11 @@ function isBlank(cell: Cell): boolean {
   return isBlankGlyph(cell.char, attrsOf(cell));
 }
 
-/** A blank with no background either, which Transparent lets the layer show through. */
-function showsNothing(cell: Cell): boolean {
+/**
+ * A blank with no background either, which Transparent lets the layer
+ * show through, and which a click with the Stamp will not pick up.
+ */
+export function showsNothing(cell: Cell): boolean {
   return isBlank(cell) && cell.bg === COLOR_INHERIT;
 }
 

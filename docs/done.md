@@ -6,6 +6,23 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **A click with the Stamp on nothing picks up nothing.** It used to
+  load a stamp of one empty cell, which under Transparent, the default,
+  landed nothing while the tool looked loaded, and under Over only did
+  what Erase does. Now a click whose glyph shows nothing (`showsNothing`,
+  the test Transparent skips by, exported from `src/core/paint.ts`) is
+  refused in `grabStamp`: the stamp keeps what it held, a cut lifts
+  nothing and makes no step, and the status bar says _Nothing to pick
+  up_ (`STAMP_NOTHING_MESSAGE`), worded as _Nothing selected_ and
+  _Nothing to undo_ are. A drag is taken however empty, since its empty
+  cells hold a block's shape and Over lands them. Refusing an all-empty
+  drag too, a message naming the layer the cells are on, trimming empty
+  edges and dropping the outline over empty cells were offered in
+  https://claude.ai/artifact/S9UuBiHjWfBcECch5Xb5Ks and not chosen.
+  Photoshop refuses Copy and Define Brush on an empty selection (from
+  memory). This app's Copy still copies empty cells, left alone since an
+  empty paste can be cancelled.
+
 - **The canvas has its own pointers, and they say what a held key does.**
   Alt with a painting tool changed only the outline, so it was easy to
   miss. The inventory (https://claude.ai/artifact/BvWrKKN17saNDbuk1CPBak)

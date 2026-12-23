@@ -86,7 +86,11 @@ Empty, it outlines the glyph under the pointer, both cells of a wide one.
 Click to pick up that glyph whole, from either half, or drag to pick up
 exactly the box dragged over, from the active layer: a wide character
 is taken only when both its halves are inside, and one the box's edge
-cuts through is left where it is, as Copy leaves it. Then click to lay
+cuts through is left where it is, as Copy leaves it. A click on a cell
+that shows nothing on the active layer (empty, or a plain space with no
+background) picks up nothing: the stamp stays as it was and the status
+bar says _Nothing to pick up_. A drag is taken even if all of it is
+empty. Then click to lay
 the block, held by its middle as the brush's nib is (leaning down and
 right where it has no middle), and drag to lay it again once per block,
 on a lattice from where the drag began, so a drag tiles it. It lands by

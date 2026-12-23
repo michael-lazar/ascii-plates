@@ -121,6 +121,9 @@ export const PASTE_HINT = "Drag to move the selection. Press Enter to place it o
  */
 export const STAMP_LOADED_HINT = "Click to stamp, or press Esc to clear the stamp";
 
+/** What the Stamp says when a click on a cell that shows nothing is refused. */
+export const STAMP_NOTHING_MESSAGE = "Nothing to pick up";
+
 /**
  * What the Spline tool says as a spline is begun, said once as PASTE_HINT
  * is: how it ends is not on the canvas, and the bar's Cancel and Finish

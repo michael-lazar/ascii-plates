@@ -94,6 +94,7 @@ import {
   paintCell,
   recolorSelection,
   setSelectionAttr,
+  showsNothing,
   stampGrid,
 } from "@/core/paint";
 import {
@@ -204,6 +205,7 @@ import {
   SPLINE_DRAWING_HINT,
   STAMP_LIFTED_HINT,
   STAMP_LOADED_HINT,
+  STAMP_NOTHING_MESSAGE,
   type StampPick,
   stampHold,
   type TextStylesDraft,
@@ -1346,12 +1348,22 @@ export class EditorStore {
    * layer and holds them under the pointer, at `pointer`, in a stroke that
    * stays open until a click sets them down, so the cut and the landing
    * are one step. Esc puts them back.
+   *
+   * A `click` on a glyph that shows nothing is refused, leaving the stamp
+   * as it was: under Transparent an empty stamp lands nothing, so the
+   * tool would look loaded and do nothing. A drag is always taken, empty
+   * or not, since its empty cells keep a block's shape and Over lands
+   * them.
    */
-  grabStamp(rect: Rect, cut: boolean, pointer: Point): void {
+  grabStamp(rect: Rect, cut: boolean, pointer: Point, click = false): void {
     const { plate } = this.state;
     const selection = rectSelection(rect, plate.width, plate.height);
     if (!selection) return;
     const grid = copySelection(plate, plate.activeLayerId, selection);
+    if (click && gridShowsNothing(grid)) {
+      this.setMessage(STAMP_NOTHING_MESSAGE);
+      return;
+    }
     if (!cut) {
       this.set({ stamp: grid, stampFromChar: false, message: STAMP_LOADED_HINT });
       return;
@@ -3952,3 +3964,13 @@ function clampPoint(point: Point, plate: Plate): Point {
 }
 
 export const store = new EditorStore();
+
+/** Whether every cell of a grid shows nothing, as a click with the Stamp tests it. */
+function gridShowsNothing(grid: Grid): boolean {
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
+      if (!showsNothing(getCell(grid, x, y))) return false;
+    }
+  }
+  return true;
+}

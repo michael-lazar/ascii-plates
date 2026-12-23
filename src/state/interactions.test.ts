@@ -801,6 +801,41 @@ describe("stamp tool", () => {
     expect(row(store, 2)).toBe("....de..");
   });
 
+  it("will not pick up a cell that shows nothing with a click", () => {
+    const store = setup(8, 2);
+    put(store, 0, 0, ["x"]);
+    store.setTool("stamp");
+    click(store, 3, 0);
+    expect(store.getState().stamp).toBeNull();
+    expect(store.getState().message).toBe("Nothing to pick up");
+    // Nor cut one: nothing lifts and no step is made.
+    click(store, 3, 0, { altKey: true });
+    expect(store.getState().floating).toBeNull();
+    expect(store.canUndo).toBe(false);
+    // With a stamp loaded, a refused Alt-click keeps it.
+    click(store, 0, 0);
+    click(store, 3, 1, { altKey: true });
+    expect(store.getState().stamp?.width).toBe(1);
+    click(store, 5, 1);
+    expect(row(store, 1)).toBe(".....x..");
+  });
+
+  it("picks up a space with a background, which shows a color", () => {
+    const store = setup(8, 2);
+    setCell(activeLayer(store.getState().plate).grid, 2, 0, { char: " ", fg: 1, bg: 4 });
+    store.setTool("stamp");
+    click(store, 2, 0);
+    expect(store.getState().stamp?.width).toBe(1);
+  });
+
+  it("takes a drag over cells that show nothing", () => {
+    const store = setup(8, 2);
+    store.setTool("stamp");
+    drag(store, [2, 0], [3, 1]);
+    expect(store.getState().stamp?.width).toBe(2);
+    expect(store.getState().stamp?.height).toBe(2);
+  });
+
   it("holds a block by its middle", () => {
     const store = setup(8, 4);
     put(store, 0, 0, ["a", "b", "c"]);
