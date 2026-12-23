@@ -153,6 +153,7 @@ function chrome(overrides: Partial<SplineChrome> = {}): SplineChrome {
     activeId: null,
     activePoint: null,
     editing: false,
+    carried: null,
     pointer: null,
     ...overrides,
   };
@@ -200,6 +201,45 @@ describe("drawSplines", () => {
     drawSplines(ctx, chrome({ editing: true }), context());
     const curve = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.spline);
     expect(curve?.lineWidth).toBe(1);
+  });
+
+  it("draws the guide under the pointer's reach two pixels wide, and the rest as hairlines", () => {
+    // A straight guide, so the pointer is plainly on its line.
+    const straight = createSpline([splinePoint(2, 2), splinePoint(16, 2)]);
+    const ctx = new Recorder();
+    drawSplines(
+      ctx,
+      chrome({ editing: true, splines: [straight], pointer: { x: 9, y: 2 } }),
+      context(),
+    );
+    const curve = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.spline);
+    const underlay = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.splineAlt);
+    expect(curve?.lineWidth).toBe(2);
+    expect(underlay?.lineWidth).toBe(4);
+  });
+
+  it("keeps a guide carried by its line two pixels wide", () => {
+    const base = chrome({ editing: true });
+    const ctx = new Recorder();
+    drawSplines(ctx, { ...base, carried: base.splines[0]!.id }, context());
+    const curve = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.spline);
+    expect(curve?.lineWidth).toBe(2);
+  });
+
+  it("lights nothing of the placed guides while a path is being drawn", () => {
+    const base = chrome({ editing: true });
+    const draft = createSpline([splinePoint(1, 8), splinePoint(6, 9)]);
+    const ctx = new Recorder();
+    // Over a placed guide's first point, where a press would add a point
+    // to the path rather than take hold of it.
+    drawSplines(ctx, { ...base, draft, activeId: draft.id, pointer: { x: 2, y: 2 } }, context());
+    // Only the path's own two points are filled.
+    expect(ctx.inColour(CHROME.spline).filter((op) => op === "fillRect")).toHaveLength(2);
+    expect(
+      ctx.calls
+        .filter((c) => c.op === "stroke" && c.style === CHROME.spline)
+        .map((c) => c.lineWidth),
+    ).toEqual([1, 1, 1]); // the guide, the path and its trailing stretch
   });
 
   it("fills the handles of the active guide and outlines the rest", () => {

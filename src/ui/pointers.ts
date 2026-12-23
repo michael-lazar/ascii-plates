@@ -24,7 +24,13 @@
  * crosshair stands in.
  */
 
-import type { CanvasPointer } from "@/state/interactions";
+import type { CanvasPointer as AnyCanvasPointer } from "@/state/interactions";
+
+/**
+ * The pointers drawn here. The move pointer over a spline's line is the
+ * system's own, as it is over a selection, so it is not one of them.
+ */
+type CanvasPointer = Exclude<AnyCanvasPointer, "move">;
 
 /** The custom property each pointer is set on. */
 export const POINTER_PROPERTY: Record<CanvasPointer, string> = {

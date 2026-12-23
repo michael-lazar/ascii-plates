@@ -3278,7 +3278,20 @@ describe("canvasPointer", () => {
     expect(canvasPointer(store.getState(), keys(true), over(2, 2))).toBe("subtract");
     expect(canvasPointer(store.getState(), keys(true), over(6, 2))).toBe("add");
     expect(canvasPointer(store.getState(), keys(true), over(6, 6))).toBe("cross");
-    expect(canvasPointer(store.getState(), keys(), over(6, 2))).toBe("cross");
+    expect(canvasPointer(store.getState(), keys(), over(6, 2))).toBe("move");
+    expect(canvasPointer(store.getState(), keys(), over(2, 2))).toBe("cross");
+  });
+
+  it("shows the move pointer over a spline's line, but not while one is being drawn", () => {
+    const store = setup(20, 10);
+    store.setTool("spline");
+    const spline = createSpline([splinePoint(2, 2), splinePoint(10, 2)]);
+    store.set({ plate: { ...store.getState().plate, splines: [spline] } });
+    const metrics = at(0, 0).metrics;
+    const over = { px: 60, py: 40, metrics };
+    expect(canvasPointer(store.getState(), keys(), over)).toBe("move");
+    store.startDraft({ x: 15, y: 8 });
+    expect(canvasPointer(store.getState(), keys(), over)).toBe("cross");
   });
 });
 

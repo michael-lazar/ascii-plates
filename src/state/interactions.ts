@@ -1119,7 +1119,7 @@ function pickUp(store: EditorStore, cell: Point): void {
 }
 
 /** Which pointer the canvas shows: see `src/ui/pointers.ts`. */
-export type CanvasPointer = "cross" | "pick" | "add" | "subtract";
+export type CanvasPointer = "cross" | "pick" | "add" | "subtract" | "move";
 
 /**
  * The pointer for what a press here would do, given the keys held.
@@ -1127,7 +1127,9 @@ export type CanvasPointer = "cross" | "pick" | "add" | "subtract";
  * Only keys can be shown ahead of a press; the button is not known until
  * it goes down. So the pointer answers for Alt and Shift: the pipette
  * where a press picks up a cell, and a + or - where it adds to or takes
- * from a selection or a guide. Everything else is the plain crosshair,
+ * from a selection or a guide. The Spline tool's line, which a press
+ * carries whole, shows the move pointer, as a selection does under Select,
+ * and keeps it while carried. Everything else is the plain crosshair,
  * including the Stamp, whose Copy/Cut switch already shows what Alt does.
  * A marquee or lasso being dragged keeps the mark it began with, since
  * that is what it will do when let go.
@@ -1142,6 +1144,7 @@ export function canvasPointer(
   if (drag?.kind === "marquee" || drag?.kind === "lasso") {
     return drag.mode === "add" ? "add" : drag.mode === "subtract" ? "subtract" : "cross";
   }
+  if (drag?.kind === "spline" && drag.grip.kind === "curve") return "move";
   if (drag) return "cross";
   if (PICKS_WITH_ALT.has(tool)) return keys.alt ? "pick" : "cross";
   if (tool === "select" || tool === "lasso") {
@@ -1150,10 +1153,11 @@ export function canvasPointer(
   }
   // As a press would: a path in hand takes every press, and Alt only
   // means anything over a guide.
-  if (tool === "spline" && keys.alt && !state.draft && at) {
+  if (tool === "spline" && !state.draft && at) {
     const view = gridView(at.metrics, state.viewport);
     const grab = splineAt(state.plate.splines, at.px, at.py, view);
-    if (grab) return grab.grip.kind === "point" ? "subtract" : "add";
+    if (grab && keys.alt) return grab.grip.kind === "point" ? "subtract" : "add";
+    if (grab?.grip.kind === "curve") return "move";
   }
   return "cross";
 }

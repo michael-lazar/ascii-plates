@@ -52,8 +52,10 @@ import { pointBounds, rectFromPoints } from "@/core/selection";
 import { type ShapeStyle, shapeRect, shapeStrokePoints } from "@/core/shapes";
 import {
   cellToView,
+  pointAt,
   SPLINE_POINT_SIZE,
   type Spline,
+  type SplineGrab,
   type SplineId,
   splineAt,
   splinePolyline,
@@ -1262,6 +1264,8 @@ export interface SplineChrome {
   activePoint: number | null;
   /** True while the Spline tool is live. */
   editing: boolean;
+  /** The guide being carried whole by a drag on its line, or null. */
+  carried: SplineId | null;
   /**
    * Where the pointer is, in cells, or null when it is away.
    *
@@ -1277,13 +1281,28 @@ export function drawSplines(ctx: Canvas2D, chrome: SplineChrome, context: Previe
   const view = gridView(context.metrics, context.viewport);
 
   // What the pointer is over, which is only ever asked while the tool
-  // that can do anything about it is live.
-  const under = chrome.editing && chrome.pointer ? cellToView(chrome.pointer, view) : null;
-  const hovered = under ? splineAt(all, under.x, under.y, view) : null;
+  // that can do anything about it is live, and not while a drag has hold
+  // of something already. While a path is being drawn every press adds a
+  // point, so nothing answers but its first point, once a press there
+  // would close it.
+  const under =
+    chrome.editing && chrome.pointer && chrome.carried === null
+      ? cellToView(chrome.pointer, view)
+      : null;
+  const hovered = !under
+    ? null
+    : chrome.draft
+      ? closingGrip(chrome.draft, under, view)
+      : splineAt(all, under.x, under.y, view);
+  // The guide a press would take hold of by its line, or the one carried:
+  // drawn heavier, so the reach of a hairline shows before the press.
+  const held = chrome.carried ?? (hovered?.grip.kind === "curve" ? hovered.id : null);
 
   ctx.save();
   ctx.setLineDash([]);
-  for (const spline of all) strokeSpline(ctx, spline, view, chrome.editing);
+  for (const spline of all) {
+    strokeSpline(ctx, spline, view, chrome.editing, spline.id === held);
+  }
 
   // The stretch the next press would add, trailing the pointer. Dashed,
   // because everything in this editor that is still being dragged is.
@@ -1301,6 +1320,14 @@ export function drawSplines(ctx: Canvas2D, chrome: SplineChrome, context: Previe
     }
   }
   ctx.restore();
+}
+
+/** The draft's first point, as a grip, while a press on it would close the path. */
+function closingGrip(draft: Spline, under: Point, view: GridView): SplineGrab | null {
+  if (draft.points.length < 3) return null;
+  return pointAt(draft, under.x, under.y, view) === 0
+    ? { id: draft.id, grip: { kind: "point", index: 0 } }
+    : null;
 }
 
 /** The ruler marks as the canvas draws them. */
@@ -1421,11 +1448,20 @@ function strokeTail(ctx: Canvas2D, samples: Point[], view: GridView): void {
  *
  * A guide is something to judge a composition against, so it has to be
  * the least insistent mark on the canvas: one pixel, at every zoom. The
+ * one exception is `heavy`, two pixels, for the guide the Spline tool's
+ * pointer is over or carrying: a press takes the line from a few pixels
+ * off it, and a hairline gives no sign of that reach until it answers. The
  * white underlay is laid down only while the tool is live -- it is what
  * makes a hairline findable over art of any colour, and it is also extra
  * weight, which is exactly what is not wanted the rest of the time.
  */
-function strokeSpline(ctx: Canvas2D, spline: Spline, view: GridView, editing: boolean): void {
+function strokeSpline(
+  ctx: Canvas2D,
+  spline: Spline,
+  view: GridView,
+  editing: boolean,
+  heavy: boolean,
+): void {
   const samples = splinePolyline(spline);
   if (samples.length < 2) return;
 
@@ -1440,12 +1476,12 @@ function strokeSpline(ctx: Canvas2D, spline: Spline, view: GridView, editing: bo
 
   if (editing) {
     ctx.strokeStyle = CHROME.splineAlt;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = heavy ? 4 : 2;
     trace();
     ctx.stroke();
   }
   ctx.strokeStyle = editing ? CHROME.spline : CHROME.splineIdle;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = heavy ? 2 : 1;
   trace();
   ctx.stroke();
 }

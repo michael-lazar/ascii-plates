@@ -542,6 +542,7 @@ export function CanvasView(): React.ReactElement {
           activeId: state.activeSpline?.id ?? null,
           activePoint: state.activeSpline?.point ?? null,
           editing: state.tool === "spline",
+          carried: drag?.kind === "spline" && drag.grip.kind === "curve" ? drag.id : null,
           pointer: state.splinePointer,
         },
         preview,

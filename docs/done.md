@@ -5929,3 +5929,10 @@ pending, so nothing here needs reading before picking something up.
   does; the bar never closes, and a held key now sinks its button, which
   says the same where it matters. `ToolCommand.primary` is gone.
 
+- **A spline's line answers the pointer.** Under the Spline tool, the
+  guide whose line is in reach of the pointer is drawn 2px wide, and
+  stays so while carried, and the pointer becomes the move pointer there,
+  as over a selection under Select. While a spline is being drawn, points
+  of other guides no longer grow under the pointer, since a press there
+  adds a point; only the path's first point does, once it would close it.
+

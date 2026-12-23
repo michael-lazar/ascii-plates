@@ -300,6 +300,12 @@ The marks:
 - Points: 5px squares, hollow on an inactive spline, filled on the
   active one, filled-and-ringed on the selected point. A corner point
   draws as a diamond, so the flag is visible without selecting it.
+- **Since built:** the guide whose line is under the pointer, or is
+  being carried by it, is drawn 2px over a 4px underlay, and the pointer
+  is the move pointer there (`canvasPointer`). A press takes the line
+  from `SPLINE_CURVE_REACH` pixels off it, and a hairline gave no sign of
+  that reach. While a path is being drawn nothing lights up but its first
+  point, once a press there would close it.
 - Points are drawn **only** while the Spline tool is active. Under every
   other tool a guide is just the curve, which is all you want to see
   while drawing along it.
