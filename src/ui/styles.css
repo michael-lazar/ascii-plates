@@ -446,7 +446,7 @@ body {
 }
 
 .sidebar-switch:active:not(:disabled),
-.sidebar-switch[data-key-pressed]:not(:disabled) {
+.sidebar-switch[data-key-pressed] {
   padding: 1px 4px 0 6px;
   border: 0;
   box-shadow:
@@ -769,7 +769,7 @@ body {
  * the one being clicked along by two pixels, and back on release.
  */
 .tool-options-button:active:not(:disabled),
-.tool-options-button[data-key-pressed]:not(:disabled) {
+.tool-options-button[data-key-pressed] {
   padding: 1px 6px 0 8px;
 }
 
@@ -795,7 +795,7 @@ body {
 
 .tool-options-toggle[aria-pressed="true"],
 .tool-options-toggle:active:not(:disabled),
-.tool-options-toggle[data-key-pressed]:not(:disabled) {
+.tool-options-toggle[data-key-pressed] {
   padding: 1px 6px 0 5px;
 }
 
@@ -1020,7 +1020,7 @@ button {
 }
 
 button:active:not(:disabled),
-button[data-key-pressed]:not(:disabled),
+button[data-key-pressed],
 button[aria-pressed="true"] {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
@@ -1075,7 +1075,7 @@ textarea:focus-visible {
 }
 
 .button-compact:active:not(:disabled),
-.button-compact[data-key-pressed]:not(:disabled) {
+.button-compact[data-key-pressed] {
   padding: 1px 5px 0 7px;
 }
 
@@ -1102,7 +1102,7 @@ textarea:focus-visible {
  */
 .tool-button[aria-pressed="true"],
 .tool-button:active:not(:disabled),
-.tool-button[data-key-pressed]:not(:disabled) {
+.tool-button[data-key-pressed] {
   padding: 2px 0 0 2px;
 }
 
@@ -3376,7 +3376,7 @@ input.color-number {
  */
 .hotkey,
 .hotkey:active:not(:disabled),
-.hotkey[data-key-pressed]:not(:disabled) {
+.hotkey[data-key-pressed] {
   display: flex;
   align-items: center;
   gap: 3px;
@@ -3429,7 +3429,7 @@ input.color-number {
  * stays put.
  */
 .hotkey:active:not(:disabled) > .hotkey-glyph:not(.is-empty),
-.hotkey[data-key-pressed]:not(:disabled) > .hotkey-glyph:not(.is-empty) {
+.hotkey[data-key-pressed] > .hotkey-glyph:not(.is-empty) {
   padding: 2px 0 0 2px;
   box-shadow:
     inset 2px 2px 0 var(--chrome-dark),
