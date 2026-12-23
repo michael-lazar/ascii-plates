@@ -6,6 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Enter moves the cursor down only in the Text tool.** It did so under
+  every tool, as it had since the first version, so a held Enter that
+  finished a spline or applied a crop went on repeating, brought the text
+  cursor out and walked it down the canvas. The arrows still move the
+  cursor under any tool, since it is where a paste lands and Shift and
+  the arrows select from.
+
 - **Esc deselects a spline.** Under the Spline tool, with no spline being
   drawn, Esc let go of the cell selection and left the selected spline
   selected, so there was no key to let go of one. Now it deselects the

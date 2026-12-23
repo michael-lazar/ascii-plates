@@ -459,7 +459,10 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             return;
           }
           event.preventDefault();
-          store.moveCursorTo(state.cursor.x, state.cursor.y + 1);
+          // A new line is the Text tool's. Under any other tool a held
+          // Enter that has just finished a spline or applied a crop would
+          // go on repeating, and bring the cursor out and walk it down.
+          if (typesText(state.tool)) store.moveCursorTo(state.cursor.x, state.cursor.y + 1);
           return;
 
         case "Backspace":

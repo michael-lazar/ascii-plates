@@ -1180,6 +1180,18 @@ describe("splines", () => {
     expect(store.getState().plate.splines).toHaveLength(1);
   });
 
+  it("leaves the cursor alone as a held Enter repeats after finishing", () => {
+    const store = drafting();
+    const cursor = store.getState().cursor;
+    press("Enter");
+    press("Enter", { repeat: true });
+    press("Enter", { repeat: true });
+
+    expect(store.getState().plate.splines).toHaveLength(1);
+    expect(store.getState().cursor).toEqual(cursor);
+    expect(store.getState().cursorShown).toBe(false);
+  });
+
   it("waits on Enter for a second point, since one is not a line", () => {
     const { store } = setup();
     store.setTool("spline");
