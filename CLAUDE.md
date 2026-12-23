@@ -23,7 +23,7 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - "Replaces the default colors in every cell with these colors. This affects every layer in the document." awkward
-- The Stamp's Cut behaves as a move (Esc puts the cells back, setting them down empties the stamp, the undo step is _Move cells_). Open together: rename it Move; what a Characters panel click does while on Cut/Move (it loads a copy but the switch still says Cut); and _Clear_ putting held cells back without saying so (a _Cancel_ label while held was tried and reverted). Options at https://claude.ai/artifact/6kmY5ktRoZdrf8zSNED2nP.
+- The Stamp's Cut becomes Move, and a Characters panel click while on Move switches it to Copy (both chosen). Open: the switch's caption (Mode, Pick up, Grab or none) and the button's label following the switch (Clear on Copy, Cancel on Move). Also open: whether a button its own key disables (Clear on Esc, Deselect, Crop's Apply) stays sunk while the key is held, and whether the paste modes sink for T, O and U; the fix was made and reverted pending review. Options at https://claude.ai/artifact/6kmY5ktRoZdrf8zSNED2nP.
 
 ## Parked Issues
 
