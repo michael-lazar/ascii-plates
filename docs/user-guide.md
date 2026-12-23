@@ -211,8 +211,12 @@ column.
 
 **Spline** draws guides over the art that are never part of it and never
 exported. Click to add points, and double-click, press Enter or click
-_End spline_ to end it; clicking the first point again closes it, and Esc
-abandons it. Drag a point to move it, or the line between two to move the
+_Finish_ to end it; clicking the first point again closes it, and Esc or
+_Cancel_ abandons it. Finishing waits for a second point: with one, Enter,
+a double-click and _Finish_ do nothing, since one point is not a line. As
+a spline is begun the status bar says _Click to add points. Press Enter
+to finish or Esc to cancel._ A finished spline stays selected, its points
+filled. Drag a point to move it, or the line between two to move the
 whole guide. Alt-click a point to remove it, or the line to add one there.
 A point lands exactly where the pointer is, between cells. Holding Shift
 snaps a new point to a multiple of 15 degrees from the point before,
@@ -220,8 +224,9 @@ measured on screen, as far along that angle as the pointer has gone; the
 dashed stretch to the pointer shows the snapped angle before the click.
 Shift while dragging a point or a guide keeps it moving at a multiple of
 15 degrees from where it started. The options bar has _Show_, to hide the
-guides for a look without them, then _Delete_ (the selected guide) and
-_End spline_, and _Clear all_ in a section of its own at the end.
+guides for a look without them, then _Delete_ (the selected guide, once
+it is finished), then _Cancel_ and _Finish_ (enabled only while drawing),
+and _Clear all_, each group behind a rule of its own.
 
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the
 tool puts the crop area around the whole canvas, with handles at the
@@ -1305,7 +1310,7 @@ version or the desktop app on a touch screen.
   `Alt`-click does.
 - **Double tap** ends a path with the Spline tool, and applies a crop
   from inside its frame, as a double-click does. The Spline tool's
-  _End spline_ button and the Crop tool's _Apply_ do the same.
+  _Finish_ button and the Crop tool's _Apply_ do the same.
 - **Shift, Alt and Cmd** sit at the foot of the tool column on a touch
   screen. Hold one with a thumb while drawing with the other hand, or tap
   it to have it down for the next stroke only; tap it again to let it up

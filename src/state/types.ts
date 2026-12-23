@@ -27,7 +27,7 @@ import type { NewDocumentDefaults, Plate } from "@/core/plate";
 import type { RulerMark } from "@/core/rulerMarks";
 import type { Selection, SelectionMode } from "@/core/selection";
 import type { ShapeKind, ShapeStyle } from "@/core/shapes";
-import type { Spline, SplineGrip, SplineId } from "@/core/spline";
+import { MIN_SPLINE_POINTS, type Spline, type SplineGrip, type SplineId } from "@/core/spline";
 import type { FontSpec, Viewport } from "@/render/metrics";
 import type { Backdrop, CursorStyle } from "@/render/renderer";
 
@@ -120,6 +120,21 @@ export const PASTE_HINT = "Drag to move the selection. Press Enter to place it o
  * is: Esc is how it is emptied, and nobody would guess that either.
  */
 export const STAMP_LOADED_HINT = "Click to stamp, or press Esc to clear the stamp";
+
+/**
+ * What the Spline tool says as a spline is begun, said once as PASTE_HINT
+ * is: how it ends is not on the canvas, and the bar's Cancel and Finish
+ * are where the eye is not.
+ */
+export const SPLINE_DRAWING_HINT = "Click to add points. Press Enter to finish or Esc to cancel.";
+
+/**
+ * Whether a spline being drawn has a line to keep yet: Finish, Enter and
+ * a double-click wait for a second point, since one is dropped.
+ */
+export function draftCanFinish(draft: Spline | null): boolean {
+  return draft !== null && draft.points.length >= MIN_SPLINE_POINTS;
+}
 
 /**
  * What the Stamp says while cut cells follow the pointer. Delete is

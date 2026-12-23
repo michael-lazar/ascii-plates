@@ -22,7 +22,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- The Spline tool's bar. Chosen: no default-button outline (on Crop's Apply too); Delete │ Cancel · Finish │ Clear all, Cancel and Finish enabled only while drawing and Delete only with a finished spline selected; Cancel's tooltip _Stop drawing and remove this spline (Esc)_, Finish's _Finish the spline (Enter)_; a finished spline stays selected, drawn as now (filled points, 1 px line). Open: whether Finish is grayed until the spline has two points, and whether the status bar says Enter and Esc while drawing. Options at https://claude.ai/artifact/ACnbtEGfzJd95EKaUjMKZB.
 
 ## Parked Issues
 

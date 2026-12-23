@@ -141,8 +141,11 @@ Color dialog rather than picking.
 The default button, the one Enter presses, has a one-pixel black outline
 outside its bevel, the era's mark for it, and its focus ring drawn inside
 rather than as an outline. Every dialog's submit button has it from the
-modal's own rule; anywhere else a button takes `.default-button`, as the
-options bar's _Apply_ for a crop does.
+modal's own rule; anywhere else a button takes `.default-button`, though
+none does now. The options bar's commands do not wear it, Crop's _Apply_
+and the Spline tool's _Finish_ included, though Enter does them: the
+outline says which button closes a dialog, and the bar never closes. A
+command's key shows instead by sinking the button while it is held.
 
 ### Segmented buttons
 

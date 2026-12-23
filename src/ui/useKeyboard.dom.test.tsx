@@ -1180,6 +1180,16 @@ describe("splines", () => {
     expect(store.getState().plate.splines).toHaveLength(1);
   });
 
+  it("waits on Enter for a second point, since one is not a line", () => {
+    const { store } = setup();
+    store.setTool("spline");
+    store.startDraft({ x: 2, y: 2 });
+    press("Enter");
+
+    expect(store.getState().draft?.points).toHaveLength(1);
+    expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
   it("abandons the path on Escape, leaving nothing behind", () => {
     const store = drafting();
     press("Escape");

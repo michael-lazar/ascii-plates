@@ -456,11 +456,19 @@ selectSpline(id, point)   toggleSplines()
 Following its own rule — steady segments first, conditional ones trail:
 
 ```
-SPLINE │ ☑ Show │ Delete  End spline │ Clear all
+SPLINE │ ☑ Show │ Delete │ Cancel  Finish │ Clear all
 ```
 
-`Delete` and `End spline` (built as `Finish`, renamed) act on the spline in hand and come last, after the
-options, as `ToolOptions` insists. `Clear all` wipes out every spline, so
+Three groups, each about one thing. `Delete` is the selected spline's,
+enabled only once it is finished: while drawing, the Delete key takes
+back the last point, and a button of the same name that threw the whole
+path away said the opposite. `Cancel` and `Finish` are the spline being
+drawn's, enabled only while drawing, as Esc and Enter are; `Finish`
+waits for a second point (`draftCanFinish`). The button was built as
+`Finish`, renamed `End spline` while it shared a group with `Delete`,
+and went back to `Finish` once it stood beside `Cancel`. No group or
+label changes with the state, only what is enabled. Neither wears the
+default-button outline: that is a dialog's mark. `Clear all` wipes out every spline, so
 it stands behind a rule of its own at the very end, never beside the
 button you meant. (Curve and Path segments were planned here and are not
 on the bar.)

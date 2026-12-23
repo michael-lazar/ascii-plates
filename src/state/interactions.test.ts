@@ -3028,7 +3028,7 @@ describe("the spline tool", () => {
     expect(store.getState().plate.splines).toHaveLength(1);
   });
 
-  it("makes nothing out of a double-click on bare canvas", () => {
+  it("keeps drawing after a double-click on bare canvas, with its one point", () => {
     const store = splined(setup());
     pointerDown(store, atCell(3, 2));
     pointerUp(store, atCell(3, 2));
@@ -3036,8 +3036,18 @@ describe("the spline tool", () => {
     pointerUp(store, atCell(3, 2));
     splineDoubleClick(store);
 
-    expect(store.getState().draft).toBeNull();
+    // One point is not a line, so there is nothing to finish yet.
+    expect(store.getState().draft?.points).toHaveLength(1);
     expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("says how a spline ends as one is begun", () => {
+    const store = splined(setup());
+    pointerDown(store, atCell(3, 2));
+    pointerUp(store, atCell(3, 2));
+    expect(store.getState().message).toBe(
+      "Click to add points. Press Enter to finish or Esc to cancel.",
+    );
   });
 
   it("leaves a placed guide alone on a double-click when no path is being drawn", () => {

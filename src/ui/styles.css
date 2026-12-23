@@ -773,11 +773,6 @@ body {
   padding: 1px 6px 0 8px;
 }
 
-/* The default command, the one Enter does: room for its outline beside its neighbours. */
-.tool-options-button.default-button {
-  margin: 0 1px;
-}
-
 /*
  * A part of a cell, on or off: a raised button with the part drawn on it
  * and named beside it, latched with the checker while it is on. Separate

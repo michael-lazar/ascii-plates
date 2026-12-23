@@ -201,6 +201,7 @@ import {
   type Point,
   type Preferences,
   type RulerEdit,
+  SPLINE_DRAWING_HINT,
   STAMP_LIFTED_HINT,
   STAMP_LOADED_HINT,
   type StampPick,
@@ -3283,7 +3284,7 @@ export class EditorStore {
   /** Begin a path at a point. Nothing is in the document yet. */
   startDraft(at: Point): SplineId {
     const draft = createSpline([splinePoint(at.x, at.y)]);
-    this.set({ draft, activeSpline: { id: draft.id, point: 0 } });
+    this.set({ draft, activeSpline: { id: draft.id, point: 0 }, message: SPLINE_DRAWING_HINT });
     return draft.id;
   }
 

@@ -68,6 +68,7 @@ import {
   type ApplyFlags,
   type Channel,
   choosesNibShape,
+  draftCanFinish,
   type EditorState,
   PAINT_MODES,
   PASTE_MODE_KEYS,
@@ -194,8 +195,6 @@ interface ToolCommand {
   run: (store: EditorStore) => void;
   /** Left out for a command that is always available. */
   enabled?: (state: CommandState) => boolean;
-  /** The one Enter does, which wears the default-button outline. */
-  primary?: boolean;
   /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
   shortcut?: string | undefined;
   /**
@@ -209,14 +208,7 @@ interface ToolCommand {
 /** What a command is allowed to ask about in deciding whether it applies. */
 type CommandState = Pick<
   EditorState,
-  | "selection"
-  | "floating"
-  | "drag"
-  | "crop"
-  | "plate"
-  | "draft"
-  | "activeSpline"
-  | "stamp"
+  "selection" | "floating" | "drag" | "crop" | "plate" | "draft" | "activeSpline" | "stamp"
 >;
 
 /** Whether there is a reference image for a command to act on. */
@@ -332,42 +324,62 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
   dropper: null,
   pan: null,
   spline: {
-    label: "Splines",
+    // Three groups, each about one thing: the spline that is selected, the
+    // one being drawn, and all of them. Delete is never the way out of a
+    // spline in progress (its own key only takes back the last point
+    // there), so it waits for a finished one; Cancel and Finish are the
+    // pair for the one in hand, as Esc and Enter are. Neither the two
+    // groups nor any label change, only what is enabled.
+    label: "Selected spline",
     commands: [
       {
         name: "Delete",
         hint: "Delete the selected spline",
-        enabled: (state) => state.draft !== null || state.activeSpline !== null,
+        enabled: (state) => state.draft === null && state.activeSpline !== null,
         run: (store) => {
-          const target = store.targetSpline();
-          if (target) store.deleteSpline(target.id);
-        },
-      },
-      {
-        // A double-click or Enter does it too, but neither is in reach
-        // with a finger and no keyboard.
-        name: "End spline",
-        hint: "End the spline here (Enter)",
-        shortcut: "Enter",
-        enabled: (state) => state.draft !== null,
-        primary: true,
-        run: (store) => {
-          store.finishDraft();
+          const active = store.getState().activeSpline;
+          if (active) store.deleteSpline(active.id);
         },
       },
     ],
     apart: {
-      label: "All splines",
+      label: "Spline being drawn",
       commands: [
         {
-          name: "Clear all",
-          hint: "Delete all splines",
-          enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
+          name: "Cancel",
+          hint: "Stop drawing and remove this spline (Esc)",
+          shortcut: "Escape",
+          enabled: (state) => state.draft !== null,
           run: (store) => {
-            store.clearSplines();
+            store.cancelDraft();
+          },
+        },
+        {
+          // A double-click or Enter does it too, but neither is in reach
+          // with a finger and no keyboard. Grayed until there is a line to
+          // keep: one point is dropped, which is Cancel's job.
+          name: "Finish",
+          hint: "Finish the spline (Enter)",
+          shortcut: "Enter",
+          enabled: (state) => draftCanFinish(state.draft),
+          run: (store) => {
+            store.finishDraft();
           },
         },
       ],
+      apart: {
+        label: "All splines",
+        commands: [
+          {
+            name: "Clear all",
+            hint: "Delete all splines",
+            enabled: (state) => state.plate.splines.length > 0 || state.draft !== null,
+            run: (store) => {
+              store.clearSplines();
+            },
+          },
+        ],
+      },
     },
   },
   reference: {
@@ -423,7 +435,6 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
           // canvas edges has nothing to cut to, and applying it would push an
           // undo step that changed nothing.
           enabled: cropIsLive,
-          primary: true,
           run: (store) => {
             commitCrop(store);
           },
@@ -1091,7 +1102,7 @@ export function ToolOptions(): React.ReactElement {
       <button
         key={command.name}
         type="button"
-        className={command.primary ? "tool-options-button default-button" : "tool-options-button"}
+        className="tool-options-button"
         title={shown.hint}
         data-shortcut={command.shortcut}
         disabled={command.enabled?.(commandState) === false}
@@ -1105,19 +1116,23 @@ export function ToolOptions(): React.ReactElement {
   };
 
   const commandZone: React.ReactNode[] = [];
-  const apartZone: React.ReactNode[] = [];
+  // Each group set apart stands behind a rule of its own, in order.
+  const apartZones: [string, React.ReactNode[]][] = [];
   if (commands) {
     commandZone.push(
       <fieldset key="commands" className="tool-options-group" aria-label={commands.label}>
         {commands.commands.map(commandButton)}
       </fieldset>,
     );
-    if (commands.apart) {
-      apartZone.push(
-        <fieldset key="apart" className="tool-options-group" aria-label={commands.apart.label}>
-          {commands.apart.commands.map(commandButton)}
-        </fieldset>,
-      );
+    for (let group = commands.apart; group; group = group.apart) {
+      apartZones.push([
+        `apart-${apartZones.length}`,
+        [
+          <fieldset key="apart" className="tool-options-group" aria-label={group.label}>
+            {group.commands.map(commandButton)}
+          </fieldset>,
+        ],
+      ]);
     }
   }
 
@@ -1127,8 +1142,8 @@ export function ToolOptions(): React.ReactElement {
       ["behaviour", behaviourZone],
       ["display", displayZone],
       ["commands", commandZone],
-      ["apart", apartZone],
-    ] as const
+      ...apartZones,
+    ] as [string, React.ReactNode[]][]
   ).filter(([, zone]) => zone.length > 0);
 
   return (

@@ -23,6 +23,7 @@ import { cancelDrag, commitCrop } from "@/state/interactions";
 import type { EditorStore } from "@/state/store";
 import {
   ATTRS,
+  draftCanFinish,
   NUMBERED_TOOLS,
   PASTE_MODE_KEYS,
   pastes,
@@ -447,9 +448,11 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             return;
           }
+          // With one point there is no line to keep yet, and Enter waits
+          // for a second, as Finish does.
           if (state.draft) {
             event.preventDefault();
-            store.finishDraft();
+            if (draftCanFinish(state.draft)) store.finishDraft();
             return;
           }
           event.preventDefault();

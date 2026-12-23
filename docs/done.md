@@ -5912,3 +5912,20 @@ pending, so nothing here needs reading before picking something up.
   color from the theme, or a default swatch._, and its empty line _No
   cells are currently using the default colors._
 
+- **The Spline bar is Delete │ Cancel · Finish │ Clear all.** While a
+  spline was being drawn, _Delete_ threw it away, as Esc does, while the
+  Delete key took back only the last point. Now _Delete_ is enabled only
+  for a finished spline that is selected; _Cancel_ (_Stop drawing and
+  remove this spline (Esc)_) and _Finish_ (_Finish the spline (Enter)_,
+  once _End spline_) only while drawing, each group behind a rule. Finish,
+  Enter and a double-click wait for a second point (`draftCanFinish`),
+  where one point used to be finished into nothing. Beginning a spline
+  says _Click to add points. Press Enter to finish or Esc to cancel._ on
+  the status bar. A bar command group can now set apart a chain of
+  groups, each behind a rule of its own.
+
+- **No default-button outline on the options bar.** Crop's _Apply_ and
+  the Spline tool's _Finish_ wore the dialog's mark for the button Enter
+  does; the bar never closes, and a held key now sinks its button, which
+  says the same where it matters. `ToolCommand.primary` is gone.
+

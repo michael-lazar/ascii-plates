@@ -49,6 +49,7 @@ import { type Spline, type SplineGrip, splineAt, viewToCell } from "@/core/splin
 import { type CellMetrics, type GridView, gridView, type Viewport } from "@/render/metrics";
 import type { EditorStore } from "@/state/store";
 import {
+  draftCanFinish,
   type EditorState,
   fillBasis,
   marqueeIsClick,
@@ -891,9 +892,10 @@ export function splineDoubleClick(store: EditorStore): void {
   const state = store.getState();
   if (state.tool !== "spline" || !state.draft) return;
   // The two presses of the pair each placed a point, one on top of the
-  // other, so the second comes back off before the path lands.
+  // other, so the second comes back off before the path lands. With only
+  // one point left there is no line yet, and the path stays in hand.
   store.popDraftPoint();
-  store.finishDraft();
+  if (draftCanFinish(store.getState().draft)) store.finishDraft();
 }
 
 /** Which control point of a guide a press landed on, or null. */
