@@ -22,7 +22,6 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
-- "Replaces the default colors in every cell with these colors. This affects every layer in the document." awkward
 
 ## Parked Issues
 

@@ -398,9 +398,11 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       // What is in the cells, every layer at once, least to most
       // destructive. Always on, as the crops are, for the same reason; each
-      // says when it found nothing to change, on the status bar or, for
-      // Replace Default Colors, in its dialog.
-      { label: "Replace Default Colors…", command: "replaceDefaultColors" },
+      // says when it found nothing to change, on the status bar.
+      // Replace Default Colors… stood first here, and is out of the menu
+      // for now as too fringe; its command and dialog are kept, so
+      // `{ label: "Replace Default Colors…", command: "replaceDefaultColors" }`
+      // puts it back.
       { label: "Remove Colors", command: "removeColors" },
       { label: "Remove Attributes", command: "removeAttributes" },
       separator,

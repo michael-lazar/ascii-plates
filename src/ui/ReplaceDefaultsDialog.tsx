@@ -1,5 +1,7 @@
 /**
- * Replace Default Colors, from the Document menu.
+ * Replace Default Colors. Out of the Document menu for now, as too fringe
+ * to earn its row; the dialog and its command are kept, wired up, so
+ * putting the row back in `electron/menu.ts` is all it takes.
  *
  * Shows where each default colour will go before anything changes, and
  * lets either be changed: a row each, the default on the left and a
@@ -110,15 +112,15 @@ export function ReplaceDefaultsDialog({ onClose }: { onClose: () => void }): Rea
       onSubmit={submit}
     >
       <p className="modal-note">
-        Replaces the default colors in every cell with these colors. This affects every layer in the
-        document.
+        Replace the default foreground and background colors with another color from the theme, or a
+        default swatch.
       </p>
       <fieldset className="replace-colors">
         <legend>Colors</legend>
         {row("fg")}
         {row("bg")}
       </fieldset>
-      {nothing ? <p className="hint">No cells are painted in the default colors.</p> : null}
+      {nothing ? <p className="hint">No cells are currently using the default colors.</p> : null}
       <div className="row modal-actions">
         {/* biome-ignore lint/a11y/noAutofocus: Replace is the default, and Undo takes it back */}
         <button type="submit" className="grow" disabled={nothing} autoFocus={!nothing}>

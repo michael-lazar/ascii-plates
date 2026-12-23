@@ -214,7 +214,9 @@ describe("menu and renderer stay paired", () => {
   });
 
   it("sends every command the renderer knows how to handle", () => {
-    const sent = new Set(menuCommands(allTemplates()));
+    // Kept, wired up, while out of the menu: Replace Default Colors…
+    // was taken out as too fringe, and its row may come back.
+    const sent = new Set([...menuCommands(allTemplates()), "replaceDefaultColors"]);
     const unreachable = Object.keys(
       commandMap(new EditorStore({ storage: null }), stubActions()),
     ).filter((command) => !sent.has(command));
@@ -313,11 +315,10 @@ describe("menu state", () => {
     const template = menuTemplate(ctx);
     const items = template.find((m) => m.label === "Document")!.submenu!;
     const labels = items.map((item) => (item.type === "separator" ? "—" : item.label));
-    const start = labels.indexOf("Replace Default Colors…");
-    expect(labels.slice(start - 2, start + 6)).toEqual([
+    const start = labels.indexOf("Remove Colors");
+    expect(labels.slice(start - 2, start + 5)).toEqual([
       "Crop to Content",
       "—",
-      "Replace Default Colors…",
       "Remove Colors",
       "Remove Attributes",
       "—",

@@ -5904,3 +5904,11 @@ pending, so nothing here needs reading before picking something up.
   cells are held. A character from the panel on Cut is still laid once,
   and the held message still names Delete.
 
+- **Replace Default Colors… is out of the Document menu.** Too fringe to
+  earn its row for now. The dialog, its command and the store's
+  `replaceDefaultColors` stay, wired up, so the menu row is all that
+  brings it back (`electron/menu.ts` says how). Its note now reads
+  _Replace the default foreground and background colors with another
+  color from the theme, or a default swatch._, and its empty line _No
+  cells are currently using the default colors._
+

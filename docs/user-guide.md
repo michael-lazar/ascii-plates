@@ -264,14 +264,13 @@ caption are laid out on the frame and go with it. To leave more room
 round the art, use the Crop tool's _Fit to content_ and let the edges
 back out before applying.
 
-**Document ▸ Replace Default Colors…**, **Remove Colors** and
-**Remove Attributes** change every cell of every layer, hidden and locked
-ones too, as one step each; Undo takes each back. Replace Default Colors
-opens a dialog first; the other two act at once. Neither direction can
-be undone by the other: Remove Colors then Replace gives a picture in two
-colors, not the one it was.
+**Document ▸ Remove Colors** and **Remove Attributes** change every cell
+of every layer, hidden and locked ones too, as one step each; Undo takes
+each back. Both act at once.
 
-- _Replace Default Colors…_ paints every cell in the default colors in
+- _Replace Default Colors…_ is not in the menu for now: it was taken out
+  as too fringe, and its dialog and command (`replaceDefaultColors`) are
+  kept in the code so the row can come back. It paints every cell in the default colors in
   colors of their own. Its dialog has a row for the foreground and one
   for the background: the default color, an arrow, the color it becomes,
   and how many cells it reaches. A glyph with no foreground of its own
@@ -282,14 +281,16 @@ colors, not the one it was.
   from the palette or the Swatches. A color from outside the palette
   joins the Swatches on Replace (unless they are full), and stays there
   after an Undo. With no cells in the default colors, the dialog still
-  opens, with Replace greyed and a line saying so; a row with no cells
+  opens, with Replace greyed and a line saying so (_No cells are
+  currently using the default colors._); a row with no cells
   has its color greyed. A transparent background stays transparent and
   keeps showing the paper, which stays the default background, so an
   ANSI export still leaves those cells to the terminal. After it, Fill
   and Replace have no Default left to tell from the color it looks like.
   A default that becomes a bright slot exports as a bright background
   (`100` to `107`), which an old ANSI viewer without iCE colors shows
-  blinking.
+  blinking. Remove Colors then Replace gives a picture in two colors, not
+  the one it was.
 - _Remove Colors_ puts every foreground back to Default and every
   colored background back to Transparent, the pair _Reset_ gives. A
   Default background stays. Attributes stay. On more than one layer a
