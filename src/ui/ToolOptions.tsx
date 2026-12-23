@@ -139,7 +139,7 @@ const PASTE_MODES: ReadonlyArray<{ id: PasteMode; name: string; hint: string }> 
 /** The Stamp's two ways of picking up, as its switch names them. */
 const STAMP_PICKS: ReadonlyArray<{ id: StampPick; name: string; hint: string }> = [
   { id: "copy", name: "Copy", hint: "Copy the cells" },
-  { id: "move", name: "Move", hint: "Move the cells" },
+  { id: "cut", name: "Cut", hint: "Cut the cells" },
 ];
 
 /**
@@ -199,9 +199,9 @@ interface ToolCommand {
   /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
   shortcut?: string | undefined;
   /**
-   * What it is called while it does something else, for a button whose
-   * job changes with a setting, as the Stamp's does with its switch. Null,
-   * or left out, for its usual name and hint.
+   * What it says while it does something else, for a button whose job
+   * changes with the state, as the Stamp's does with cut cells in hand.
+   * Null, or left out, for its usual name and hint.
    */
   named?: (state: CommandState) => { name: string; hint: string } | null;
 }
@@ -217,7 +217,6 @@ type CommandState = Pick<
   | "draft"
   | "activeSpline"
   | "stamp"
-  | "stampPick"
 >;
 
 /** Whether there is a reference image for a command to act on. */
@@ -313,17 +312,13 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Stamp",
     commands: [
       {
-        // What Esc does: empties the stamp, or puts back moved cells.
-        // Named for the switch, not for what is in hand, so it changes
-        // only when the switch is clicked: on Move it is Cancel, grayed
-        // until cells are held, unless a stamp loaded on Copy is still
-        // there to clear. Alt's flip leaves it be, so it never flickers.
-        name: "Clear",
+        // What Esc does: empties the stamp, or puts back cut cells.
+        // Cancel in both cases, so the label never changes with what is
+        // in hand; the tooltip says which it will do.
+        name: "Cancel",
         hint: "Clear the stamp (Esc)",
         named: (state) =>
-          state.stampPick === "move" && (state.floating?.stamp === true || state.stamp === null)
-            ? { name: "Cancel", hint: "Put the cells back (Esc)" }
-            : null,
+          state.floating?.stamp ? { name: "Cancel", hint: "Put the cells back (Esc)" } : null,
         shortcut: "Escape",
         enabled: (state) => state.stamp !== null || state.floating?.stamp === true,
         run: (store) => {
@@ -827,13 +822,13 @@ export function ToolOptions(): React.ReactElement {
    * what the selection tools are a prelude to.
    */
   /*
-   * Copy or Move, for the Stamp's next pick-up. Alt picks up the other
+   * Copy or Cut, for the Stamp's next pick-up. Alt picks up the other
    * way, and while it is held the other segment shows pressed, so the
    * bar says what a grab now would do.
    */
   if (tool === "stamp") {
     const flipped = altDown || store.heldModifiers().alt;
-    const shown: StampPick = flipped ? (stampPick === "move" ? "copy" : "move") : stampPick;
+    const shown: StampPick = flipped ? (stampPick === "cut" ? "copy" : "cut") : stampPick;
     behaviourZone.push(
       <Pair key="pick">
         <Caption id="pick-label">Pick up</Caption>
@@ -1088,7 +1083,6 @@ export function ToolOptions(): React.ReactElement {
       draft,
       activeSpline,
       stamp,
-      stampPick,
     };
     const shown = command.named?.(commandState) ?? command;
     return (

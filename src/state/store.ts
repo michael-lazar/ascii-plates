@@ -1326,7 +1326,7 @@ export class EditorStore {
 
   // ------------------------------------------------------------------ stamp
 
-  /** Copy or move for the Stamp's next pick-up, as its bar's switch says. */
+  /** Copy or cut for the Stamp's next pick-up, as its bar's switch says. */
   setStampPick(stampPick: StampPick): void {
     this.set({ stampPick });
   }
@@ -1402,8 +1402,8 @@ export class EditorStore {
   /**
    * Load the Stamp with one character, in the brush's colors and
    * attributes, as a function key or the Characters panel loads the brush.
-   * A character has nowhere on the canvas to be moved from, so on Move
-   * it goes down once, as moved cells do, and the stamp empties
+   * A character has nowhere on the canvas to be cut from, so on Cut it
+   * goes down once, as cut cells do, and the stamp empties
    * (`stampFromChar`).
    */
   private loadStampChar(char: string): void {

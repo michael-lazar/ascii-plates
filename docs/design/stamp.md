@@ -47,15 +47,14 @@ PabloDraw move a block by floating it and erasing the source.
   a wide glyph comes only when both halves are inside, and one an edge
   cuts through is left where it is, neither copied nor cut. The box is not
   widened to whole glyphs.
-- **Copy or Move.** A switch on the bar, captioned _Pick up_, with
-  segments _Copy_ and _Move_. Holding Alt shows the other segment pressed
+- **Copy or Cut.** A switch on the bar, captioned _Pick up_, with
+  segments _Copy_ and _Cut_. Holding Alt shows the other segment pressed
   for as long as it is held, and a grab made then does that. So Alt-drag
-  moves when the switch is on Copy. It was _Cut_ until the behavior
-  showed it was a move: Esc puts the cells back, setting them down
-  empties the stamp, nothing reaches the clipboard, and the undo step
-  was already _Move cells_. Moebius and PabloDraw name their block
-  actions Move and Copy.
-- **A move** lifts the cells into `floating`, as dragging a selection does.
+  cuts when the switch is on Copy. A cut here behaves as a move (Esc puts
+  the cells back, setting them down empties the stamp, nothing reaches
+  the clipboard, the undo step is _Move cells_); renaming it _Move_ was
+  built and taken back, and _Cut_ stays.
+- **A cut** lifts the cells into `floating`, as dragging a selection does.
   The block follows the pointer, a click sets it down as one undo step, and
   Esc puts it back.
 - **Loaded.** The block is ghosted under the pointer, held by the cell that
@@ -63,20 +62,18 @@ PabloDraw move a block by floating it and erasing the source.
   without Esc first.
 - **Landing** goes by the paste mode (Transparent, Over, Under, keys
   T, O, U), shown on the Stamp's bar as it is on Select's.
-- **Esc**, and the bar's button, put moved cells back, or else clear the stamp; Esc
-  otherwise deselects. **Delete** throws moved cells away, leaving the hole.
-- **The button** is named for the switch, not for what is in hand, so it
-  changes only when the switch is clicked: _Clear_ on Copy, _Cancel_ on
-  Move (grayed until cells are held). A stamp loaded on Copy and still
-  there after a switch to Move keeps it _Clear_. Alt's flip does not
-  rename it. Naming it for what is in hand, Cancel only while cells were
-  held, was tried and reverted.
+- **Esc**, and _Cancel_ on the bar, put cut cells back, or else clear the stamp; Esc
+  otherwise deselects. **Delete** throws cut cells away, leaving the hole.
+- **The button** is always _Cancel_, so its label never changes; the
+  tooltip says which it will do. It was _Clear_, and both _Cancel_ only
+  while cut cells were held and a label that followed the switch were
+  tried and taken back.
 - **Right-drag** erases, as with every tool that draws.
 - **Function keys and the Characters panel**, with the Stamp in hand, load
   a one-cell stamp of the character in the brush's colors and attributes,
-  and the tool stays the Stamp. On Copy it repeats. On Move it is laid
+  and the tool stays the Stamp. On Copy it repeats. On Cut it is laid
   once and the stamp empties (`stampFromChar`), since a character has no
-  place on the canvas to be moved from. The switch is left where it is.
+  place on the canvas to be cut from. The switch is left where it is.
 - **Source.** The active layer, as Copy takes.
 - The stamp starts empty in each session, as the clipboard does.
 
@@ -87,9 +84,9 @@ PabloDraw move a block by floating it and erasing the source.
 | Tool | Stamp |
 | Hint | Click or drag to pick up cells |
 | Message once picked up | Click to stamp, or press Esc to clear the stamp |
-| Message while moved cells are held | Click to place the cells. Press Esc to cancel or Delete to remove them. |
-| Switch | _Pick up:_ Copy, Move. Tooltips _Copy the cells_ and _Move the cells_ |
-| Command | Clear, tooltip _Clear the stamp (Esc)_; on Move, Cancel, tooltip _Put the cells back (Esc)_ |
+| Message while cut cells are held | Click to place the cells. Press Esc to cancel or Delete to remove them. |
+| Switch | _Pick up:_ Copy, Cut. Tooltips _Copy the cells_ and _Cut the cells_ |
+| Command | Cancel, tooltip _Clear the stamp (Esc)_, or _Put the cells back (Esc)_ while cut cells are held |
 | Undo labels | Stamp, Move cells |
 
 The hint does not name Alt-drag, so it goes in the list above `TOOLS`
@@ -123,16 +120,16 @@ the tool that lands blocks by those modes, so the two share it on purpose.
 
 ## 4. Settled after the proposal
 
-- **After moved cells are set down** the stamp is empty, so a click and a
+- **After cut cells are set down** the stamp is empty, so a click and a
   click is a move.
 - **A drag** lays the block once per block, on a lattice from where the
   drag began.
 - **Held** by its middle, as the brush's nib is; even sizes lean down and
-  right. This applies to a loaded block and to moved cells alike.
+  right. This applies to a loaded block and to cut cells alike.
 - **The column**: Text, Brush / Erase, Fill / Stamp, Line / Box, Ellipse /
   Select, Lasso / Dropper, Pan / Spline, Reference / Crop. The first eight
   write to the canvas and take Ctrl+1 to 8; Spline gave up its number.
-- **Moved cells and a change of tool**: put back, not set down. Undo puts
+- **Cut cells and a change of tool**: put back, not set down. Undo puts
   them back too.
 
 Left out: flipping and rotating a held stamp, and Alt-drag to duplicate a

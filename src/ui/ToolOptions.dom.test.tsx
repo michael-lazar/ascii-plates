@@ -746,30 +746,29 @@ describe("the spline bar", () => {
     expect(store.getState().plate.splines).toHaveLength(0);
   });
 
-  it("names the Stamp's button for its switch: Clear on Copy, Cancel on Move", async () => {
+  it("calls the Stamp's button Cancel, and says what it will do", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("stamp");
     const button = () => screen.getByTitle(/\(Esc\)$/);
-    expect(button()).toHaveTextContent("Clear");
-
-    store.setStampPick("move");
     expect(button()).toHaveTextContent("Cancel");
-    expect(button()).toHaveAttribute("title", "Put the cells back (Esc)");
     expect(button()).toBeDisabled();
 
+    store.setStampPick("cut");
     store.edit("Write", (tx) => {
       tx.setCell(store.getState().plate.activeLayerId, 1, 1, { char: "x", fg: 1, bg: 2 });
     });
     store.grabStamp({ x: 1, y: 1, width: 1, height: 1 }, true, { x: 4, y: 2 });
-    expect(button()).toBeEnabled();
+    expect(button()).toHaveTextContent("Cancel");
+    expect(button()).toHaveAttribute("title", "Put the cells back (Esc)");
     await user.click(button());
     expect(store.getState().floating).toBeNull();
     expect(store.cellAt(1, 1).char).toBe("x");
-    expect(button()).toHaveTextContent("Cancel");
 
-    // A copy loaded before the switch went to Move is still cleared.
     store.grabStamp({ x: 1, y: 1, width: 1, height: 1 }, false, { x: 4, y: 2 });
-    expect(button()).toHaveTextContent("Clear");
+    expect(button()).toHaveTextContent("Cancel");
+    expect(button()).toHaveAttribute("title", "Clear the stamp (Esc)");
+    await user.click(button());
+    expect(store.getState().stamp).toBeNull();
   });
 
   it("ends the spline in hand, for a hand with no keyboard", async () => {

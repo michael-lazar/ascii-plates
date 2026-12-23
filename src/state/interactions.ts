@@ -1062,8 +1062,8 @@ function strokeBetween(
  *
  * Empty, it starts picking up. Loaded, it lays the block with its middle
  * on the pointer, and a drag goes on laying it once per block. A
- * character from the panel on Move is laid once and the stamp empties,
- * as moved cells are: the drag that follows has nothing to lay. Alt
+ * character from the panel on Cut is laid once and the stamp empties,
+ * as cut cells are: the drag that follows has nothing to lay. Alt
  * picks up the other way from the switch on the bar, and with a block
  * loaded it picks up afresh rather than laying the one in hand.
  */
@@ -1072,7 +1072,7 @@ function stampPress(store: EditorStore, info: PointerInfo, cell: Point, onPlate:
   const { stamp } = state;
   if (!stamp || info.altKey) {
     if (!onPlate) return;
-    const cut = (state.stampPick === "move") !== info.altKey;
+    const cut = (state.stampPick === "cut") !== info.altKey;
     store.set({
       drag: { kind: "stampGrab", from: cell, rect: glyphRect(store, cell), strayed: false, cut },
     });
@@ -1083,7 +1083,7 @@ function stampPress(store: EditorStore, info: PointerInfo, cell: Point, onPlate:
   const origin = { x: info.cell.x - hold.x, y: info.cell.y - hold.y };
   const tx = store.beginStroke();
   stampGrid(tx, store.context(), stamp, origin.x, origin.y, state.prefs.pasteMode);
-  const once = state.stampFromChar && state.stampPick === "move";
+  const once = state.stampFromChar && state.stampPick === "cut";
   store.strokeWrote({
     drag: { kind: "stamp", origin, slot: { x: 0, y: 0 } },
     ...(once ? { stamp: null, stampFromChar: false } : {}),

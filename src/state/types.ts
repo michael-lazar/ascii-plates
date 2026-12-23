@@ -122,7 +122,7 @@ export const PASTE_HINT = "Drag to move the selection. Press Enter to place it o
 export const STAMP_LOADED_HINT = "Click to stamp, or press Esc to clear the stamp";
 
 /**
- * What the Stamp says while moved cells follow the pointer. Delete is
+ * What the Stamp says while cut cells follow the pointer. Delete is
  * named here and nowhere else on screen.
  */
 export const STAMP_LIFTED_HINT =
@@ -282,8 +282,8 @@ export function pastes(tool: ToolId): boolean {
   return tool === "select" || tool === "lasso" || tool === "stamp";
 }
 
-/** Whether the Stamp picks up a copy of the cells or moves them. */
-export type StampPick = "copy" | "move";
+/** Whether the Stamp picks up a copy of the cells or cuts them out. */
+export type StampPick = "copy" | "cut";
 
 /**
  * Where a block of the given size is held under the pointer: by its
@@ -886,8 +886,8 @@ export interface EditorState {
   stamp: Grid | null;
   /**
    * Whether the stamp is one character from the Characters panel or a
-   * function key rather than cells picked up. On Move it goes down once
-   * and the stamp empties, as moved cells do.
+   * function key rather than cells picked up. On Cut it goes down once
+   * and the stamp empties, as cut cells do.
    */
   stampFromChar: boolean;
   /** Which way the Stamp picks up, as its bar's switch has it. Alt flips it. */

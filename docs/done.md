@@ -5883,7 +5883,7 @@ pending, so nothing here needs reading before picking something up.
   marks nothing. The paste-mode segments take T, O and U as their
   `data-shortcut`.
 
-- **The Stamp's Cut is Move.** It behaved as a move all along: Esc put
+- **The Stamp's Cut is Move.** (Taken back: see the next entry.) It behaved as a move all along: Esc put
   the cells back, setting them down emptied the stamp, nothing reached
   the clipboard and the undo step was _Move cells_. The switch reads
   _Copy_ and _Move_ (`StampPick` is `"copy" | "move"`), with tooltips
@@ -5895,3 +5895,12 @@ pending, so nothing here needs reading before picking something up.
   cancel or Delete to remove them._ A character from the Characters
   panel or a function key on Move is laid once and the stamp empties, as
   moved cells are (`stampFromChar`); on Copy it repeats as before.
+
+- **The Stamp's switch is Cut again, and its button is always Cancel.**
+  Move was taken back: the switch reads _Copy_ and _Cut_, tooltips _Copy
+  the cells_ and _Cut the cells_, under _Pick up_. The bar's button is
+  _Cancel_ whatever is in hand, so its label never changes; its tooltip
+  is _Clear the stamp (Esc)_, or _Put the cells back (Esc)_ while cut
+  cells are held. A character from the panel on Cut is still laid once,
+  and the held message still names Delete.
+
