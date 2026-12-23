@@ -5873,12 +5873,3 @@ pending, so nothing here needs reading before picking something up.
 - **CI is gone.** The workflow (`.github/workflows/ci.yml`) was removed
   altogether: work lands straight on main without pull requests, and the
   tests are run locally as part of development.
-
-- **A button sinks for its key even when the key disables it.** A
-  pressed key's button was drawn sunk only while enabled, so a command
-  that its own key used up (the Stamp's _Clear_ on Esc, _Deselect_,
-  _Delete_, Crop's _Reset_ and _Apply_, _End spline_) greyed out at once
-  and never showed the press. `[data-key-pressed]` now sinks a disabled
-  button too; a key pressed while its button is already disabled still
-  marks nothing. The paste-mode segments take T, O and U as their
-  `data-shortcut`.
