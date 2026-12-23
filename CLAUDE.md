@@ -22,6 +22,7 @@ When planning, always consider existing conventions and standards in other art a
 
 ## Open Issues
 
+- The Spline tool's bar: the default-button outline on End spline (and Crop's Apply), a Cancel while drawing in place of Delete doing it, and a 2 px line for the selected spline. Options at https://claude.ai/artifact/ACnbtEGfzJd95EKaUjMKZB.
 
 ## Parked Issues
 
