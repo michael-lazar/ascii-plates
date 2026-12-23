@@ -23,7 +23,6 @@ When planning, always consider existing conventions and standards in other art a
 ## Open Issues
 
 - "Replaces the default colors in every cell with these colors. This affects every layer in the document." awkward
-- The Stamp's Cancel tooltip while a stamp is loaded still says _Clear the stamp (Esc)_ under a _Cancel_ label; wording to settle.
 
 ## Parked Issues
 
