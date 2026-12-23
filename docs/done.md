@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Spline bar's Delete is _Delete spline_, and sinks for its key
+  when the key does the same.** It had no key, by the rule that a button
+  takes only a key that always means it: the delete key takes back a
+  point while drawing and deletes a selected point, where the button
+  deletes the whole spline. Now a command's `shortcut` can depend on the
+  state, and this one is the delete key only while a finished spline is
+  selected by its line. Renamed so the button no longer reads as
+  deleting the selected point. Making the button follow the key, deleting
+  a selected point too, was offered and not chosen.
+
 - **A click with the Stamp on nothing picks up nothing.** It used to
   load a stamp of one empty cell, which under Transparent, the default,
   landed nothing while the tool looked loaded, and under Over only did

@@ -195,8 +195,12 @@ interface ToolCommand {
   run: (store: EditorStore) => void;
   /** Left out for a command that is always available. */
   enabled?: (state: CommandState) => boolean;
-  /** Its key, as `data-shortcut` takes it, so the button sinks when it is pressed. */
-  shortcut?: string | undefined;
+  /**
+   * Its key, as `data-shortcut` takes it, so the button sinks when it is
+   * pressed. A function for a button the key stands in for only some of
+   * the time, giving the key only while it does what the button does.
+   */
+  shortcut?: string | ((state: CommandState) => string | undefined) | undefined;
   /**
    * What it says while it does something else, for a button whose job
    * changes with the state, as the Stamp's does with cut cells in hand.
@@ -333,9 +337,14 @@ const COMMANDS: Record<ToolId, CommandGroup | null> = {
     label: "Selected spline",
     commands: [
       {
-        name: "Delete",
+        name: "Delete spline",
         hint: "Delete the selected spline",
         enabled: (state) => state.draft === null && state.activeSpline !== null,
+        // The delete key removes a selected point, not the spline, so it
+        // is this button's key only while the spline is selected by its
+        // line and the two do the same thing.
+        shortcut: (state) =>
+          state.draft === null && state.activeSpline?.point === null ? DELETE_CHORD : undefined,
         run: (store) => {
           const active = store.getState().activeSpline;
           if (active) store.deleteSpline(active.id);
@@ -1104,7 +1113,9 @@ export function ToolOptions(): React.ReactElement {
         type="button"
         className="tool-options-button"
         title={shown.hint}
-        data-shortcut={command.shortcut}
+        data-shortcut={
+          typeof command.shortcut === "function" ? command.shortcut(commandState) : command.shortcut
+        }
         disabled={command.enabled?.(commandState) === false}
         onClick={() => {
           command.run(store);

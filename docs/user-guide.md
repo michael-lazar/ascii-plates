@@ -232,8 +232,10 @@ measured on screen, as far along that angle as the pointer has gone; the
 dashed stretch to the pointer shows the snapped angle before the click.
 Shift while dragging a point or a guide keeps it moving at a multiple of
 15 degrees from where it started. The options bar has _Show_, to hide the
-guides for a look without them, then _Delete_ (the selected guide, once
-it is finished), then _Cancel_ and _Finish_ (enabled only while drawing),
+guides for a look without them, then _Delete spline_ (the selected
+guide, once it is finished, even with one of its points selected; it
+sinks for the delete key only while the guide is selected by its line,
+since with a point selected the key deletes the point), then _Cancel_ and _Finish_ (enabled only while drawing),
 and _Clear all_, each group behind a rule of its own.
 
 **Crop** is a crop area rather than one attempt at a rectangle. Picking the

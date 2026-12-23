@@ -6,6 +6,7 @@ import { MAX_NIB_SIZE, NIB_SHAPES } from "@/core/nib";
 import { referenceBox, referenceScale } from "@/core/reference";
 import { TOOLS, type ToolId } from "@/state/types";
 import { renderUI } from "@/test/utils";
+import { DELETE_CHORD } from "@/ui/dom";
 import { cellAspect } from "@/ui/reference";
 import { ToolOptions } from "@/ui/ToolOptions";
 
@@ -632,21 +633,28 @@ describe("ToolOptions", () => {
       }
     });
 
-    it("sets Delete, Cancel and Finish, and Clear all behind rules of their own, in that order", () => {
+    it("sets Delete spline, Cancel and Finish, and Clear all behind rules of their own, in that order", () => {
       const { store } = renderUI(<ToolOptions />);
       store.setTool("spline");
       const zoneOf = (name: string) => screen.getByRole("group", { name }).parentElement!;
       const selected = zoneOf("Selected spline");
       const drawing = zoneOf("Spline being drawn");
       const all = zoneOf("All splines");
-      expect(within(selected).getAllByRole("button").map((b) => b.textContent)).toEqual([
-        "Delete",
-      ]);
-      expect(within(drawing).getAllByRole("button").map((b) => b.textContent)).toEqual([
-        "Cancel",
-        "Finish",
-      ]);
-      expect(within(all).getAllByRole("button").map((b) => b.textContent)).toEqual(["Clear all"]);
+      expect(
+        within(selected)
+          .getAllByRole("button")
+          .map((b) => b.textContent),
+      ).toEqual(["Delete spline"]);
+      expect(
+        within(drawing)
+          .getAllByRole("button")
+          .map((b) => b.textContent),
+      ).toEqual(["Cancel", "Finish"]);
+      expect(
+        within(all)
+          .getAllByRole("button")
+          .map((b) => b.textContent),
+      ).toEqual(["Clear all"]);
       expect(selected.nextElementSibling).toHaveClass("tool-options-rule");
       expect(selected.nextElementSibling!.nextElementSibling).toBe(drawing);
       expect(drawing.nextElementSibling).toHaveClass("tool-options-rule");
@@ -744,16 +752,32 @@ describe("the spline bar", () => {
   it("deletes the guide in hand, and clears the lot", async () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
-    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete spline" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Clear all" })).toBeDisabled();
 
     store.startDraft({ x: 1, y: 1 });
     store.appendDraftPoint({ x: 5, y: 3 });
     store.finishDraft();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Delete spline" })).toBeEnabled();
 
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete spline" }));
     expect(store.getState().plate.splines).toHaveLength(0);
+  });
+
+  it("takes the delete key on Delete spline only while the key deletes the spline", () => {
+    const { store } = renderUI(<ToolOptions />);
+    store.setTool("spline");
+    const button = () => screen.getByRole("button", { name: "Delete spline" });
+    store.startDraft({ x: 1, y: 1 });
+    store.appendDraftPoint({ x: 5, y: 3 });
+    // Mid-path the key takes back a point.
+    expect(button()).not.toHaveAttribute("data-shortcut");
+    store.finishDraft();
+    expect(button()).toHaveAttribute("data-shortcut", DELETE_CHORD);
+    // With a point selected the key deletes the point.
+    const id = store.getState().activeSpline!.id;
+    store.selectSpline(id, 0);
+    expect(button()).not.toHaveAttribute("data-shortcut");
   });
 
   it("calls the Stamp's button Cancel, and says what it will do", async () => {
@@ -801,7 +825,7 @@ describe("the spline bar", () => {
     const { store, user } = renderUI(<ToolOptions />);
     store.setTool("spline");
     const cancel = () => screen.getByRole("button", { name: "Cancel" });
-    const del = () => screen.getByRole("button", { name: "Delete" });
+    const del = () => screen.getByRole("button", { name: "Delete spline" });
     expect(cancel()).toBeDisabled();
     expect(del()).toBeDisabled();
 
