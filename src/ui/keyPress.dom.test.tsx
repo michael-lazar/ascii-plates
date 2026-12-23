@@ -74,6 +74,31 @@ describe("a button's shortcut", () => {
     expect(deselect).not.toHaveAttribute(KEY_PRESSED_ATTR);
   });
 
+  it("keeps a button down that its own key has just disabled", () => {
+    const { store } = renderUI(<App />);
+    store.setTool("stamp");
+    act(() => {
+      store.grabStamp({ x: 0, y: 0, width: 2, height: 1 }, false, { x: 0, y: 0 });
+    });
+    const clear = screen.getByTitle("Clear the stamp (Esc)");
+    expect(clear).toBeEnabled();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(clear).toBeDisabled();
+    expect(clear).toHaveAttribute(KEY_PRESSED_ATTR);
+  });
+
+  it("holds the paste mode down while its letter is", () => {
+    const { store } = renderUI(<App />);
+    store.setTool("stamp");
+    const under = screen.getByRole("button", { name: "Paste under" });
+
+    fireEvent.keyDown(window, { key: "u" });
+
+    expect(under).toHaveAttribute(KEY_PRESSED_ATTR);
+  });
+
   it("is shown for a desktop menu's keys", () => {
     vi.useFakeTimers();
     renderUI(<App />);

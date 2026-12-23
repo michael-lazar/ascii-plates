@@ -107,7 +107,11 @@ A button with a key of its own sinks while the key is held, as it does
 while the mouse is down, for a tenth of a second at the least so a tap
 is seen. It says which key with `data-shortcut` (see `src/ui/keyPress.ts`),
 and only takes a key that always means it: the press is shown before
-the key is handled, whatever the handler then does.
+the key is handled, whatever the handler then does. A button its own key
+has just disabled stays sunk until the key is up, greyed: the Stamp's
+_Clear_ on Esc, _Deselect_ on Cmd+D, Crop's _Apply_ on Enter. A key that
+finds its button already disabled does not sink it. The paste modes sink
+for T, O and U.
 
 A button for a tight spot is `.button-compact`: `--control-compact` tall,
 in `--ui-size-small`. The Colors panel's Swap and Reset, the Theme

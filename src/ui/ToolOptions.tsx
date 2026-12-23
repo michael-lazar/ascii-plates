@@ -848,6 +848,7 @@ export function ToolOptions(): React.ReactElement {
               aria-pressed={prefs.pasteMode === mode.id}
               aria-label={pasteLabel(mode.name)}
               title={`${mode.hint} (${PASTE_MODE_KEYS[mode.id]})`}
+              data-shortcut={PASTE_MODE_KEYS[mode.id]}
               onClick={() => {
                 store.setPasteMode(mode.id);
               }}
