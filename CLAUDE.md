@@ -20,8 +20,13 @@ The docs/, including the user guide, are for LLMs and not humans, They should be
 
 When planning, always consider existing conventions and standards in other art applications. We want to understand conventions, and when they should be followed versus broken in the context of a text art document model (ch, fg/bg, and attributes versus pixels). When stating examples i.e. "Photoshop does it like X" always declare whether this is from memory or verified.
 
+Do not consider a tooltip as sufficient to explain what an input or button does. Inputs should be self-descriptive and intuitive wherever possible.
+
 ## Open Issues
 
+- Tool icons from Fugue (Yusuke Kamiyamane, CC BY 3.0, credit needed), without the drop shadow, for the tools and the 32px drop label; the attribute and view switches stay pixel art. Pixel redraws of Fugue's shapes were tried and rejected. Comparison: https://claude.ai/artifact/AhA7vuegjEPK2wTH3fhee7; the Dropper's own alternatives: https://claude.ai/artifact/TKigswvLsBcyP3KvvfrCXT.
+  - Fugue has no lasso. Eight drawn in the style of its selection icon (dashes, two on one off), "loop with a tail" recommended: https://claude.ai/artifact/H3gVq9eDvPdWPD6GctfTFG.
+  - Then consider merging Select and Lasso into one Select tool with a Rectangle/Lasso mode on the options bar, its icon following the mode. Wording, conventions and an options bar mock: https://claude.ai/artifact/XnasnBZSPt1unCo9V4AsE3 (its pixel icon redraws are the rejected ones).
 
 ## Parked Issues
 
