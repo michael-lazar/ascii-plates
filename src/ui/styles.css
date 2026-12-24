@@ -2466,7 +2466,8 @@ fieldset:disabled {
 
 .char-magnifier-outline {
   position: absolute;
-  outline: 1px dotted var(--chrome-shadow);
+  /* The disabled grey: the shadow grey in light, and one that shows on the dark field. */
+  outline: 1px dotted var(--text-disabled);
 }
 
 .char-magnifier-details,
