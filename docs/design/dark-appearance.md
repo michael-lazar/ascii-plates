@@ -106,6 +106,15 @@ would be wrong in dark:
   the ruler's marker) is #2b55c4 in dark, for every set of greys: navy
   was lost on the dark grey. Tried against #1f4aa8 and #3a6fd8; the
   brighter one made white text on it harder to read.
+- Done: `--focus` (focus rings and the default button's outline) and
+  `--field-rule` (a grey line or mark on a field: Character Lookup's
+  guidelines, the magnifier's cell outline), as planned below. Both are
+  their old greys in light. In dark `--focus` is the text colour and
+  `--field-rule` the disabled grey: with lit edges the shadow grey is
+  darker than the field, so anything drawn on a field in it vanished.
+- Done: the rulers and Character Lookup's pads redraw on a change of
+  appearance (`src/ui/appearanceChange.ts`); the rulers already read the
+  tokens, but only once.
 - Done: the bevel greys, as one set ("Lit edges", tuned in
   https://claude.ai/artifact/EwtBCWKGeM8UVhL3zxJqWk). Light mode's edges
   come from its dark lines, 27 and 58 steps of lightness (L*) under the

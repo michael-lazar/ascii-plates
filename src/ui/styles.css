@@ -38,6 +38,18 @@
   --emboss: var(--chrome-light);
   --latch: var(--chrome-light);
   /*
+   * A grey line or mark drawn on a field: guides, outlines. The shadow
+   * grey in light; dark sets its own, since its shadow is darker than its
+   * field.
+   */
+  --field-rule: var(--chrome-shadow);
+  /*
+   * The dotted focus ring and the default button's outline. The darkest
+   * grey in light; the text colour in dark, as Windows 2000 drew the
+   * focus rectangle, since the darkest grey vanishes on a dark face.
+   */
+  --focus: var(--chrome-dark);
+  /*
    * The arrows the stylesheet draws: the dropdowns' and their greyed
    * copy, and the scrollbars' four. Images, so they cannot take the text
    * colour; each appearance writes its own.
@@ -130,6 +142,8 @@
    * white text still reads on.
    */
   --highlight: #2b55c4;
+  --field-rule: var(--text-disabled);
+  --focus: var(--text);
   /* Darker, so the hard shadow under menus and floating panels shows on dark. */
   --drop-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
   --arrow-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
@@ -1139,7 +1153,7 @@ button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 1px dotted var(--chrome-dark);
+  outline: 1px dotted var(--focus);
   outline-offset: -4px;
 }
 
@@ -1150,7 +1164,7 @@ textarea:focus-visible {
  */
 .default-button:not(:disabled),
 .modal button[type="submit"]:not(:disabled) {
-  outline: 1px solid var(--chrome-dark);
+  outline: 1px solid var(--focus);
   outline-offset: 0;
 }
 
@@ -1165,7 +1179,7 @@ textarea:focus-visible {
   content: "";
   position: absolute;
   inset: 3px;
-  border: 1px dotted var(--chrome-dark);
+  border: 1px dotted var(--focus);
   pointer-events: none;
 }
 
@@ -1323,7 +1337,7 @@ input[type="checkbox"]:disabled::after {
 }
 
 input[type="checkbox"]:focus-visible {
-  outline: 1px dotted var(--chrome-dark);
+  outline: 1px dotted var(--focus);
   outline-offset: 1px;
 }
 
@@ -1363,7 +1377,7 @@ input[type="radio"]:disabled::after {
 }
 
 input[type="radio"]:focus-visible {
-  outline: 1px dotted var(--chrome-dark);
+  outline: 1px dotted var(--focus);
   outline-offset: 1px;
 }
 
@@ -2118,7 +2132,7 @@ fieldset:disabled {
 
 /* Reached by Tab: the dotted ring every control has, inside the edge. */
 .canvas-area[data-keyboard-focus] {
-  outline: 1px dotted var(--chrome-dark);
+  outline: 1px dotted var(--focus);
   outline-offset: -4px;
 }
 
@@ -2477,8 +2491,7 @@ fieldset:disabled {
 
 .char-magnifier-outline {
   position: absolute;
-  /* The disabled grey: the shadow grey in light, and one that shows on the dark field. */
-  outline: 1px dotted var(--text-disabled);
+  outline: 1px dotted var(--field-rule);
 }
 
 .char-magnifier-details,
@@ -2670,7 +2683,7 @@ fieldset:disabled {
  * as on a pale one.
  */
 .swatch:focus-visible {
-  outline: 1px dotted var(--chrome-dark);
+  outline: 1px dotted var(--focus);
   outline-offset: -2px;
   box-shadow: inset 0 0 0 2px var(--chrome-light);
 }
@@ -3042,7 +3055,7 @@ input.color-number {
 }
 
 .color-hex:focus-within {
-  outline: 1px dotted var(--chrome-dark);
+  outline: 1px dotted var(--focus);
   outline-offset: -4px;
 }
 
@@ -4660,7 +4673,7 @@ fieldset:disabled .muted {
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px dotted var(--chrome-dark);
+  border: 1px dotted var(--focus);
   pointer-events: none;
 }
 

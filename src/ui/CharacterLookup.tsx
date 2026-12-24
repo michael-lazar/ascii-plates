@@ -50,6 +50,7 @@ import {
   paintStrokes,
   type Stroke,
 } from "@/render/glyphTemplates";
+import { onAppearanceChange } from "@/ui/appearanceChange";
 import { beginCharDrag } from "@/ui/charDrag";
 import { FloatingWindow } from "@/ui/FloatingWindow";
 import { installedFontsKey } from "@/ui/fonts";
@@ -98,6 +99,9 @@ function useFieldCanvas(
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number, dpr: number) => void,
 ) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // Drawn from the stylesheet's tokens, so drawn again when they change.
+  const [, redraw] = useState(0);
+  useEffect(() => onAppearanceChange(() => redraw((n) => n + 1)), []);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
@@ -226,7 +230,7 @@ function LookupWindow(): React.ReactElement {
     ctx.fillStyle = token("--chrome-face");
     ctx.fillRect(0, 0, w * x0, h);
     ctx.fillRect(w * x1, 0, w - w * x1, h);
-    ctx.strokeStyle = token("--chrome-shadow");
+    ctx.strokeStyle = token("--field-rule");
     ctx.lineWidth = dpr;
     ctx.setLineDash([3 * dpr, 4 * dpr]);
     ctx.beginPath();

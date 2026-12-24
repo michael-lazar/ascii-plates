@@ -77,6 +77,7 @@ import {
 } from "@/state/interactions";
 import { beginRulerDrag, endRulerDrag, moveRulerDrag, type RulerDrag } from "@/state/rulerGesture";
 import { type Floating, stampHold, type ToolId, toolNib, usesNib } from "@/state/types";
+import { onAppearanceChange } from "@/ui/appearanceChange";
 import { setCanvasHitTest } from "@/ui/charDrag";
 import { CANVAS_ENTRY_ATTR, controlTakesKey, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
@@ -236,6 +237,15 @@ export function CanvasView(): React.ReactElement {
   const pointerRef = useRef<{ px: number; py: number } | null>(null);
   /** Always the current rulers draw, for the pointer handlers. */
   const drawRulersRef = useRef<() => void>(() => {});
+  // The rulers' colours are read once; a new appearance reads them again.
+  useEffect(
+    () =>
+      onAppearanceChange(() => {
+        rulerChromeRef.current = null;
+        drawRulersRef.current();
+      }),
+    [],
+  );
   /** A press on a ruler, while the button is down. */
   const rulerDragRef = useRef<RulerDrag | null>(null);
   /**

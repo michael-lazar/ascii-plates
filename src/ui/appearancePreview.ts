@@ -15,6 +15,8 @@
  * the editor's: on Windows and Linux, Accel+D is Ctrl+D.
  */
 
+import { announceAppearanceChange } from "@/ui/appearanceChange";
+
 type Appearance = "light" | "dark";
 
 /** The dark greys, as styles.css names them. */
@@ -85,6 +87,7 @@ if (typeof window !== "undefined") {
         state = { ...state, appearance: state.appearance === "dark" ? "light" : "dark" };
       }
       apply();
+      announceAppearanceChange();
       say(describe());
     },
     true,
