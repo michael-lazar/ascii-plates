@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fluent icons, picked one by one, previewed in place.** After a sweep
+  of sixteen icon sets, Fluent UI System Icons (MIT, 20px) were picked per
+  button, Regular or Filled each, with Blink and Reverse drawn in Fluent's
+  style since Fluent has neither. Fluent's 20px stamp is published as
+  `classification`. The Guides switch was meant to stay dashed so it would
+  not read as a second cell grid; `frame` was picked instead. The app opens
+  on the picks through a temporary preview (`src/ui/iconPreview.tsx`) with
+  keys to compare them with the old icons and to flip single icons between
+  weights; the final choice and the preview's removal are parked in
+  CLAUDE.md.
+
 - **Enter moves the cursor down only in the Text tool.** It did so under
   every tool, as it had since the first version, so a held Enter that
   finished a spline or applied a crop went on repeating, brought the text
