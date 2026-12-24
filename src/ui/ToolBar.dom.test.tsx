@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ATTR_BOLD, ATTR_ITALIC, setCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
-import { ATTRS, NUMBERED_TOOLS, TOOLS } from "@/state/types";
+import { ATTRS, NUMBERED_TOOLS, SHOWN_TOOLS } from "@/state/types";
 import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
 
@@ -13,7 +13,7 @@ const VIEW_TOGGLES = ["Cell grid", "Guides", "Reference image", "Preview window"
 describe("ToolBar", () => {
   it("offers a button for every tool, style and view toggle, and nothing else", () => {
     const { store } = renderUI(<ToolBar />);
-    const count = TOOLS.length + ATTRS.length + VIEW_TOGGLES.length;
+    const count = SHOWN_TOOLS.length + ATTRS.length + VIEW_TOGGLES.length;
     expect(screen.getAllByRole("button")).toHaveLength(count);
 
     // The shape style and the nib live on the options bar now. The column
@@ -28,7 +28,7 @@ describe("ToolBar", () => {
     const { container } = renderUI(<ToolBar />);
 
     const buttons = container.querySelectorAll(".tool-button");
-    expect(buttons).toHaveLength(TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
+    expect(buttons).toHaveLength(SHOWN_TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
     for (const button of buttons) {
       // An inline SVG, and nothing else: a glyph would depend on the
       // machine having a font that covers it.
@@ -52,9 +52,14 @@ describe("ToolBar", () => {
   it("names each tool for a screen reader, since the icon says nothing", () => {
     renderUI(<ToolBar />);
 
-    for (const tool of TOOLS) {
+    for (const tool of SHOWN_TOOLS) {
       expect(screen.getByRole("button", { name: tool.name })).toBeInTheDocument();
     }
+  });
+
+  it("gives the hidden tools no button", () => {
+    renderUI(<ToolBar />);
+    expect(screen.queryByRole("button", { name: "Spline" })).toBeNull();
   });
 
   it("draws every icon on the grid it was authored on", () => {
@@ -76,7 +81,7 @@ describe("ToolBar", () => {
     // only thing separating two tools was their interior detail. Every
     // icon here has to differ in the pixels themselves.
     const drawn = [...container.querySelectorAll(".tool-button svg")].map((svg) => svg.innerHTML);
-    expect(new Set(drawn).size).toBe(TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
+    expect(new Set(drawn).size).toBe(SHOWN_TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
   });
 
   it("marks the active tool as pressed, and only that one", () => {
@@ -164,7 +169,7 @@ describe("ToolBar", () => {
       const { container } = renderUI(<ToolBar />);
       expect(container.querySelectorAll(".toolbar-group")).toHaveLength(1);
       expect(container.querySelector(".toolbar-group")!.querySelectorAll("button")).toHaveLength(
-        TOOLS.length,
+        SHOWN_TOOLS.length,
       );
       const column = container.querySelector(".toolbar-toggles")!;
       expect(
@@ -256,7 +261,7 @@ describe("ToolBar", () => {
   it("selects the tool that was clicked", async () => {
     const { store, user } = renderUI(<ToolBar />);
 
-    for (const tool of TOOLS) {
+    for (const tool of SHOWN_TOOLS) {
       const button = screen.getByTitle(new RegExp(`^${tool.name}( \\(|$)`));
       await user.click(button);
       expect(store.getState().tool).toBe(tool.id);
@@ -266,7 +271,7 @@ describe("ToolBar", () => {
 
   it("names only the tool and its shortcut in each tooltip", () => {
     renderUI(<ToolBar />);
-    TOOLS.forEach((tool, index) => {
+    SHOWN_TOOLS.forEach((tool, index) => {
       // Only the first few have a number; Ctrl+9 is Fit to Window. In a
       // browser it takes Alt as well, since Safari keeps Cmd+1 to Cmd+9.
       const title = index < NUMBERED_TOOLS ? `${tool.name} (Ctrl+Alt+${index + 1})` : tool.name;

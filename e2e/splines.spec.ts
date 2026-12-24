@@ -71,6 +71,10 @@ async function exportPng(name: string): Promise<Buffer> {
 }
 
 test.describe("splines", () => {
+  // The Spline tool has no button while it is hidden (HIDDEN_TOOLS), so
+  // nothing here can pick it up. Take this out when it is shown again.
+  test.skip(true, "The Spline tool is hidden");
+
   test("is a tool you can pick up", async () => {
     await pickSpline();
     await expect(instance.window.locator(".tool-options-name .is-current")).toHaveText("Spline");

@@ -38,7 +38,7 @@ import {
   type PanelLayout,
   type Point,
   type Preferences,
-  TOOLS,
+  SHOWN_TOOLS,
 } from "@/state/types";
 
 export const SESSION_KEY = "ascii-plates.session.v1";
@@ -176,7 +176,7 @@ export function readSession(raw: string | null, fallback: TabSession): TabSessio
   return {
     tool: asOneOf(
       obj.tool,
-      TOOLS.map((tool) => tool.id),
+      SHOWN_TOOLS.map((tool) => tool.id),
       fallback.tool,
     ),
     brush: readBrush(obj.brush, fallback.brush),

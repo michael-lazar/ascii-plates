@@ -122,6 +122,8 @@ describe("what a tab keeps across a reload", () => {
     });
     const session = readSession(text, fallback)!;
     expect(session.tool).toBe(fallback.tool);
+    // A hidden tool is not taken up again, since nothing could put it down.
+    expect(readSession(JSON.stringify({ tool: "spline" }), fallback)!.tool).toBe(fallback.tool);
     expect(session.brush).toEqual(fallback.brush);
     expect(session.nib).toEqual({ shape: "square", size: 16 });
     expect(session.viewport).toEqual({ zoom: 12, offsetX: 0, offsetY: 0 });

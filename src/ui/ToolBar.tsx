@@ -5,7 +5,7 @@ import {
   GUIDE_DIVISION_LABELS,
   GUIDE_DIVISIONS,
   NUMBERED_TOOLS,
-  TOOLS,
+  SHOWN_TOOLS,
   type ToolDef,
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
@@ -126,7 +126,7 @@ export function ToolBar(): React.ReactElement {
   return (
     <section className="toolbar" aria-label="Tools">
       <div className="toolbar-group">
-        {TOOLS.map((def, index) => (
+        {SHOWN_TOOLS.map((def, index) => (
           <button
             key={def.id}
             type="button"

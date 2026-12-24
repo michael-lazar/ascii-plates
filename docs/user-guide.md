@@ -51,8 +51,9 @@ pinch. The menus and tooltips show the keys that work where you are.
 **Tools** — `Ctrl`/`Cmd` + `1`–`8` picks the first eight tools in the
 tool column, the ones that write to the canvas: text, brush, erase,
 fill, stamp, line, box and ellipse. The rest are picked from the column,
-in pairs after them: select and lasso, dropper and pan, spline and
-reference, then crop. Only the first eight have a number —
+in pairs after them: select and lasso, dropper and pan, then reference
+and crop. The Spline tool is hidden for now (it has no button), so it is
+not in the column. Only the first eight have a number —
 `9` is Fit to Window and `0` Actual Size, as in the View menu. There are
 no single-key shortcuts for picking tools. Outside the Text tool, `X`
 swaps the brush colors and `D` resets them, and wherever the nib's _Size_
@@ -213,8 +214,10 @@ laid out a whole emoji at a time, so it is always an even number of
 columns across and an ellipse grows by one emoji as the drag moves out a
 column.
 
-**Spline** draws guides over the art that are never part of it and never
-exported. Click to add points, and double-click, press Enter or click
+**Spline** (hidden for now: it has no button and nothing in the window
+picks it up, but splines already in a plate still load, save and show,
+and View ▸ Show ▸ Splines still hides them) draws guides over the art
+that are never part of it and never exported. Click to add points, and double-click, press Enter or click
 _Finish_ to end it; clicking the first point again closes it, and Esc or
 _Cancel_ abandons it. Finishing waits for a second point: with one, Enter,
 a double-click and _Finish_ do nothing, since one point is not a line. As
@@ -838,8 +841,7 @@ canvas changes size. On a canvas of more than 100,000 cells it
 waits for each stroke or drag to end before it catches up. The grid and the guides start off. View ▸
 Show has the same switches (_Cell Grid_, and the guides as _Composition Guides_), along
 with Ruler Marks (`Cmd+Shift+;`, see Rulers, below) and Splines
-(`Cmd+Shift+'`), which the Spline tool shows in any case and which have
-no button. Picking up the Reference tool shows the reference image
+(`Cmd+Shift+'`), which have no button. Picking up the Reference tool shows the reference image
 again, when there is one. The View menu's last three items open and close the preview window,
 Character Lookup and the sidebar, each named _Show_ or _Hide_ for what
 choosing it will do.

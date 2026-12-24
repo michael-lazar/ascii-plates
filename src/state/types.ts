@@ -70,7 +70,8 @@ export interface ToolDef {
  * selection tools on a row of their own, the Dropper beside the Pan (the
  * two looking tools, each with a key held for it under any other tool:
  * Alt and Space), the Spline beside the Reference (the two that lay
- * things to compose against), and the Crop.
+ * things to compose against), and the Crop. The Spline is hidden for now
+ * (HIDDEN_TOOLS), which puts the Reference beside the Crop.
  *
  * There are no single-letter shortcuts for tools. They used to be the
  * letters other editors teach, but a bare letter pressed while a drawing
@@ -235,6 +236,17 @@ export const PAINT_MODES: readonly PaintMode[] = ["paint", "replace"];
 export function takesPaintMode(tool: ToolId): boolean {
   return tool === "brush" || tool === "line" || shapeFor(tool) !== null;
 }
+
+/**
+ * Tools kept in the code but given no button, so nothing in the window
+ * picks them up. The Spline tool is parked here while its look is
+ * reconsidered: its splines still load, save and draw, and the View
+ * menu's switch for them stays.
+ */
+export const HIDDEN_TOOLS: ReadonlySet<ToolId> = new Set<ToolId>(["spline"]);
+
+/** The tools the tool column shows, in TOOLS' order. */
+export const SHOWN_TOOLS: readonly ToolDef[] = TOOLS.filter((def) => !HIDDEN_TOOLS.has(def.id));
 
 /** A tool's hint as it stands in the given paint mode. */
 export function toolHint(def: ToolDef, mode: PaintMode): string {
