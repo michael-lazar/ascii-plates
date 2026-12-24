@@ -1,6 +1,10 @@
 # Dark appearance
 
-Status: proposed, not built. Explored in an artifact (_Dark Chrome_,
+Status: being built. The dark tokens (three sets of greys) are in
+`styles.css`, keyed on `data-appearance` and `data-dark-greys`, and a
+temporary key switches them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D,
+and Ctrl+Alt+Shift+D for the greys); there is no setting yet, and the
+rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
 

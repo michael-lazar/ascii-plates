@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
 import { AboutDialog } from "@/ui/AboutDialog";
+import { sayAppearanceWith } from "@/ui/appearancePreview";
 import { APP_NAME_PLAIN } from "@/ui/brand";
 import { useKeptCopy } from "@/ui/browserCopy";
 import { CanvasSizeDialog } from "@/ui/CanvasSizeDialog";
@@ -222,6 +223,9 @@ export function App(): React.ReactElement {
   }, [store]);
 
   useKeyPressedButtons();
+
+  // TEMPORARY, see appearancePreview.ts.
+  useEffect(() => sayAppearanceWith((message) => store.setMessage(message)), [store]);
 
   // Cached data another window clears is cleared here too.
   useEffect(() => followCacheClears(), []);

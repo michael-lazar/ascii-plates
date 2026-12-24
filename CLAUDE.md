@@ -24,6 +24,8 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 
 ## Open Issues
 
+- A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
+  - Temporary preview in the app: Ctrl+Alt+D switches light and dark, Ctrl+Alt+Shift+D steps through the dark greys (Charcoal, Graphite, Near-black) (src/ui/appearancePreview.ts). The dark tokens are in styles.css, keyed on `data-appearance`; the Fluent icons are inverted in dark. Nothing else from the design doc's list is done yet: rulers, pixel icons, arrows, paper and mark tokens. Remove the keys when the setting is built.
 ## Parked Issues
 
 - Tool icons: a final decision, then remove the preview code. The app opens on the Fluent picks through a temporary preview (src/ui/iconPreview.tsx, its data file, its uses in ToolBar.tsx and the stand-in in ToolBar.dom.test.tsx): Ctrl+Alt+] / [ steps through the old icons, the Fluent picks, and the Fluent picks with the old style switches; Ctrl+Alt+\ goes to the old icons; Ctrl+Alt+click switches one icon between Regular and Filled, Ctrl+Alt+/ lists the changes, Ctrl+Alt+Backspace undoes them. Decide between the Fluent picks and the old pixel icons for the style switches, then move the chosen icons into icons.tsx (Blink and Reverse are drawn for the app), ship Fluent's MIT licence text, and remove the preview.

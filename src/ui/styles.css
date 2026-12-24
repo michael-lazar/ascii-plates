@@ -67,6 +67,62 @@
   color-scheme: light;
 }
 
+/*
+ * The dark appearance: only the greys, the field and the text change,
+ * keeping their order from lightest to darkest, so every bevel keeps its
+ * shape. Keyed on the root's attribute rather than the media query, so
+ * a setting can override the system. Three sets of greys are tried; see
+ * docs/design/dark-appearance.md. Charcoal is the default.
+ */
+:root[data-appearance="dark"] {
+  --chrome: #3a3a3a;
+  --chrome-light: #5c5c5c;
+  --chrome-face: #484848;
+  --chrome-shadow: #262626;
+  --chrome-stipple: #303030;
+  --chrome-dark: #121212;
+  --field: #232323;
+  --text: #e8e8e8;
+  --text-secondary: #b4b4b4;
+  --text-disabled: #6c6c6c;
+
+  color-scheme: dark;
+}
+
+:root[data-appearance="dark"][data-dark-greys="graphite"] {
+  --chrome: #535353;
+  --chrome-light: #777777;
+  --chrome-face: #626262;
+  --chrome-shadow: #3a3a3a;
+  --chrome-stipple: #474747;
+  --chrome-dark: #1e1e1e;
+  --field: #3a3a3a;
+  --text: #f0f0f0;
+  --text-secondary: #c6c6c6;
+  --text-disabled: #8a8a8a;
+}
+
+:root[data-appearance="dark"][data-dark-greys="near-black"] {
+  --chrome: #282828;
+  --chrome-light: #464646;
+  --chrome-face: #333333;
+  --chrome-shadow: #191919;
+  --chrome-stipple: #212121;
+  --chrome-dark: #080808;
+  --field: #171717;
+  --text: #e4e4e4;
+  --text-secondary: #a6a6a6;
+  --text-disabled: #5e5e5e;
+}
+
+/*
+ * The Fluent icons the temporary icon preview draws (iconPreview.tsx) are
+ * black on transparent, so in dark they are turned light.
+ */
+:root[data-appearance="dark"] img[data-icon-preview] {
+  filter: invert(0.91);
+}
+
 * {
   box-sizing: border-box;
 }
