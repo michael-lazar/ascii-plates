@@ -294,14 +294,16 @@ so there is no flag to remember to turn off.
 
 The marks:
 
-- The curve: a 1px hairline, white underneath and colour over the top,
-  the same two-pass trick `drawSelection` uses to stay legible over both
-  light and dark art.
+- The curve: a 1px hairline in one colour. **Since changed:** it was
+  first drawn over a 2px white underlay, the two-pass trick
+  `drawSelection` uses; the underlay was dropped because its edge rippled
+  out of step with the hairline's on shallow slopes and made the curve
+  look bumpy.
 - Points: 5px squares, hollow on an inactive spline, filled on the
   active one, filled-and-ringed on the selected point. A corner point
   draws as a diamond, so the flag is visible without selecting it.
 - **Since built:** the guide whose line is under the pointer, or is
-  being carried by it, is drawn 2px over a 4px underlay, and the pointer
+  being carried by it, is drawn 2px, and the pointer
   is the move pointer there (`canvasPointer`). A press takes the line
   from `SPLINE_CURVE_REACH` pixels off it, and a hairline gave no sign of
   that reach. While a path is being drawn nothing lights up but its first
@@ -314,7 +316,7 @@ New colours in `CHROME`:
 
 ```ts
 spline: "rgba(224, 0, 160, 0.85)",   // magenta: unclaimed, reads over most art
-splineAlt: "#ffffff",                 // the underlay
+splineAlt: "#ffffff",                 // the handles' hollow fill and the ring
 ```
 
 Magenta because blue is the caret and the preview wash, black and white

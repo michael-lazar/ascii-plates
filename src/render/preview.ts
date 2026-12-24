@@ -1248,8 +1248,7 @@ function shadeBands(
  *
  * Two states, and the tool in hand decides which. While the Spline tool
  * is live the guides are what is being worked on, so they are drawn in
- * their own colour, given an underlay to be found by, and their control
- * points are shown. Under every other tool a guide is a line to draw
+ * their own colour and their control points are shown. Under every other tool a guide is a line to draw
  * along: a grey hairline, no handles, nothing competing with the glyph
  * about to be placed beside it.
  */
@@ -1450,10 +1449,7 @@ function strokeTail(ctx: Canvas2D, samples: Point[], view: GridView): void {
  * the least insistent mark on the canvas: one pixel, at every zoom. The
  * one exception is `heavy`, two pixels, for the guide the Spline tool's
  * pointer is over or carrying: a press takes the line from a few pixels
- * off it, and a hairline gives no sign of that reach until it answers. The
- * white underlay is laid down only while the tool is live -- it is what
- * makes a hairline findable over art of any colour, and it is also extra
- * weight, which is exactly what is not wanted the rest of the time.
+ * off it, and a hairline gives no sign of that reach until it answers.
  */
 function strokeSpline(
   ctx: Canvas2D,
@@ -1474,12 +1470,10 @@ function strokeSpline(
     }
   };
 
-  if (editing) {
-    ctx.strokeStyle = CHROME.splineAlt;
-    ctx.lineWidth = heavy ? 4 : 2;
-    trace();
-    ctx.stroke();
-  }
+  // One stroke, with no white laid under it. A hairline already ripples
+  // where it steps from one pixel row to the next, and a wider white
+  // stroke beneath ripples out of step with it, which doubled the
+  // roughness on every shallow slope.
   ctx.strokeStyle = editing ? CHROME.spline : CHROME.splineIdle;
   ctx.lineWidth = heavy ? 2 : 1;
   trace();
