@@ -4,24 +4,36 @@
  * Ctrl+Alt+] and Ctrl+Alt+[ step through the sets the icon sweep looked
  * at (https://claude.ai/artifact/8HFUykCgV5NVDzMTKAMKLf), Ctrl+Alt+\ goes
  * back to the shipped icons, and the status bar names the set. Each icon
- * is shown at the size its set was drawn at, unscaled. A tool the set has
+ * is shown at the size its set was drawn at, unscaled. Fluent and Tabler
+ * also cover the style and view switches. A tool the set has
  * no icon for keeps the shipped icon, faded, so a gap is visible.
  *
  * The artwork in `iconPreview.data.json` is under its sets' own licences,
  * several of them copyleft, and none of it is credited: remove this file,
- * the data file and the two lines in ToolBar.tsx before a release.
+ * the data file and its uses in ToolBar.tsx before a release.
  */
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { EditorStore } from "@/state/store";
-import type { ToolId } from "@/state/types";
+import type { AttrId, ToolId } from "@/state/types";
 import data from "@/ui/iconPreview.data.json";
+import type { ViewToggle } from "@/ui/icons";
 
 interface PreviewSet {
   id: string;
   name: string;
   size: number;
   icons: Partial<Record<ToolId, string>>;
+  /** Only the sets that were looked at for the whole column have these. */
+  attrs?: Partial<Record<AttrId, string>>;
+  views?: Partial<Record<ViewToggle, string>>;
+}
+
+export interface IconPreview {
+  tool(id: ToolId, shipped: React.ReactElement): React.ReactElement;
+  /** A set without attribute icons leaves the shipped ones alone. */
+  attr(id: AttrId, shipped: React.ReactElement): React.ReactElement;
+  view(id: ViewToggle, shipped: React.ReactElement, greyed: boolean): React.ReactElement;
 }
 
 const SETS = data as PreviewSet[];
@@ -63,11 +75,9 @@ function describe(): string {
 
 /**
  * The set being previewed, and the keys that change it. Returns what to
- * draw for one tool, given the icon that ships for it.
+ * draw for a button, given the icon that ships for it.
  */
-export function useIconPreview(
-  store: EditorStore,
-): (tool: ToolId, shipped: React.ReactElement) => React.ReactElement {
+export function useIconPreview(store: EditorStore): IconPreview {
   const index = useSyncExternalStore(subscribe, () => current);
 
   useEffect(() => {
@@ -93,12 +103,9 @@ export function useIconPreview(
     return () => window.removeEventListener("keydown", handler, true);
   }, [store]);
 
-  return (tool, shipped) => {
-    const set = SETS[index];
-    if (!set) return shipped;
-    const src = set.icons[tool];
-    if (!src) return <span style={{ opacity: 0.3, filter: "grayscale(1)" }}>{shipped}</span>;
-    return (
+  const set = SETS[index];
+  const img = (src: string, greyed = false) =>
+    set && (
       <img
         src={src}
         width={set.size}
@@ -108,8 +115,27 @@ export function useIconPreview(
         style={{
           display: "block",
           imageRendering: src.startsWith("data:image/png") ? "pixelated" : undefined,
+          opacity: greyed ? 0.35 : undefined,
         }}
       />
     );
+  return {
+    tool(id, shipped) {
+      if (!set) return shipped;
+      const src = set.icons[id];
+      return src ? (
+        img(src) || shipped
+      ) : (
+        <span style={{ opacity: 0.3, filter: "grayscale(1)" }}>{shipped}</span>
+      );
+    },
+    attr(id, shipped) {
+      const src = set?.attrs?.[id];
+      return src ? img(src) || shipped : shipped;
+    },
+    view(id, shipped, greyed) {
+      const src = set?.views?.[id];
+      return src ? img(src, greyed) || shipped : shipped;
+    },
   };
 }

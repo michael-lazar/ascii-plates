@@ -150,7 +150,7 @@ export function ToolBar(): React.ReactElement {
                 : undefined
             }
           >
-            {previewIcon(def.id, TOOL_ICON[def.id])}
+            {previewIcon.tool(def.id, TOOL_ICON[def.id])}
           </button>
         ))}
       </div>
@@ -174,7 +174,7 @@ export function ToolBar(): React.ReactElement {
               store.toggleAttr(def);
             }}
           >
-            {ATTR_ICON[def.id]}
+            {previewIcon.attr(def.id, ATTR_ICON[def.id])}
           </button>
         ))}
       </div>
@@ -206,7 +206,11 @@ export function ToolBar(): React.ReactElement {
                 : undefined
             }
           >
-            {greyed[def.id] ? VIEW_ICON_GREYED[def.id] : VIEW_ICON[def.id]}
+            {previewIcon.view(
+              def.id,
+              greyed[def.id] ? VIEW_ICON_GREYED[def.id] : VIEW_ICON[def.id],
+              greyed[def.id] === true,
+            )}
           </button>
         ))}
       </div>
