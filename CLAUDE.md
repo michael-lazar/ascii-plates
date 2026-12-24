@@ -26,6 +26,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 
 - Tool icons from Fugue (Yusuke Kamiyamane, CC BY 3.0, credit needed), without the drop shadow, for the tools and the 32px drop label; the attribute and view switches stay pixel art. Pixel redraws of Fugue's shapes were tried and rejected. Comparison: https://claude.ai/artifact/AhA7vuegjEPK2wTH3fhee7; the Dropper's own alternatives: https://claude.ai/artifact/TKigswvLsBcyP3KvvfrCXT.
   - Fugue has no lasso. Eight drawn in the style of its selection icon (dashes, two on one off), "loop with a tail" recommended: https://claude.ai/artifact/H3gVq9eDvPdWPD6GctfTFG.
+  - A sweep of eight other sets drawn at 16, 20 and 24px (SerenityOS PixelPaint, GIMP 2.8 and Symbolic, FatCow, Oxygen, Breeze, Fluent, Pixelarticons), in the tool column beside yours and Fugue's: https://claude.ai/artifact/8HFUykCgV5NVDzMTKAMKLf.
   - Then consider merging Select and Lasso into one Select tool with a Rectangle/Lasso mode on the options bar, its icon following the mode. Wording, conventions and an options bar mock: https://claude.ai/artifact/XnasnBZSPt1unCo9V4AsE3 (its pixel icon redraws are the rejected ones).
 
 ## Parked Issues
