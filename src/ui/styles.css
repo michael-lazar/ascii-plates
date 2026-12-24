@@ -97,7 +97,12 @@
   --chrome-light: #5c5c5c;
   --chrome-face: #484848;
   --chrome-shadow: #262626;
-  --chrome-stipple: #303030;
+  /*
+   * Lighter than the face in dark, not darker: the wells beside an empty
+   * one are near-black, so a dark stipple read as one of them. Still well
+   * under the latched checker.
+   */
+  --chrome-stipple: #555555;
   --chrome-dark: #121212;
   --field: #232323;
   --text: #e8e8e8;
@@ -131,7 +136,7 @@
   --chrome-light: #777777;
   --chrome-face: #626262;
   --chrome-shadow: #3a3a3a;
-  --chrome-stipple: #474747;
+  --chrome-stipple: #6e6e6e;
   --chrome-dark: #1e1e1e;
   --field: #3a3a3a;
   --text: #f0f0f0;
@@ -145,7 +150,7 @@
   --chrome-light: #464646;
   --chrome-face: #333333;
   --chrome-shadow: #191919;
-  --chrome-stipple: #212121;
+  --chrome-stipple: #424242;
   --chrome-dark: #080808;
   --field: #171717;
   --text: #e4e4e4;

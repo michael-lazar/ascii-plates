@@ -106,6 +106,11 @@ would be wrong in dark:
   the ruler's marker) is #2b55c4 in dark, for every set of greys: navy
   was lost on the dark grey. Tried against #1f4aa8 and #3a6fd8; the
   brighter one made white text on it harder to read.
+- Done: the empty-well stipple (`--chrome-stipple`: an unbound hotkey,
+  an empty swatch) is lighter than the face in dark, where light makes it
+  darker. The filled wells beside an empty one are the field, near-black
+  in dark, so a darker stipple read as one of them; lighter keeps it
+  apart from both, and well under the latched checker.
 - Done: the latched checker (a pressed tool or switch) is `--latch`, the
   bevel's light line in light. In dark that line is too close to the face
   for a latched button to stand out, so each set of greys has a brighter
