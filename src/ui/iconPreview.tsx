@@ -1,17 +1,18 @@
 /**
- * TEMPORARY: other icon sets in the tool column, to judge them in place.
+ * TEMPORARY: the Fluent icons picked for the tool column, to judge them in
+ * place against the shipped ones.
  *
- * Ctrl+Alt+] and Ctrl+Alt+[ step through the sets the icon sweep looked
- * at (https://claude.ai/artifact/8HFUykCgV5NVDzMTKAMKLf), Ctrl+Alt+\ goes
+ * Ctrl+Alt+] and Ctrl+Alt+[ step through three sets: the shipped icons,
+ * the Fluent picks (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z),
+ * and the Fluent picks with the shipped style switches. Ctrl+Alt+\ goes
  * back to the shipped icons, and the status bar names the set. Each icon
- * is shown at the size its set was drawn at, unscaled. Fluent and Tabler
- * also cover the style and view switches; Ctrl+Alt+/ switches between
- * those and the tools alone. A tool the set has
- * no icon for keeps the shipped icon, faded, so a gap is visible.
+ * is shown at 20px, the size Fluent draws it at, unscaled.
  *
- * The artwork in `iconPreview.data.json` is under its sets' own licences,
- * several of them copyleft, and none of it is credited: remove this file,
- * the data file and its uses in ToolBar.tsx before a release.
+ * The Blink and Reverse icons in `iconPreview.data.json` are drawn for
+ * this app in Fluent's style; the rest are Fluent UI System Icons, MIT,
+ * whose licence text is not shipped yet: remove this file, the data file
+ * and its uses in ToolBar.tsx before a release, or make the icons
+ * permanent and credit them.
  */
 
 import { useEffect, useSyncExternalStore } from "react";
@@ -25,21 +26,19 @@ interface PreviewSet {
   name: string;
   size: number;
   icons: Partial<Record<ToolId, string>>;
-  /** Only the sets that were looked at for the whole column have these. */
+  /** A set without these keeps the shipped style switches. */
   attrs?: Partial<Record<AttrId, string>>;
   views?: Partial<Record<ViewToggle, string>>;
 }
 
 export interface IconPreview {
   tool(id: ToolId, shipped: React.ReactElement): React.ReactElement;
-  /** A set without attribute icons leaves the shipped ones alone. */
   attr(id: AttrId, shipped: React.ReactElement): React.ReactElement;
   view(id: ViewToggle, shipped: React.ReactElement, greyed: boolean): React.ReactElement;
 }
 
 const SETS = data as PreviewSet[];
 const STORAGE_KEY = "iconPreview";
-const SCOPE_KEY = "iconPreviewScope";
 
 /** -1 is the shipped icons. */
 let current = (() => {
@@ -48,14 +47,6 @@ let current = (() => {
     return SETS.findIndex((set) => set.id === id);
   } catch {
     return -1;
-  }
-})();
-/** Whether a set with style and view icons shows them, or only its tools. */
-let allIcons = (() => {
-  try {
-    return localStorage.getItem(SCOPE_KEY) !== "tools";
-  } catch {
-    return true;
   }
 })();
 const listeners = new Set<() => void>();
@@ -71,31 +62,15 @@ function choose(index: number): void {
   for (const listener of listeners) listener();
 }
 
-function toggleScope(): void {
-  allIcons = !allIcons;
-  try {
-    localStorage.setItem(SCOPE_KEY, allIcons ? "all" : "tools");
-  } catch {
-    // Not remembered, which is fine for a preview.
-  }
-  for (const listener of listeners) listener();
-}
-
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 function describe(): string {
-  const keys = "Ctrl+Alt+[ or ] to change, Ctrl+Alt+/ for tools or all, Ctrl+Alt+\\ for yours";
-  const set = SETS[current];
-  if (!set) return `Icons: yours. ${keys}`;
-  const scope = !set.attrs
-    ? "tools only, the set has no others"
-    : allIcons
-      ? "all icons"
-      : "tools only";
-  return `Icons: ${set.name}, ${set.size}px, ${scope} (${current + 1} of ${SETS.length}). ${keys}`;
+  const keys = "Ctrl+Alt+[ or ] to change, Ctrl+Alt+\\ for the old icons";
+  const name = SETS[current]?.name ?? "The old icons";
+  return `Icons: ${name} (${current + 2} of ${SETS.length + 1}). ${keys}`;
 }
 
 /**
@@ -104,7 +79,6 @@ function describe(): string {
  */
 export function useIconPreview(store: EditorStore): IconPreview {
   const index = useSyncExternalStore(subscribe, () => current);
-  const all = useSyncExternalStore(subscribe, () => allIcons);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -116,18 +90,11 @@ export function useIconPreview(store: EditorStore): IconPreview {
             ? -1
             : event.code === "Backslash"
               ? 0
-              : event.code === "Slash"
-                ? "scope"
-                : null;
+              : null;
       if (step === null) return;
       // Ahead of the editor's own keys: Alt+[ and Alt+] move between layers.
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (step === "scope") {
-        toggleScope();
-        store.setMessage(describe());
-        return;
-      }
       const total = SETS.length + 1;
       choose(step === 0 ? -1 : ((current + 1 + step + total) % total) - 1);
       store.setMessage(describe());
@@ -137,38 +104,22 @@ export function useIconPreview(store: EditorStore): IconPreview {
   }, [store]);
 
   const set = SETS[index];
-  const img = (src: string, greyed = false) =>
-    set && (
+  const img = (src: string | undefined, shipped: React.ReactElement, greyed = false) =>
+    set && src ? (
       <img
         src={src}
         width={set.size}
         height={set.size}
         alt=""
         draggable={false}
-        style={{
-          display: "block",
-          imageRendering: src.startsWith("data:image/png") ? "pixelated" : undefined,
-          opacity: greyed ? 0.35 : undefined,
-        }}
+        style={{ display: "block", opacity: greyed ? 0.35 : undefined }}
       />
+    ) : (
+      shipped
     );
   return {
-    tool(id, shipped) {
-      if (!set) return shipped;
-      const src = set.icons[id];
-      return src ? (
-        img(src) || shipped
-      ) : (
-        <span style={{ opacity: 0.3, filter: "grayscale(1)" }}>{shipped}</span>
-      );
-    },
-    attr(id, shipped) {
-      const src = all ? set?.attrs?.[id] : undefined;
-      return src ? img(src) || shipped : shipped;
-    },
-    view(id, shipped, greyed) {
-      const src = all ? set?.views?.[id] : undefined;
-      return src ? img(src, greyed) || shipped : shipped;
-    },
+    tool: (id, shipped) => img(set?.icons[id], shipped),
+    attr: (id, shipped) => img(set?.attrs?.[id], shipped),
+    view: (id, shipped, greyed) => img(set?.views?.[id], shipped, greyed),
   };
 }
