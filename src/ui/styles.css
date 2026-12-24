@@ -100,6 +100,11 @@
    */
   --emboss: transparent;
   --latch: #828282;
+  /*
+   * Navy was lost on dark grey: a lighter blue of the same family, which
+   * white text still reads on.
+   */
+  --highlight: #2b55c4;
 
   color-scheme: dark;
 }

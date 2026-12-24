@@ -99,6 +99,10 @@ would be wrong in dark:
 - Done: the disabled emboss (a light shadow under greyed text and icons)
   blurred them in dark. It is `--emboss`, the bevel's light line in light
   and transparent in dark.
+- Done: the highlight (a selected layer, a menu item under the pointer,
+  the ruler's marker) is #2b55c4 in dark, for every set of greys: navy
+  was lost on the dark grey. Tried against #1f4aa8 and #3a6fd8; the
+  brighter one made white text on it harder to read.
 - Done: the latched checker (a pressed tool or switch) is `--latch`, the
   bevel's light line in light. In dark that line is too close to the face
   for a latched button to stand out, so each set of greys has a brighter
