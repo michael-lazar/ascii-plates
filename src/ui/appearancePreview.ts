@@ -72,24 +72,25 @@ export function sayAppearanceWith(setMessage: (message: string) => void): void {
   say = setMessage;
 }
 
+function onKey(event: KeyboardEvent): void {
+  if (event.code !== "KeyD" || !event.ctrlKey || !event.altKey || event.metaKey) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.shiftKey) {
+    const next = GREYS[(GREYS.indexOf(state.greys) + 1) % GREYS.length] ?? "charcoal";
+    state = { appearance: "dark", greys: next };
+  } else {
+    state = { ...state, appearance: state.appearance === "dark" ? "light" : "dark" };
+  }
+  apply();
+  announceAppearanceChange();
+  say(describe());
+}
+
 if (typeof window !== "undefined") {
   apply();
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.code !== "KeyD" || !event.ctrlKey || !event.altKey || event.metaKey) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (event.shiftKey) {
-        const next = GREYS[(GREYS.indexOf(state.greys) + 1) % GREYS.length] ?? "charcoal";
-        state = { appearance: "dark", greys: next };
-      } else {
-        state = { ...state, appearance: state.appearance === "dark" ? "light" : "dark" };
-      }
-      apply();
-      announceAppearanceChange();
-      say(describe());
-    },
-    true,
-  );
+  window.addEventListener("keydown", onKey, true);
+  // A hot reload of this file would leave the old listener in place, ahead
+  // of the new one, and it stops the key from reaching it.
+  import.meta.hot?.dispose(() => window.removeEventListener("keydown", onKey, true));
 }
