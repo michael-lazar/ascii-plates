@@ -28,6 +28,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
   - Fugue has no lasso. Eight drawn in the style of its selection icon (dashes, two on one off), "loop with a tail" recommended: https://claude.ai/artifact/H3gVq9eDvPdWPD6GctfTFG.
   - A sweep of sixteen other sets drawn at 16 to 24px (SerenityOS PixelPaint, GIMP 2.8 and Symbolic, FatCow, Oxygen, Breeze, Fluent, Pixelarticons; Krita, MyPaint, LibreSprite, Pixelorama, LibreOffice Colibre, Bootstrap, Tabler, Material Symbols), in the tool column beside yours and Fugue's: https://claude.ai/artifact/8HFUykCgV5NVDzMTKAMKLf.
   - Temporary preview in the app: Ctrl+Alt+] / [ cycles the sweep's sets in the tool column (Fluent and Tabler also over the style and view switches, Ctrl+Alt+/ for tools only or all), Ctrl+Alt+\ goes back (src/ui/iconPreview.tsx). Remove it, its data file and its uses in ToolBar.tsx before a release: the artwork is uncredited and partly copyleft.
+  - Fluent, picked per icon (Regular or Filled each, Classification for the Stamp, drawn Fluent-style Blink, Reverse, Cell grid, Guides and Preview where Fluent has nothing): https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z. Fluent is MIT, so its licence text ships with the app.
   - Then consider merging Select and Lasso into one Select tool with a Rectangle/Lasso mode on the options bar, its icon following the mode. Wording, conventions and an options bar mock: https://claude.ai/artifact/XnasnBZSPt1unCo9V4AsE3 (its pixel icon redraws are the rejected ones).
 
 ## Parked Issues
