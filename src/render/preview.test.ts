@@ -189,11 +189,11 @@ describe("drawSplines", () => {
     expect(ctx.inColour(CHROME.splineIdle)).toEqual([]);
   });
 
-  it("lays nothing under the curve, even while it is being worked on", () => {
+  it("lays white under the curve only while it is being worked on", () => {
     const ctx = new Recorder();
     drawSplines(ctx, chrome({ editing: true }), context());
-    expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(1);
-    expect(ctx.inColour(CHROME.splineAlt)).not.toContain("stroke");
+    const underlay = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.splineAlt);
+    expect(underlay?.lineWidth).toBe(2);
   });
 
   it("keeps the curve itself one pixel wide", () => {
@@ -213,7 +213,9 @@ describe("drawSplines", () => {
       context(),
     );
     const curve = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.spline);
+    const underlay = ctx.calls.find((c) => c.op === "stroke" && c.style === CHROME.splineAlt);
     expect(curve?.lineWidth).toBe(2);
+    expect(underlay?.lineWidth).toBe(4);
   });
 
   it("keeps a guide carried by its line two pixels wide", () => {
@@ -264,8 +266,8 @@ describe("drawSplines", () => {
     const draft = createSpline([splinePoint(1, 8), splinePoint(6, 9)]);
     const ctx = new Recorder();
     drawSplines(ctx, { ...chrome({ editing: true }), draft }, context());
-    // Two curves, one stroke each.
-    expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(2);
+    // Two curves, each with an underlay.
+    expect(ctx.calls.filter((c) => c.op === "stroke")).toHaveLength(4);
   });
 
   it("trails the pointer with a dashed stretch while a path is being drawn", () => {
