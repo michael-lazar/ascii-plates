@@ -20,6 +20,10 @@ is in [CLAUDE.md](../CLAUDE.md).
   wanted is in the issues in CLAUDE.md.
 - [web-issues.md](web-issues.md) -- where the browser build differs from
   the desktop app, and what is left to make them match.
+- [DARK_MODE.md](../DARK_MODE.md) -- the dark appearance's running list
+  of what still needs fixing or revisiting, in open and parked issues as
+  CLAUDE.md keeps them. The plan is in
+  [design/dark-appearance.md](design/dark-appearance.md).
 - [done.md](done.md) -- what has been finished, newest first, and why it
   was done that way. Search it before changing a behavior that looks odd:
   the reason is usually here.
