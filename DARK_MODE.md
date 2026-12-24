@@ -8,7 +8,6 @@ Ctrl+Alt+D switches between light and dark, and Ctrl+Alt+Shift+D steps through t
 
 - The rulers stay white: their colours are written out in src/render/rulers.ts and cached once in CanvasView.tsx. Draw them from the tokens and redraw on a change.
 - Pixel icons keep their black outlines on the dark grey: the Fg, Bg and Attr toggles on the options bar, the Swap and Reset buttons, and the corner marks on the colour swatches. Consider Fluent icons for Fg, Bg and Attr in place of the checker icons, to match the tool column, or dark versions of the existing ones (see https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
-- The dropdown and scrollbar arrows are drawn in black, as SVG data URIs in styles.css. Make them masks filled with `--text`, as the checkbox tick is.
 - The character previews (the character grid, the selected character, the magnifier, the status bar's character, the hotkey keys) turn dark with the chrome. The design meant them to stay black on white, as the canvas draws them (`--paper` / `--ink`).
 
 ## Parked Issues

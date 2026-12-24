@@ -37,6 +37,17 @@
    */
   --emboss: var(--chrome-light);
   --latch: var(--chrome-light);
+  /*
+   * The arrows the stylesheet draws: the dropdowns' and their greyed
+   * copy, and the scrollbars' four. Images, so they cannot take the text
+   * colour; each appearance writes its own.
+   */
+  --arrow-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23000000' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --arrow-drop-disabled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23808080' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --arrow-scroll-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23000000' d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+  --arrow-scroll-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23000000' d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+  --arrow-scroll-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23000000' d='M4 0 0 3.5 4 7z'/%3E%3C/svg%3E");
+  --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23000000' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
   --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
   --mono-font: monospace;
   /*
@@ -105,6 +116,12 @@
    * white text still reads on.
    */
   --highlight: #2b55c4;
+  --arrow-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --arrow-drop-disabled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%236c6c6c' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --arrow-scroll-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+  --arrow-scroll-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+  --arrow-scroll-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e8e8e8' d='M4 0 0 3.5 4 7z'/%3E%3C/svg%3E");
+  --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e8e8e8' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
 
   color-scheme: dark;
 }
@@ -308,19 +325,19 @@ body {
 }
 
 :where(:not(#root))::-webkit-scrollbar-button:vertical:start:decrement {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+  background-image: var(--arrow-scroll-up);
 }
 
 :where(:not(#root))::-webkit-scrollbar-button:vertical:end:increment {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+  background-image: var(--arrow-scroll-down);
 }
 
 :where(:not(#root))::-webkit-scrollbar-button:horizontal:start:decrement {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0 0 3.5 4 7z'/%3E%3C/svg%3E");
+  background-image: var(--arrow-scroll-left);
 }
 
 :where(:not(#root))::-webkit-scrollbar-button:horizontal:end:increment {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
+  background-image: var(--arrow-scroll-right);
 }
 
 /* Pressed: the bevel inverts, the way every other button here does. */
@@ -488,8 +505,7 @@ body {
 }
 
 .panel-slot[aria-pressed="true"] {
-  background:
-    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+  background: repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 /*
@@ -873,8 +889,7 @@ body {
 }
 
 .tool-options-toggle[aria-pressed="true"] {
-  background:
-    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+  background: repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .tool-options-toggle svg {
@@ -921,8 +936,7 @@ body {
 }
 
 .tool-options-segment[aria-pressed="true"] {
-  background:
-    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+  background: repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .tool-options-segment svg {
@@ -1194,8 +1208,7 @@ textarea:focus-visible {
 }
 
 .tool-button[aria-pressed="true"] {
-  background:
-    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+  background: repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 input[type="text"],
@@ -1232,10 +1245,7 @@ select {
   appearance: none;
   border-radius: 0;
   padding-right: 18px;
-  background:
-    var(--field)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23000000' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E")
-    right 6px center / 7px 4px no-repeat;
+  background: var(--field) var(--arrow-drop) right 6px center / 7px 4px no-repeat;
 }
 
 textarea {
@@ -1257,10 +1267,7 @@ select:disabled {
  * field with little grey triangles.
  */
 select:disabled {
-  background:
-    var(--chrome)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23808080' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E")
-    right 6px center / 7px 4px no-repeat;
+  background: var(--chrome) var(--arrow-drop-disabled) right 6px center / 7px 4px no-repeat;
 }
 
 /*
@@ -2280,8 +2287,7 @@ fieldset:disabled {
   padding: 1px 5px 0 7px;
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
-  background:
-    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+  background: repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 /* Readouts whose content is narrower than their pin sit in the middle. */
@@ -3940,17 +3946,11 @@ fieldset:disabled .muted {
   text-align: left;
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
-  background:
-    var(--field)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23000000' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E")
-    right 6px center / 7px 4px no-repeat;
+  background: var(--field) var(--arrow-drop) right 6px center / 7px 4px no-repeat;
 }
 
 .replace-combo:disabled {
-  background:
-    var(--chrome)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23808080' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E")
-    right 6px center / 7px 4px no-repeat;
+  background: var(--chrome) var(--arrow-drop-disabled) right 6px center / 7px 4px no-repeat;
 }
 
 .replace-combo:disabled .replace-combo-swatch {

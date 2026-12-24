@@ -70,9 +70,12 @@ would be wrong in dark:
   tokens and redraw on a change.
 - Character Lookup's drawing pad reads the tokens only when it draws;
   redraw on a change.
-- The dropdown arrow, its greyed copy and the scrollbar arrows are SVG
-  data URIs with black written in. Make them masks filled with `--text`,
-  as the checkbox tick already is.
+- Done: the dropdown arrow, its greyed copy and the scrollbar arrows
+  are SVG data URIs, so they cannot take `--text`. Each is a token
+  (`--arrow-drop`, `--arrow-drop-disabled`, `--arrow-scroll-*`) that each
+  appearance writes with its own fill. Masks filled with `--text`, as the
+  checkbox tick is, would follow every set of greys but cannot go in a
+  `background` shorthand beside the field's colour.
 - The pixel icons' palette (`src/ui/icons.tsx`). Black does two jobs:
   the keyline round a lit object, and ink, a mark drawn straight on the
   button (Text's letter, Line's rule and handles, Select's and Lasso's
