@@ -1,11 +1,21 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ATTR_BOLD, ATTR_ITALIC, setCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { ATTRS, NUMBERED_TOOLS, SHOWN_TOOLS } from "@/state/types";
 import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
+
+// TEMPORARY, with iconPreview.tsx: the app opens on the Fluent picks while
+// they are judged, and these tests are about the shipped icons.
+vi.mock("@/ui/iconPreview", () => ({
+  useIconPreview: () => ({
+    tool: (_: unknown, shipped: unknown) => shipped,
+    attr: (_: unknown, shipped: unknown) => shipped,
+    view: (_: unknown, shipped: unknown) => shipped,
+  }),
+}));
 
 /** The view toggles under the tools, in the order they are shown. */
 const VIEW_TOGGLES = ["Cell grid", "Guides", "Reference image", "Preview window"];

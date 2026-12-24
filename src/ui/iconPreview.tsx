@@ -2,11 +2,13 @@
  * TEMPORARY: the Fluent icons picked for the tool column, to judge them in
  * place against the shipped ones.
  *
- * Ctrl+Alt+] and Ctrl+Alt+[ step through three sets: the shipped icons,
- * the Fluent picks (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z),
- * and the Fluent picks with the shipped style switches. Ctrl+Alt+\ goes
- * back to the shipped icons, and the status bar names the set. Each icon
- * is shown at 20px, the size Fluent draws it at, unscaled.
+ * The app opens on the Fluent picks
+ * (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z) unless the shipped
+ * icons were chosen. Ctrl+Alt+] and Ctrl+Alt+[ step through three sets:
+ * the shipped icons, the Fluent picks, and the Fluent picks with the
+ * shipped style switches. Ctrl+Alt+\ goes back to the shipped icons, and
+ * the status bar names the set. Each icon is shown at 20px, the size
+ * Fluent draws it at, unscaled.
  *
  * Ctrl+Alt+click on a Fluent icon switches it between Regular and Filled,
  * in both Fluent sets, without pressing the button. Ctrl+Alt+/ lists what
@@ -58,16 +60,19 @@ export interface IconPreview {
 const SETS = data as PreviewSet[];
 const STORAGE_KEY = "iconPreview";
 const WEIGHTS_KEY = "iconPreviewWeights";
+/** Stored for the shipped icons, which are chosen rather than the default. */
+const SHIPPED = "shipped";
 /** Marks a previewed icon with its group and id, as "tool:stamp". */
 const SLOT_ATTR = "data-icon-preview";
 
-/** -1 is the shipped icons. */
+/** -1 is the shipped icons; nothing chosen yet is the Fluent picks. */
 let current = (() => {
   try {
     const id = localStorage.getItem(STORAGE_KEY);
+    if (id === null) return 0;
     return SETS.findIndex((set) => set.id === id);
   } catch {
-    return -1;
+    return 0;
   }
 })();
 /** The weights changed from the picks, by slot, shared by both Fluent sets. */
@@ -87,8 +92,7 @@ function notify(): void {
 function choose(index: number): void {
   current = index;
   try {
-    if (index < 0) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, SETS[index]?.id ?? "");
+    localStorage.setItem(STORAGE_KEY, index < 0 ? SHIPPED : (SETS[index]?.id ?? SHIPPED));
   } catch {
     // Not remembered, which is fine for a preview.
   }
