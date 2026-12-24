@@ -96,8 +96,13 @@ would be wrong in dark:
   https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w); the open choices
   are on its bar.
 - The menu's homepage link, red on yellow: check it on a dark menu.
-- The disabled emboss (a light shadow under greyed text and icons) reads
-  as a smudge in dark; drop it there.
+- Done: the disabled emboss (a light shadow under greyed text and icons)
+  blurred them in dark. It is `--emboss`, the bevel's light line in light
+  and transparent in dark.
+- Done: the latched checker (a pressed tool or switch) is `--latch`, the
+  bevel's light line in light. In dark that line is too close to the face
+  for a latched button to stand out, so each set of greys has a brighter
+  one, about as far above its face as white is above the light face.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

@@ -30,6 +30,13 @@
   --text-disabled: #8a8a8a;
   --highlight: #000080;
   --highlight-text: #ffffff;
+  /*
+   * The light pixel a greyed label or icon is embossed with, and the
+   * light half of the checker on a latched button. Both the bevel's light
+   * line in light; the dark appearance sets its own.
+   */
+  --emboss: var(--chrome-light);
+  --latch: var(--chrome-light);
   --ui-font: system-ui, "Segoe UI", Tahoma, sans-serif;
   --mono-font: monospace;
   /*
@@ -85,6 +92,14 @@
   --text: #e8e8e8;
   --text-secondary: #b4b4b4;
   --text-disabled: #6c6c6c;
+  /*
+   * No emboss: a light pixel under greyed text blurs it on dark, and dark
+   * schemes of the era greyed flat. The checker is well above the face,
+   * as white is above it in light; the bevel's light line was too close
+   * to the face for a latched button to stand out.
+   */
+  --emboss: transparent;
+  --latch: #828282;
 
   color-scheme: dark;
 }
@@ -100,6 +115,7 @@
   --text: #f0f0f0;
   --text-secondary: #c6c6c6;
   --text-disabled: #8a8a8a;
+  --latch: #9b9b9b;
 }
 
 :root[data-appearance="dark"][data-dark-greys="near-black"] {
@@ -113,6 +129,7 @@
   --text: #e4e4e4;
   --text-secondary: #a6a6a6;
   --text-disabled: #5e5e5e;
+  --latch: #707070;
 }
 
 /*
@@ -467,7 +484,7 @@ body {
 
 .panel-slot[aria-pressed="true"] {
   background:
-    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 /*
@@ -852,7 +869,7 @@ body {
 
 .tool-options-toggle[aria-pressed="true"] {
   background:
-    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .tool-options-toggle svg {
@@ -900,7 +917,7 @@ body {
 
 .tool-options-segment[aria-pressed="true"] {
   background:
-    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 .tool-options-segment svg {
@@ -1046,7 +1063,7 @@ body {
  * era greyed a button's label; flat grey on grey read as a smudge.
  */
 .stepper-button:disabled svg {
-  filter: drop-shadow(1px 1px 0 var(--chrome-light));
+  filter: drop-shadow(1px 1px 0 var(--emboss));
 }
 
 /* --- controls ---------------------------------------------------------- */
@@ -1080,7 +1097,7 @@ button[aria-pressed="true"] {
 
 button:disabled {
   color: var(--text-disabled);
-  text-shadow: 1px 1px 0 var(--chrome-light);
+  text-shadow: 1px 1px 0 var(--emboss);
 }
 
 button:focus-visible,
@@ -1168,12 +1185,12 @@ textarea:focus-visible {
  */
 /* A greyed mark is embossed, as a greyed stepper's is. */
 .tool-button:disabled svg {
-  filter: drop-shadow(1px 1px 0 var(--chrome-light));
+  filter: drop-shadow(1px 1px 0 var(--emboss));
 }
 
 .tool-button[aria-pressed="true"] {
   background:
-    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 input[type="text"],
@@ -1381,7 +1398,7 @@ legend {
  */
 fieldset:disabled {
   color: var(--text-disabled);
-  text-shadow: 1px 1px 0 var(--chrome-light);
+  text-shadow: 1px 1px 0 var(--emboss);
 }
 
 /* --- panels ------------------------------------------------------------ */
@@ -1497,7 +1514,7 @@ fieldset:disabled {
 }
 
 .panel-dock:disabled svg {
-  filter: drop-shadow(1px 1px 0 var(--chrome-light));
+  filter: drop-shadow(1px 1px 0 var(--emboss));
 }
 
 .panel-grip {
@@ -2259,7 +2276,7 @@ fieldset:disabled {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
   background:
-    repeating-conic-gradient(var(--chrome-light) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
+    repeating-conic-gradient(var(--latch) 0 25%, var(--chrome) 0 50%) 0 0 / 2px 2px;
 }
 
 /* Readouts whose content is narrower than their pin sit in the middle. */
@@ -4663,7 +4680,7 @@ fieldset:disabled .muted {
 
 .fonts-options label[data-disabled] {
   color: var(--text-disabled);
-  text-shadow: 1px 1px 0 var(--chrome-light);
+  text-shadow: 1px 1px 0 var(--emboss);
 }
 
 .fonts-styles {
