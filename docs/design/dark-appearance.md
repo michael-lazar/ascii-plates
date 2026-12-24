@@ -106,6 +106,17 @@ would be wrong in dark:
   the ruler's marker) is #2b55c4 in dark, for every set of greys: navy
   was lost on the dark grey. Tried against #1f4aa8 and #3a6fd8; the
   brighter one made white text on it harder to read.
+- Done: the bevel greys, as one set ("Lit edges", tuned in
+  https://claude.ai/artifact/EwtBCWKGeM8UVhL3zxJqWk). Light mode's edges
+  come from its dark lines, 27 and 58 steps of lightness (L*) under the
+  face, and there is no room for that above black: the first dark greys
+  had both shadows near-black and the field between them, so inputs,
+  wells and buttons lost their edges. In dark the light lines carry the
+  bevel instead: the light line 27 over the face, the inner light 12,
+  the shadows 12 and 22 under it, the field 5 under it. All three sets
+  keep these steps. The drop shadow is darker in dark (60%, from 35%).
+  Lifted face (a lighter face, room for real shadows) and Light wells
+  (fields lighter than the face, as white is in light) were the others.
 - Done: the empty-well stipple (`--chrome-stipple`: an unbound hotkey,
   an empty swatch) is lighter than the face in dark, where light makes it
   darker. The filled wells beside an empty one are the field, near-black
