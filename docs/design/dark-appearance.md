@@ -1,9 +1,8 @@
 # Dark appearance
 
-Status: being built. The dark tokens (three sets of greys) are in
-`styles.css`, keyed on `data-appearance` and `data-dark-greys`, and a
-temporary key switches them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D,
-and Ctrl+Alt+Shift+D for the greys); there is no setting yet, and the
+Status: being built. The dark tokens (one set of greys, Near-black) are
+in `styles.css`, keyed on `data-appearance`, and a temporary key switches
+them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D); there is no setting yet, and the
 rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
@@ -103,7 +102,7 @@ would be wrong in dark:
   blurred them in dark. It is `--emboss`, the bevel's light line in light
   and transparent in dark.
 - Done: the highlight (a selected layer, a menu item under the pointer,
-  the ruler's marker) is #2b55c4 in dark, for every set of greys: navy
+  the ruler's marker) is #2b55c4 in dark: navy
   was lost on the dark grey. Tried against #1f4aa8 and #3a6fd8; the
   brighter one made white text on it harder to read.
 - Done: `--focus` (focus rings and the default button's outline) and
@@ -122,8 +121,7 @@ would be wrong in dark:
   had both shadows near-black and the field between them, so inputs,
   wells and buttons lost their edges. In dark the light lines carry the
   bevel instead: the light line 27 over the face, the inner light 12,
-  the shadows 12 and 22 under it, the field 5 under it. All three sets
-  keep these steps. The drop shadow is darker in dark (60%, from 35%).
+  the shadows 12 and 22 under it, the field 5 under it. The drop shadow is darker in dark (60%, from 35%).
   Lifted face (a lighter face, room for real shadows) and Light wells
   (fields lighter than the face, as white is in light) were the others.
 - Done: the empty-well stipple (`--chrome-stipple`: an unbound hotkey,
@@ -131,19 +129,21 @@ would be wrong in dark:
   darker. The filled wells beside an empty one are the field, near-black
   in dark, so a darker stipple read as one of them; lighter keeps it
   apart from both, and well under the latched checker.
+- Done: the dark greys are Near-black (#282828 chrome, #1e1e1e field).
+  Charcoal (#3a3a3a) and Graphite (#535353), lighter sets tried beside
+  it, were dropped to focus on one.
 - Done: the latched checker (a pressed tool or switch) is `--latch`, the
-  bevel's light line in light. In dark that line is too close to the face
-  for a latched button to stand out, so each set of greys has a brighter
-  one, about as far above its face as white is above the light face.
-- Done, for Near-black only: the dialog's title bar is `--title-bar`,
+  bevel's light line in light. A brighter checker in dark made a latched
+  button lighter than its neighbours, which read as unnatural; it is dim
+  (#4a4a4a), below.
+- Done: the dialog's title bar is `--title-bar`,
   slate (#3b4862) rather than the highlight's blue; a button's face is
   `--button-face`, which a button takes as its `--chrome`, lifted to
   #333333 over the #282828 panel so the black lower edge reads; the
   latched checker is dim (#4a4a4a), as a light one made a pressed button
   lighter than its neighbours; and disabled text is #7a7a7a, as #5e5e5e
   matched light's ratio but read far fainter (APCA Lc 16 against 37).
-  Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x. Charcoal and
-  Graphite keep the old values for now.
+  Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x.
 - Done: the rulers' pointer hairline and hot tag (`--ruler-marker`) and
   their marks and spans (`--ruler-mark`, `--ruler-mark-faded`,
   `--ruler-band`) are tokens. Light keeps the highlight and the guides'

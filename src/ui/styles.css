@@ -38,13 +38,13 @@
   --emboss: var(--chrome-light);
   --latch: var(--chrome-light);
   /*
-   * A button's face. The chrome's own grey, except in Near-black, where a
-   * face the colour of the panel left only a black lower edge on a
+   * A button's face. The chrome's own grey in light; lifted in dark, where
+   * a face the colour of the panel left only a black lower edge on a
    * near-black ground to say what was a button. Buttons take it as their
    * --chrome, so the bevel and the latched checker follow it.
    */
   --button-face: var(--chrome);
-  /* A dialog's title bar: the highlight, except in Near-black. */
+  /* A dialog's title bar: the highlight in light, slate in dark. */
   --title-bar: var(--highlight);
   --title-bar-text: var(--highlight-text);
   /*
@@ -125,11 +125,15 @@
 }
 
 /*
- * The dark appearance: only the greys, the field and the text change,
- * keeping their order from lightest to darkest, so every bevel keeps its
- * shape. Keyed on the root's attribute rather than the media query, so
- * a setting can override the system. Three sets of greys are tried; see
- * docs/design/dark-appearance.md. Charcoal is the default.
+ * The dark appearance, Near-black: only the greys, the field and the text
+ * change, keeping their order from lightest to darkest, so every bevel
+ * keeps its shape. Keyed on the root's attribute rather than the media
+ * query, so a setting can override the system. Charcoal and Graphite, two
+ * lighter sets, were tried beside it and dropped; see
+ * docs/design/dark-appearance.md. Tuned in
+ * https://claude.ai/artifact/EwtBCWKGeM8UVhL3zxJqWk (the bevel steps) and
+ * https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x (buttons, latch,
+ * disabled text, title bar).
  */
 :root[data-appearance="dark"] {
   /*
@@ -138,76 +142,16 @@
    * (L*) under the face and there is no room for that above black, so
    * here the light line is 27 over the face and the inner light 12, the
    * shadows 12 and 22 under it, and the field 5 under it, apart from
-   * both shadow lines. Every set of greys below keeps these steps. Tuned
-   * in https://claude.ai/artifact/EwtBCWKGeM8UVhL3zxJqWk.
+   * both shadow lines.
    */
-  --chrome: #3a3a3a;
-  --chrome-light: #7b7b7b;
-  --chrome-face: #565656;
-  --chrome-shadow: #202020;
-  /*
-   * Lighter than the face in dark, not darker: the wells beside an empty
-   * one are near-black, so a dark stipple read as one of them. Still well
-   * under the latched checker.
-   */
-  --chrome-stipple: #555555;
-  --chrome-dark: #090909;
-  --field: #2f2f2f;
-  --text: #e8e8e8;
-  --text-secondary: #b4b4b4;
-  --text-disabled: #6c6c6c;
-  /*
-   * No emboss: a light pixel under greyed text blurs it on dark, and dark
-   * schemes of the era greyed flat. The checker is well above the face,
-   * as white is above it in light; the bevel's light line was too close
-   * to the face for a latched button to stand out.
-   */
-  --emboss: transparent;
-  --latch: #828282;
-  /*
-   * Navy was lost on dark grey: a lighter blue of the same family, which
-   * white text still reads on.
-   */
-  --highlight: #2b55c4;
-  --icon-blue: #6d9cf2;
-  --icon-teal: #3fc1d4;
-  --ruler-marker: #6d9cf2;
-  --ruler-mark: #35b4ec;
-  --ruler-mark-faded: #2c5466;
-  --ruler-band: rgba(0, 170, 255, 0.2);
-  --field-rule: var(--text-disabled);
-  --focus: var(--text);
-  /* Darker, so the hard shadow under menus and floating panels shows on dark. */
-  --drop-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
-  --arrow-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
-  --arrow-drop-disabled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%236c6c6c' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
-  --arrow-scroll-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
-  --arrow-scroll-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e8e8e8' d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
-  --arrow-scroll-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e8e8e8' d='M4 0 0 3.5 4 7z'/%3E%3C/svg%3E");
-  --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e8e8e8' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
-
-  color-scheme: dark;
-}
-
-:root[data-appearance="dark"][data-dark-greys="graphite"] {
-  --chrome: #535353;
-  --chrome-light: #979797;
-  --chrome-face: #707070;
-  --chrome-shadow: #383838;
-  --chrome-stipple: #6e6e6e;
-  --chrome-dark: #222222;
-  --field: #474747;
-  --text: #f0f0f0;
-  --text-secondary: #c6c6c6;
-  --text-disabled: #8a8a8a;
-  --latch: #9b9b9b;
-}
-
-:root[data-appearance="dark"][data-dark-greys="near-black"] {
   --chrome: #282828;
   --chrome-light: #666666;
   --chrome-face: #424242;
   --chrome-shadow: #0e0e0e;
+  /*
+   * Lighter than the face in dark, not darker: the wells beside an empty
+   * one are near-black, so a dark stipple read as one of them.
+   */
   --chrome-stipple: #424242;
   --chrome-dark: #000000;
   --field: #1e1e1e;
@@ -219,19 +163,43 @@
    */
   --text-disabled: #7a7a7a;
   /*
+   * No emboss: a light pixel under greyed text blurs it on dark, and dark
+   * schemes of the era greyed flat.
+   */
+  --emboss: transparent;
+  /*
    * Buttons lifted a little over the panel, so the black lower edge has a
    * lighter face over it. The checker is dim: a light one made a latched
    * button lighter than its neighbours, when pushed in should read darker.
    */
   --button-face: #333333;
   --latch: #4a4a4a;
+  /*
+   * Navy was lost on dark grey: a lighter blue of the same family, which
+   * white text still reads on.
+   */
+  --highlight: #2b55c4;
   /* Slate: the blue was the brightest thing on a near-black screen. */
   --title-bar: #3b4862;
   --title-bar-text: #ffffff;
-  /*
-   * Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x, with
-   * Charcoal and Graphite left as they were.
-   */
+  --icon-blue: #6d9cf2;
+  --icon-teal: #3fc1d4;
+  --ruler-marker: #6d9cf2;
+  --ruler-mark: #35b4ec;
+  --ruler-mark-faded: #2c5466;
+  --ruler-band: rgba(0, 170, 255, 0.2);
+  --field-rule: var(--text-disabled);
+  --focus: var(--text);
+  /* Darker, so the hard shadow under menus and floating panels shows on dark. */
+  --drop-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+  --arrow-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e4e4e4' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --arrow-drop-disabled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%237a7a7a' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  --arrow-scroll-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e4e4e4' d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+  --arrow-scroll-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e4e4e4' d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+  --arrow-scroll-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e4e4e4' d='M4 0 0 3.5 4 7z'/%3E%3C/svg%3E");
+  --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e4e4e4' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
 }
 
 /*
