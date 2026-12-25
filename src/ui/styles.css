@@ -73,9 +73,9 @@
   /*
    * The edge round a chip of the user's colour, where it meets the
    * chrome: the Colors panel's chips, the status bar's, the options
-   * bar's and Replace's. The darkest line in light. In dark, black lost
-   * the dark colours on the dark chrome, so the temporary preview tries a
-   * grey and white through data-keylines; which to keep is undecided.
+   * bar's and Replace's. The darkest line in light; grey in dark, where
+   * black lost the dark colours on the dark chrome. White was tried and
+   * was too loud, and white already means a mark on the art.
    */
   --keyline: var(--chrome-dark);
   --paper: var(--field);
@@ -212,6 +212,7 @@
   --title-bar-text: #ffffff;
   --icon-blue: #6d9cf2;
   --icon-teal: #3fc1d4;
+  --keyline: #8a8a8a;
   --ruler-marker: #6d9cf2;
   --ruler-mark: #35b4ec;
   --ruler-mark-faded: #2c5466;
@@ -228,15 +229,6 @@
   --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e4e4e4' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
 
   color-scheme: dark;
-}
-
-/* Dark's chip keylines, as the preview tries them. */
-:root[data-appearance="dark"][data-keylines="grey"] {
-  --keyline: #8a8a8a;
-}
-
-:root[data-appearance="dark"][data-keylines="white"] {
-  --keyline: #ffffff;
 }
 
 /* The character wells black on white in dark too, as the canvas draws them. */
