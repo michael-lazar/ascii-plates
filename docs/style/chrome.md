@@ -102,7 +102,7 @@ so it reads apart from one being clicked. In dark the checker is dim (#4a4a4a), 
 lighter than its neighbours, and a button's face (`--button-face`, which
 a button takes as its `--chrome`) is lifted a little over the panel
 (#333333 on #282828), so its black lower edge has a lighter face above
-it. In light the face is the chrome. A checker of `--chrome-stipple` and
+it. Tabs keep their sheet's face, being part of it. In light the face is the chrome. A checker of `--chrome-stipple` and
 chrome is the other one, and means unavailable: the empty wells in the
 Colors panel's Swatches wear it, a pattern no kept colour can be
 mistaken for. It was the shadow tone, which drew the eye to the empty

@@ -2881,6 +2881,12 @@ fieldset:disabled {
 
 .tabs button,
 .tabs button:active:not(:disabled) {
+  /*
+   * A tab is part of the sheet it opens into, so it keeps the sheet's
+   * face rather than the lifted one a button takes in dark; otherwise the
+   * chosen tab showed a lighter strip where it meets the sheet.
+   */
+  --chrome: inherit;
   min-height: 19px;
   margin-top: 3px;
   padding: 1px 10px;
