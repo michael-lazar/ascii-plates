@@ -55,6 +55,16 @@
   --icon-blue: #2f5fd0;
   --icon-teal: #0e8fa3;
   /*
+   * The rulers' pointer hairline and hot tag, and their marks and spans
+   * in the guides' cyan. The values in light are RULER_CHROME's; dark
+   * lightens them, since on its dark ground the highlight's blue and the
+   * cyan were hard to see.
+   */
+  --ruler-marker: var(--highlight);
+  --ruler-mark: #0089c2;
+  --ruler-mark-faded: #a8d8ec;
+  --ruler-band: rgba(0, 170, 255, 0.16);
+  /*
    * A grey line or mark drawn on a field: guides, outlines. The shadow
    * grey in light; dark sets its own, since its shadow is darker than its
    * field.
@@ -161,6 +171,10 @@
   --highlight: #2b55c4;
   --icon-blue: #6d9cf2;
   --icon-teal: #3fc1d4;
+  --ruler-marker: #6d9cf2;
+  --ruler-mark: #35b4ec;
+  --ruler-mark-faded: #2c5466;
+  --ruler-band: rgba(0, 170, 255, 0.2);
   --field-rule: var(--text-disabled);
   --focus: var(--text);
   /* Darker, so the hard shadow under menus and floating panels shows on dark. */

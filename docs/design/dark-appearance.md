@@ -144,6 +144,12 @@ would be wrong in dark:
   matched light's ratio but read far fainter (APCA Lc 16 against 37).
   Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x. Charcoal and
   Graphite keep the old values for now.
+- Done: the rulers' pointer hairline and hot tag (`--ruler-marker`) and
+  their marks and spans (`--ruler-mark`, `--ruler-mark-faded`,
+  `--ruler-band`) are tokens. Light keeps the highlight and the guides'
+  cyan; dark uses #6d9cf2 and #35b4ec, since #2b55c4 was about 2.6:1 on
+  the dark ruler. The canvas still draws guides in the fixed cyan, on the
+  plate.
 - Done: the options bar's Affects and paste mode icons are line icons in
   the text colour with `--icon-blue` and `--icon-teal`, so they follow
   the appearance; the pixel ones had black keylines.

@@ -37,7 +37,7 @@ export const RULER_SIZE = 17;
 export interface RulerChrome {
   ground: string;
   ink: string;
-  /** The navy the rest of the chrome highlights in. */
+  /** The navy the rest of the chrome highlights in, lighter in dark. */
   marker: string;
   font: string;
   /** A mark's line and a span's edges and number. */
@@ -66,13 +66,15 @@ export function rulerChrome(style: Pick<CSSStyleDeclaration, "getPropertyValue">
   return {
     ground: token("--field") || RULER_CHROME.ground,
     ink: token("--text") || RULER_CHROME.ink,
-    marker: token("--highlight") || RULER_CHROME.marker,
+    marker: token("--ruler-marker") || RULER_CHROME.marker,
     font: size && family ? `${size} ${family}` : RULER_CHROME.font,
     // The marks' cyan is not the chrome's: it is the colour image editors
-    // draw guides in, and the canvas draws the same lines in it.
-    mark: RULER_CHROME.mark,
-    band: RULER_CHROME.band,
-    faded: RULER_CHROME.faded,
+    // draw guides in, and the canvas draws the same lines in it. The ruler
+    // takes it from the stylesheet so the dark appearance can lighten it
+    // on its dark ground; the canvas keeps these, on the plate.
+    mark: token("--ruler-mark") || RULER_CHROME.mark,
+    band: token("--ruler-band") || RULER_CHROME.band,
+    faded: token("--ruler-mark-faded") || RULER_CHROME.faded,
   };
 }
 
