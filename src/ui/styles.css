@@ -70,6 +70,14 @@
    * temporary preview sets data-character-wells="paper", which keeps them
    * black on white as the canvas is; which to keep is undecided.
    */
+  /*
+   * The edge round a chip of the user's colour, where it meets the
+   * chrome: the Colors panel's chips, the status bar's, the options
+   * bar's and Replace's. The darkest line in light. In dark, black lost
+   * the dark colours on the dark chrome, so the temporary preview tries a
+   * grey and white through data-keylines; which to keep is undecided.
+   */
+  --keyline: var(--chrome-dark);
   --paper: var(--field);
   --ink: var(--text);
   --ink-secondary: var(--text-secondary);
@@ -220,6 +228,15 @@
   --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e4e4e4' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
 
   color-scheme: dark;
+}
+
+/* Dark's chip keylines, as the preview tries them. */
+:root[data-appearance="dark"][data-keylines="grey"] {
+  --keyline: #8a8a8a;
+}
+
+:root[data-appearance="dark"][data-keylines="white"] {
+  --keyline: #ffffff;
 }
 
 /* The character wells black on white in dark too, as the canvas draws them. */
@@ -1067,7 +1084,7 @@ body {
 .tool-options-swatch {
   width: 14px;
   height: 14px;
-  border: 1px solid var(--chrome-dark);
+  border: 1px solid var(--keyline);
 }
 
 /* A yes or no, labelled with its own name, so it needs no caption. */
@@ -2574,7 +2591,7 @@ fieldset:disabled {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 1px solid var(--chrome-dark);
+  border: 1px solid var(--keyline);
 }
 
 .status-icon {
@@ -2851,7 +2868,7 @@ fieldset:disabled {
   height: 23px;
   min-height: 0;
   padding: 0;
-  border: 1px solid var(--chrome-dark);
+  border: 1px solid var(--keyline);
   box-shadow: none;
 }
 
@@ -3997,7 +4014,7 @@ fieldset:disabled .muted {
 .replace-combo-swatch {
   width: 14px;
   height: 14px;
-  border: 1px solid var(--chrome-dark);
+  border: 1px solid var(--keyline);
 }
 
 .replace-arrow {

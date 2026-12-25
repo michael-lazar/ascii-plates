@@ -26,7 +26,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 
 - You should be able to select and delete a ruler mark/span with the delete key
 - A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
-  - Temporary preview in the app: Ctrl+Alt+D switches light and dark, Ctrl+Alt+Shift+D switches dark's character wells between dark and black on white (src/ui/appearancePreview.ts); dark is Near-black, the only set of dark greys. The dark tokens are in styles.css, keyed on `data-appearance`; the Fluent icons are inverted in dark. What is left to fix or revisit is tracked in [DARK_MODE.md](DARK_MODE.md), kept the same way as these issues. Remove the keys when the setting is built.
+  - Temporary preview in the app: Ctrl+Alt+D switches light and dark, Ctrl+Alt+Shift+D switches dark's character wells between dark and black on white, Ctrl+Alt+K steps dark's chip keylines through black, grey and white (src/ui/appearancePreview.ts); dark is Near-black, the only set of dark greys. The dark tokens are in styles.css, keyed on `data-appearance`; the Fluent icons are inverted in dark. What is left to fix or revisit is tracked in [DARK_MODE.md](DARK_MODE.md), kept the same way as these issues. Remove the keys when the setting is built.
 
 ## Parked Issues
 

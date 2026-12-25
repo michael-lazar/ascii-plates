@@ -150,6 +150,13 @@ would be wrong in dark:
   Editor's changed corner, which were the chrome's light and dark greys
   and so turned grey in dark. The other marks listed under Tokens to add
   still use the chrome's.
+- In trial: `--keyline`, the edge round a chip of the user's colour
+  (the Colors panel's chips, the status bar's, the options bar's,
+  Replace's), was the darkest line, black in dark, where it does nothing
+  for the dark colours that vanish into the chrome. The root's
+  `data-keylines` tries black, grey (#8a8a8a) and white; Ctrl+Alt+K steps
+  through them. The design above had these stay black (`--mark-dark`);
+  that is the question being tried.
 - In trial: `--paper`, `--ink`, `--ink-secondary` and `--paper-rule`
   draw the character grid and its empty state, the selected character,
   the magnifier, the status bar's character and the hotkey keys. In dark
