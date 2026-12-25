@@ -231,6 +231,78 @@
   color-scheme: dark;
 }
 
+/*
+ * TEMPORARY: cool tints of the dark greys, tried through the preview's
+ * data-dark-tint (Ctrl+Alt+T). Each keeps every grey's lightness (OKLCH L)
+ * and adds a little chroma at one hue, so the bevel steps hold; the text,
+ * the black line and the highlights stay as they are. Neutral is no tint.
+ */
+
+/* Cool: hue 250, chroma 0.008. */
+:root[data-appearance="dark"][data-dark-tint="cool"] {
+  --chrome: #25282c;
+  --chrome-light: #63676b;
+  --chrome-face: #3f4346;
+  --chrome-shadow: #0b0e11;
+  --chrome-stipple: #3f4346;
+  --field: #1b1e22;
+  --button-face: #303337;
+  --latch: #474b4e;
+  --keyline: #878b8f;
+}
+
+/* Steel: hue 235, chroma 0.012. */
+:root[data-appearance="dark"][data-dark-tint="steel"] {
+  --chrome: #23292d;
+  --chrome-light: #60676c;
+  --chrome-face: #3c4348;
+  --chrome-shadow: #090f13;
+  --chrome-stipple: #3c4348;
+  --field: #191f23;
+  --button-face: #2d3438;
+  --latch: #444b50;
+  --keyline: #848b90;
+}
+
+/* Frost: hue 215, chroma 0.012. */
+:root[data-appearance="dark"][data-dark-tint="frost"] {
+  --chrome: #222a2c;
+  --chrome-light: #5f686a;
+  --chrome-face: #3b4446;
+  --chrome-shadow: #080f11;
+  --chrome-stipple: #3b4446;
+  --field: #182022;
+  --button-face: #2c3537;
+  --latch: #434c4e;
+  --keyline: #828c8f;
+}
+
+/* Slate: hue 255, chroma 0.016. */
+:root[data-appearance="dark"][data-dark-tint="slate"] {
+  --chrome: #232930;
+  --chrome-light: #60676f;
+  --chrome-face: #3d434b;
+  --chrome-shadow: #090e15;
+  --chrome-stipple: #3d434b;
+  --field: #191f26;
+  --button-face: #2e343b;
+  --latch: #444b53;
+  --keyline: #848b94;
+}
+
+/* Blue: hue 262, chroma 0.026. */
+:root[data-appearance="dark"][data-dark-tint="blue"] {
+  --chrome: #212835;
+  --chrome-light: #5e6776;
+  --chrome-face: #3b4250;
+  --chrome-shadow: #080e19;
+  --chrome-stipple: #3b4250;
+  --field: #171e2b;
+  --button-face: #2c3341;
+  --latch: #424a59;
+  --keyline: #828b9a;
+}
+
 /* The character wells black on white in dark too, as the canvas draws them. */
 :root[data-appearance="dark"][data-character-wells="paper"] {
   --paper: #ffffff;

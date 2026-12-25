@@ -156,6 +156,12 @@ would be wrong in dark:
   design above had it (`--mark-dark`), did nothing for the dark colours
   that vanish into the dark chrome; white was tried beside grey and was
   too loud, and white already means a mark on the art.
+- In trial: cool tints of the dark greys, as the neutral ones read
+  warm. `data-dark-tint` (Ctrl+Alt+T) picks Cool, Steel, Frost, Slate or
+  Blue, each the same OKLCH lightness per grey with a little chroma at
+  one hue (0.008 to 0.026, hues 215 to 262); the surfaces, edges, field,
+  button face, checker and keyline take it, the text and highlights do
+  not.
 - In trial: `--paper`, `--ink`, `--ink-secondary` and `--paper-rule`
   draw the character grid and its empty state, the selected character,
   the magnifier, the status bar's character and the hotkey keys. In dark

@@ -7,10 +7,11 @@
  * character wells (the character grid, the selected character, the
  * magnifier, the status bar's character, the hotkey keys) between
  * following the chrome and black on white, as the canvas draws them,
- * until one is picked. The status bar names the result, and it is
- * remembered. All it does is set `data-appearance` and
- * `data-character-wells` on the root, which is what the tokens in
- * styles.css key off.
+ * until one is picked. Ctrl+Alt+T steps dark's greys through cooler
+ * tints. The status bar names the result, and it is remembered. All it
+ * does is set `data-appearance`, `data-character-wells` and
+ * `data-dark-tint` on the root, which is what the tokens in styles.css
+ * key off.
  *
  * Installed when the module loads rather than in an effect, so the stored
  * appearance is on before the first paint and the keys are heard before
@@ -22,12 +23,16 @@ import { announceAppearanceChange } from "@/ui/appearanceChange";
 type Appearance = "light" | "dark";
 /** Dark's character wells: dark with the chrome, or black on white. */
 type Wells = "chrome" | "paper";
+/** Dark's greys, neutral or tinted cool, least to most. */
+const TINTS = ["neutral", "cool", "steel", "frost", "slate", "blue"] as const;
+type Tint = (typeof TINTS)[number];
 
 const STORAGE_KEY = "appearancePreview";
 
 interface Stored {
   appearance: Appearance;
   wells: Wells;
+  tint: Tint;
 }
 
 function load(): Stored {
@@ -36,9 +41,10 @@ function load(): Stored {
     return {
       appearance: stored.appearance === "dark" ? "dark" : "light",
       wells: stored.wells === "paper" ? "paper" : "chrome",
+      tint: TINTS.includes(stored.tint as Tint) ? (stored.tint as Tint) : "neutral",
     };
   } catch {
-    return { appearance: "light", wells: "chrome" };
+    return { appearance: "light", wells: "chrome", tint: "neutral" };
   }
 }
 
@@ -48,6 +54,7 @@ let say: (message: string) => void = () => {};
 function apply(): void {
   document.documentElement.dataset.appearance = state.appearance;
   document.documentElement.dataset.characterWells = state.wells;
+  document.documentElement.dataset.darkTint = state.tint;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -57,8 +64,9 @@ function apply(): void {
 
 function describe(): string {
   const wells = state.wells === "paper" ? "black on white" : "dark";
-  const now = state.appearance === "dark" ? `Dark, character wells ${wells}` : "Light";
-  return `Appearance: ${now}. Ctrl+Alt+D for light or dark, Ctrl+Alt+Shift+D for the wells`;
+  const now =
+    state.appearance === "dark" ? `Dark, ${state.tint} greys, character wells ${wells}` : "Light";
+  return `Appearance: ${now}. Ctrl+Alt+D for light or dark, Ctrl+Alt+Shift+D for the wells, Ctrl+Alt+T for the tint`;
 }
 
 /** Where the status bar's message goes, once the store is there. */
@@ -67,8 +75,13 @@ export function sayAppearanceWith(setMessage: (message: string) => void): void {
 }
 
 function onKey(event: KeyboardEvent): void {
-  if (event.code !== "KeyD" || !event.ctrlKey || !event.altKey || event.metaKey) return;
-  if (event.shiftKey) {
+  if (!event.ctrlKey || !event.altKey || event.metaKey) return;
+  if (event.code === "KeyT" && !event.shiftKey) {
+    const next = TINTS[(TINTS.indexOf(state.tint) + 1) % TINTS.length] ?? "neutral";
+    state = { ...state, appearance: "dark", tint: next };
+  } else if (event.code !== "KeyD") {
+    return;
+  } else if (event.shiftKey) {
     state = { ...state, appearance: "dark", wells: state.wells === "paper" ? "chrome" : "paper" };
   } else {
     state = { ...state, appearance: state.appearance === "dark" ? "light" : "dark" };
