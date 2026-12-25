@@ -55,6 +55,14 @@
   --icon-blue: #2f5fd0;
   --icon-teal: #0e8fa3;
   /*
+   * Marks drawn on the art or on the user's colours, white with a black
+   * edge in every appearance, so they show on any colour they land on:
+   * the swatches' corner marks and the Theme Editor's changed corner.
+   * Not chrome, so they do not turn grey with it in dark.
+   */
+  --mark-light: #ffffff;
+  --mark-dark: #000000;
+  /*
    * The rulers' pointer hairline and hot tag, and their marks and spans
    * in the guides' cyan. The values in light are RULER_CHROME's; dark
    * lightens them, since on its dark ground the highlight's blue and the
@@ -2727,8 +2735,8 @@ fieldset:disabled {
   position: absolute;
   width: 7px;
   height: 7px;
-  background: var(--chrome-light);
-  border: 1px solid var(--chrome-dark);
+  background: var(--mark-light);
+  border: 1px solid var(--mark-dark);
 }
 
 .swatch.is-fg::before {
@@ -4426,8 +4434,8 @@ fieldset:disabled .muted {
   right: -1px;
   width: 5px;
   height: 5px;
-  background: var(--chrome-light);
-  border: 1px solid var(--chrome-dark);
+  background: var(--mark-light);
+  border: 1px solid var(--mark-dark);
 }
 
 .themes-hint {

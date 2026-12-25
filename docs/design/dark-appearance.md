@@ -144,6 +144,11 @@ would be wrong in dark:
   lighter than its neighbours; and disabled text is #7a7a7a, as #5e5e5e
   matched light's ratio but read far fainter (APCA Lc 16 against 37).
   Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x.
+- Done, in part: `--mark-light` / `--mark-dark` (white and black in
+  every appearance) draw the swatches' corner marks and the Theme
+  Editor's changed corner, which were the chrome's light and dark greys
+  and so turned grey in dark. The other marks listed under Tokens to add
+  still use the chrome's.
 - Done: the rulers' pointer hairline and hot tag (`--ruler-marker`) and
   their marks and spans (`--ruler-mark`, `--ruler-mark-faded`,
   `--ruler-band`) are tokens. Light keeps the highlight and the guides'
