@@ -2,7 +2,8 @@
 
 Status: being built. The dark tokens (one set of greys, Near-black) are
 in `styles.css`, keyed on `data-appearance`, and a temporary key switches
-them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D); there is no setting yet, and the
+them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, and Ctrl+Alt+Shift+D for
+the character wells, below); there is no setting yet, and the
 rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
@@ -149,6 +150,13 @@ would be wrong in dark:
   Editor's changed corner, which were the chrome's light and dark greys
   and so turned grey in dark. The other marks listed under Tokens to add
   still use the chrome's.
+- In trial: `--paper`, `--ink`, `--ink-secondary` and `--paper-rule`
+  draw the character grid and its empty state, the selected character,
+  the magnifier, the status bar's character and the hotkey keys. In dark
+  they follow the chrome (the field and the text) unless the root has
+  `data-character-wells="paper"`, which makes them black on white as the
+  canvas is; the preview key switches the two until one is chosen. The
+  Font Browser, Character Lookup and Text Styles are not on them yet.
 - Done: the rulers' pointer hairline and hot tag (`--ruler-marker`) and
   their marks and spans (`--ruler-mark`, `--ruler-mark-faded`,
   `--ruler-band`) are tokens. Light keeps the highlight and the guides'

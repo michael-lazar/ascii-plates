@@ -63,6 +63,18 @@
   --mark-light: #ffffff;
   --mark-dark: #000000;
   /*
+   * The wells that show characters as the canvas draws them: the
+   * character grid and its empty state, the selected character, the
+   * magnifier, the status bar's character and the hotkey keys. The field
+   * and the text in light. In dark they follow the chrome, unless the
+   * temporary preview sets data-character-wells="paper", which keeps them
+   * black on white as the canvas is; which to keep is undecided.
+   */
+  --paper: var(--field);
+  --ink: var(--text);
+  --ink-secondary: var(--text-secondary);
+  --paper-rule: var(--field-rule);
+  /*
    * The rulers' pointer hairline and hot tag, and their marks and spans
    * in the guides' cyan. The values in light are RULER_CHROME's; dark
    * lightens them, since on its dark ground the highlight's blue and the
@@ -208,6 +220,14 @@
   --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e4e4e4' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
 
   color-scheme: dark;
+}
+
+/* The character wells black on white in dark too, as the canvas draws them. */
+:root[data-appearance="dark"][data-character-wells="paper"] {
+  --paper: #ffffff;
+  --ink: #000000;
+  --ink-secondary: #404040;
+  --paper-rule: #8a8a8a;
 }
 
 /*
@@ -2410,15 +2430,15 @@ fieldset:disabled {
 .status-cell.status-char-cell {
   position: relative;
   padding: 0 1px;
-  background: var(--field);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
   touch-action: none;
 }
 
 /* Reverse, the one attribute that is a matter of colour, swaps the two. */
 .status-cell.status-char-cell.is-reversed {
-  background: var(--text);
-  color: var(--field);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /*
@@ -2494,7 +2514,7 @@ fieldset:disabled {
   justify-content: center;
   margin-bottom: 3px;
   padding: 12px;
-  background: var(--field);
+  background: var(--paper);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
@@ -2512,13 +2532,13 @@ fieldset:disabled {
 
 .char-magnifier-cell {
   display: block;
-  color: var(--text);
-  background: var(--field);
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .char-magnifier-outline {
   position: absolute;
-  outline: 1px dotted var(--field-rule);
+  outline: 1px dotted var(--paper-rule);
 }
 
 .char-magnifier-details,
@@ -3192,8 +3212,8 @@ input.color-number {
    * would beat what it inherits.
    */
   font-family: var(--mono-font);
-  background: var(--field);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
   /*
    * The cells' rings difference against what is below them, and this is
    * what "below" means: the grid's own background and glyphs, rather than
@@ -3278,15 +3298,15 @@ input.color-number {
 }
 
 .char-line-section {
-  background: var(--field);
-  color: var(--text-secondary);
+  background: var(--paper);
+  color: var(--ink-secondary);
 }
 
 .char-line-empty,
 .char-empty {
   justify-content: center;
-  background: var(--field);
-  color: var(--text-secondary);
+  background: var(--paper);
+  color: var(--ink-secondary);
 }
 
 .char-empty {
@@ -3319,8 +3339,8 @@ input.color-number {
   font-size: 24px;
   line-height: 1;
   overflow: hidden;
-  background: var(--field);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
@@ -3561,8 +3581,8 @@ input.color-number {
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
-  background: var(--field);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
   border: 1px solid;
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);
