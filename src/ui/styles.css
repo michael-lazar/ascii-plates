@@ -38,6 +38,23 @@
   --emboss: var(--chrome-light);
   --latch: var(--chrome-light);
   /*
+   * A button's face. The chrome's own grey, except in Near-black, where a
+   * face the colour of the panel left only a black lower edge on a
+   * near-black ground to say what was a button. Buttons take it as their
+   * --chrome, so the bevel and the latched checker follow it.
+   */
+  --button-face: var(--chrome);
+  /* A dialog's title bar: the highlight, except in Near-black. */
+  --title-bar: var(--highlight);
+  --title-bar-text: var(--highlight-text);
+  /*
+   * The one hue each line icon on the options bar spends: blue for the
+   * colour parts of a cell, teal for a block being pasted. Lighter in
+   * dark, where the light tones read on the grey.
+   */
+  --icon-blue: #2f5fd0;
+  --icon-teal: #0e8fa3;
+  /*
    * A grey line or mark drawn on a field: guides, outlines. The shadow
    * grey in light; dark sets its own, since its shadow is darker than its
    * field.
@@ -142,6 +159,8 @@
    * white text still reads on.
    */
   --highlight: #2b55c4;
+  --icon-blue: #6d9cf2;
+  --icon-teal: #3fc1d4;
   --field-rule: var(--text-disabled);
   --focus: var(--text);
   /* Darker, so the hard shadow under menus and floating panels shows on dark. */
@@ -180,8 +199,25 @@
   --field: #1e1e1e;
   --text: #e4e4e4;
   --text-secondary: #a6a6a6;
-  --text-disabled: #5e5e5e;
-  --latch: #707070;
+  /*
+   * Lighter than the ratio alone asks: #5e5e5e matched light mode's 2.3:1
+   * but read far fainter, light on dark (APCA Lc 16 against light's 37).
+   */
+  --text-disabled: #7a7a7a;
+  /*
+   * Buttons lifted a little over the panel, so the black lower edge has a
+   * lighter face over it. The checker is dim: a light one made a latched
+   * button lighter than its neighbours, when pushed in should read darker.
+   */
+  --button-face: #333333;
+  --latch: #4a4a4a;
+  /* Slate: the blue was the brightest thing on a near-black screen. */
+  --title-bar: #3b4862;
+  --title-bar-text: #ffffff;
+  /*
+   * Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x, with
+   * Charcoal and Graphite left as they were.
+   */
 }
 
 /*
@@ -1126,6 +1162,7 @@ input {
 }
 
 button {
+  --chrome: var(--button-face);
   min-height: var(--control-height);
   padding: 2px 8px;
   background: var(--chrome);
@@ -3849,8 +3886,8 @@ fieldset:disabled .muted {
   flex: none;
   height: 18px;
   padding-right: 2px;
-  background: var(--highlight);
-  color: var(--highlight-text);
+  background: var(--title-bar);
+  color: var(--title-bar-text);
   border-bottom: 0;
   font-size: var(--ui-size);
   text-transform: none;

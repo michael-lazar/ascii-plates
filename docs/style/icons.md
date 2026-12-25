@@ -304,16 +304,27 @@ size, with a two-pixel R.
 ### The cell parts
 
 The options bar's _Affects_ and _Picks_ toggles draw the four parts of a
-cell as one cell four ways: a bare `#` for the character, a white cell
-with a blue `#` for the foreground, a blue cell with the `#` knocked out
-in white for the background, and for the attributes the same cell in
-black and white, split down the middle, its left half ink and its right
-half paper, with no `#` in it. Kept apart
-from one another on mass, a bare glyph against an outlined box against a
-solid one against a half-and-half one, so the four hold up in greyscale
-and not only by their blue. They are not mistaken for
-Box, which also spends blue: they live on the options bar, never in the
-tool column, and Box is a plain block with no hash in it.
+cell the word processor's way, in the tool column's Fluent line (1px on a
+16px grid, rounded, in the text colour; `lineIcon` in `icons.tsx`): a
+bare `#` for the character, the `#` over a blue bar for the foreground,
+as a font colour button draws it, the `#` on a blue block for the
+background, as a highlight does, and for the attributes a cell split
+down the middle, its left half ink and its right half paper, with no `#`
+in it. Kept apart on mass, a bare glyph against a glyph on a rule
+against a solid block against a half-and-half one, so the four hold up
+in greyscale and not only by their blue (`--icon-blue`, lighter in
+dark). They are not mistaken for Box, which also spends blue: they live
+on the options bar, never in the tool column, and Box has no hash in it.
+
+They replaced pixel drawings of one cell four ways (a bare `#`, a white
+cell with a blue `#`, a blue cell with the `#` knocked out, the split
+cell), whose black keylines and bare hash vanished on the dark
+appearance's bar and which were pixel art beside the Fluent tools. The
+word processor's idiom had been the runner-up to those when it leaned on
+red and yellow; in one blue it was picked over a line redraw of the
+pixel cells (_Dark buttons and icons_,
+https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x). The pixel drawings
+are kept in `icons.alternates.ts`.
 
 The glyph is a hash because the letterform is spent on Type and the attribute
 switches, and a hash is as much the stuff of ASCII art as any letter.
@@ -334,10 +345,9 @@ and that drawing is kept with the runners-up. The runner-up
 was Char's hash slanted like Italic and standing on Underline's rule,
 which belongs to the switches rather than the cell parts.
 
-They were picked from eight sets. The word processor's idiom (a colored
-bar under the glyph for the foreground, a highlight block behind it for
-the background) came close, but it leans on red and yellow where these
-lean on mass. The runners-up are kept; see below.
+The pixel cells were picked from eight sets, with the word processor's
+idiom, then in red and yellow, the close second. The runners-up are
+kept; see below.
 
 ### The paste modes and the shape styles
 
@@ -349,11 +359,15 @@ is how the shape styles are written: _Fill_ and _Outline_. They were a
 box empty or filled, first alone, then beside the words, and the
 drawings went when the shape tools' bar needed the room.
 
-The paste modes are stacked sheets, the block in front large: the white
-sheet is what is already there and the teal one is the block, teal being
-the Stamp's hue, which lands blocks by these modes, and spent on nothing
-else. Over is mostly teal, Under mostly white, and Transparent
-hatches the block so the canvas shows through. The best of eight.
+The paste modes are two sheets in the same Fluent line, the canvas
+behind and the block in front, the block teal (`--icon-teal`), teal
+being the Stamp's hue, which lands blocks by these modes. Over fills the
+block, hiding the canvas's corner; Under fills the canvas sheet in front
+with the field, so the block shows only round it; Transparent dashes the
+block, so the canvas's corner shows through. They replaced stacked pixel
+sheets outlined in black, for the same reasons as the cell parts, and
+were picked over the pixel sheets re-inked and a filled weight in the
+same artifact. The pixel sheets are kept in `icons.alternates.ts`.
 
 Splines had a Curve choice too, Straight or Smooth, drawn as a corner
 with a node at each end, square or rounded. It went when splines became

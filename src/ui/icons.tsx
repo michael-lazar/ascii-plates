@@ -861,182 +861,105 @@ export const RULERS_ICON: React.ReactElement = pixelIcon([
   "................",
 ]);
 
-/**
- * The four parts of a cell, for the options bar's Affects and Picks.
+/* --- options bar line icons --------------------------------------------
  *
- * One cell drawn three ways: the glyph alone for the character, the glyph
- * in colour on a white cell for the foreground, and a cell filled with
- * colour, the glyph knocked out of it, for the background. Three different
- * masses -- a bare glyph, an outlined box, a solid box -- so they are told
- * apart in greyscale and at a glance, not only by the blue. They are
- * drawn flat, with no shadow tone inside the box: each is one object, and
- * flat reads faster at 16px.
- *
- * The glyph is a `#` rather than a letter: Type and the attribute switches
- * have spent the letterform, and a hash is as much the stuff of ASCII art
- * as anything. Character against Type, resolved on the letter: a `#` is
- * not an `A`, and these sit on the options bar, never in the tool column.
- *
- * Picked from eight sets; the runners-up are in `icons.alternates.ts`.
- *
- * The attributes are the same cell in black and white, split down the
- * middle: its left half ink, its right half paper, the way reverse video
- * swaps the two. Against Fg and Bg, resolved on mass: a box half dark and
- * half light, which nothing else on the bar is. It carries no hash. A
- * hash flipping from white to black across the split was too busy at
- * 16px, even Fg's thin one (_Affects Attributes_, round two); the drawing
- * that went is kept in `icons.alternates.ts`.
+ * The parts of a cell and the paste modes, drawn in the tool column's
+ * Fluent manner rather than as pixel art: a 1px line on a 16px grid, on
+ * half pixels so it lands whole, with rounded ends and corners, in the
+ * text colour. Each spends one hue, blue for a cell's colours and teal
+ * for a block being pasted, so they follow the appearance through
+ * `--icon-blue` and `--icon-teal`. They replaced pixel drawings whose
+ * black keylines vanished on the dark bar; those are kept in
+ * `icons.alternates.ts`. Picked in an artifact
+ * (https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x).
  */
-const CHANNEL_PIXELS: Record<Channel, Pixels> = {
-  char: [
-    "................",
-    "................",
-    "................",
-    ".....KK..KK.....",
-    ".....KK..KK.....",
-    "...KKKKKKKKKK...",
-    "...KKKKKKKKKK...",
-    ".....KK..KK.....",
-    ".....KK..KK.....",
-    "...KKKKKKKKKK...",
-    "...KKKKKKKKKK...",
-    ".....KK..KK.....",
-    ".....KK..KK.....",
-    "................",
-    "................",
-    "................",
-  ],
-  fg: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWBBBBBBBBWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWBBBBBBBBWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-  ],
-  bg: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbWWWWWWWWbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbWWWWWWWWbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-  ],
-  attr: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-  ],
-};
 
-export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
-  char: pixelIcon(CHANNEL_PIXELS.char),
-  fg: pixelIcon(CHANNEL_PIXELS.fg),
-  bg: pixelIcon(CHANNEL_PIXELS.bg),
-  attr: pixelIcon(CHANNEL_PIXELS.attr),
-};
+function lineIcon(children: React.ReactNode): React.ReactElement {
+  return (
+    <svg
+      width={16}
+      height={16}
+      viewBox="0 0 16 16"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** The hash, the stuff of ASCII art, across the whole cell. */
+const HASH = "M6.5 3V13M9.5 3V13M3 6.5H13M3 9.5H13";
 
 /**
- * The three paste modes as stacked sheets, the block in front large.
+ * The four parts of a cell, for the options bar's Affects and Picks, the
+ * word processor's way: the hash alone for the character, the hash over
+ * a coloured bar for the foreground, as a font colour button draws it,
+ * and the hash on a coloured block for the background, as a highlight
+ * does. The attributes are a cell split down the middle, its left half
+ * ink and its right half paper, the way reverse video swaps the two.
+ * Four masses -- a bare glyph, a glyph on a rule, a solid block, a half
+ * one -- so they are told apart in greyscale, not only by the blue.
  *
- * The white sheet is what is already on the canvas and the teal one is
- * the block. Over is mostly teal, Under
- * mostly white, and Transparent hatches the block so the canvas shows
- * through. Unlike the Affects icons these keep the shadow tone along each
- * sheet's right and bottom edges, since it is what puts one sheet in
- * front of the other. The best of eight stacked-sheet drawings. A
- * blending mode is hard to draw, so these sit beside the mode's name
- * rather than in place of it: the drawing gives the button a face, the
- * word says what it does.
+ * The glyph is a `#` rather than a letter: Type and the attribute
+ * switches have spent the letterform.
+ */
+export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
+  char: lineIcon(<path stroke="currentColor" d={HASH} />),
+  fg: lineIcon(
+    <>
+      <path stroke="currentColor" d="M6.5 2V10M9.5 2V10M4 4.5H12M4 7.5H12" />
+      <rect x={2.5} y={12} width={11} height={2.5} rx={1} fill="var(--icon-blue)" />
+    </>,
+  ),
+  bg: lineIcon(
+    <>
+      <rect x={2} y={2} width={12} height={12} rx={2} fill="var(--icon-blue)" />
+      <path stroke="currentColor" d="M6.5 4V12M9.5 4V12M4 6.5H12M4 9.5H12" />
+    </>,
+  ),
+  attr: lineIcon(
+    <>
+      <rect x={2.5} y={2.5} width={11} height={11} rx={2} stroke="currentColor" />
+      <path fill="currentColor" d="M8 2.5H4.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" />
+    </>,
+  ),
+};
+
+/** The sheet already on the canvas, behind, and the block, in front. */
+const BACK = { x: 1.5, y: 1.5, width: 8, height: 8, rx: 1.5 };
+const FRONT = { x: 5.5, y: 5.5, width: 9, height: 9, rx: 1.5 };
+
+/**
+ * The three paste modes as two sheets, the canvas behind and the block in
+ * front, the block teal. Over fills the block, so it hides the canvas's
+ * corner; Under fills the canvas sheet in front of it with the field, so
+ * the block shows only round it; Transparent dashes the block, so the
+ * canvas's corner shows through. A blending mode is hard to draw, so
+ * these sit beside the mode's name rather than in place of it.
  */
 export const PASTE_MODE_ICON: Record<PasteMode, React.ReactElement> = {
-  transparent: pixelIcon([
-    "................",
-    ".KKKKKKKK.......",
-    ".KWWWWWLK.......",
-    ".KWWWWWLK.......",
-    ".KWWKKKKKKKKKKK.",
-    ".KWWKWWCK.C..CK.",
-    ".KWWKWCLKC..C.K.",
-    ".KLLKCLLC..C..K.",
-    ".KKKKKKCK.C..CK.",
-    "....K.C..C..C.K.",
-    "....KC..C..C..K.",
-    "....K..C..C..CK.",
-    "....K.C..C..C.K.",
-    "....KC..C..C..K.",
-    "....KKKKKKKKKKK.",
-    "................",
-  ]),
-  over: pixelIcon([
-    "................",
-    ".KKKKKKKK.......",
-    ".KWWWWWLK.......",
-    ".KWWWWWLK.......",
-    ".KWWKKKKKKKKKKK.",
-    ".KWWKccccccccCK.",
-    ".KWWKccccccccCK.",
-    ".KLLKccccccccCK.",
-    ".KKKKccccccccCK.",
-    "....KccccccccCK.",
-    "....KccccccccCK.",
-    "....KccccccccCK.",
-    "....KccccccccCK.",
-    "....KCCCCCCCCCK.",
-    "....KKKKKKKKKKK.",
-    "................",
-  ]),
-  under: pixelIcon([
-    "................",
-    ".KKKKKKKK.......",
-    ".KcccccCK.......",
-    ".KcccccCK.......",
-    ".KccKKKKKKKKKKK.",
-    ".KccKWWWWWWWWLK.",
-    ".KccKWWWWWWWWLK.",
-    ".KCCKWWWWWWWWLK.",
-    ".KKKKWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KWWWWWWWWLK.",
-    "....KLLLLLLLLLK.",
-    "....KKKKKKKKKKK.",
-    "................",
-  ]),
+  transparent: lineIcon(
+    <>
+      <rect {...BACK} stroke="currentColor" />
+      <rect {...FRONT} stroke="var(--icon-teal)" strokeDasharray="2 1.6" />
+    </>,
+  ),
+  over: lineIcon(
+    <>
+      <rect {...BACK} stroke="currentColor" />
+      <rect {...FRONT} fill="var(--icon-teal)" stroke="currentColor" />
+    </>,
+  ),
+  under: lineIcon(
+    <>
+      <rect {...BACK} fill="var(--icon-teal)" stroke="currentColor" />
+      <rect {...FRONT} fill="var(--field)" stroke="currentColor" />
+    </>,
+  ),
 };
 
 /* --- panel and row glyphs ----------------------------------------------

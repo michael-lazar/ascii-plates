@@ -11,6 +11,7 @@
  * the ones in `icons.tsx`, and `pixelIcon` there renders any of them.
  */
 
+import type { PasteMode } from "@/core/paint";
 import type { Channel } from "@/state/types";
 
 type Pixels = readonly string[];
@@ -512,3 +513,147 @@ export const LOOKUP_VIEWFINDER_PATHS = {
   corners: "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4",
   cell: "M7.6 7.6h4.8v4.8H7.6z",
 } as const;
+
+/**
+ * The pixel cell parts that shipped before the line ones: a bare `#`, a
+ * white cell with a blue `#`, a blue cell with the `#` knocked out, and a
+ * cell split ink and paper. Their black keylines and the bare hash
+ * vanished on the dark appearance's bar, and they were pixel art beside
+ * the Fluent tool column.
+ */
+export const PIXEL_CHANNEL_PIXELS: Record<Channel, Pixels> = {
+  char: [
+    "................",
+    "................",
+    "................",
+    ".....KK..KK.....",
+    ".....KK..KK.....",
+    "...KKKKKKKKKK...",
+    "...KKKKKKKKKK...",
+    ".....KK..KK.....",
+    ".....KK..KK.....",
+    "...KKKKKKKKKK...",
+    "...KKKKKKKKKK...",
+    ".....KK..KK.....",
+    ".....KK..KK.....",
+    "................",
+    "................",
+    "................",
+  ],
+  fg: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWBBBBBBBBWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWBBBBBBBBWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+  bg: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbWWWWWWWWbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbWWWWWWWWbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+  attr: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+};
+
+/**
+ * The pixel paste modes that shipped before the line ones: stacked
+ * sheets, white for the canvas and teal for the block, outlined in black.
+ * Replaced for the same reasons as the cell parts above.
+ */
+export const PIXEL_PASTE_MODE_PIXELS: Record<PasteMode, Pixels> = {
+  transparent: [
+    "................",
+    ".KKKKKKKK.......",
+    ".KWWWWWLK.......",
+    ".KWWWWWLK.......",
+    ".KWWKKKKKKKKKKK.",
+    ".KWWKWWCK.C..CK.",
+    ".KWWKWCLKC..C.K.",
+    ".KLLKCLLC..C..K.",
+    ".KKKKKKCK.C..CK.",
+    "....K.C..C..C.K.",
+    "....KC..C..C..K.",
+    "....K..C..C..CK.",
+    "....K.C..C..C.K.",
+    "....KC..C..C..K.",
+    "....KKKKKKKKKKK.",
+    "................",
+  ],
+  over: [
+    "................",
+    ".KKKKKKKK.......",
+    ".KWWWWWLK.......",
+    ".KWWWWWLK.......",
+    ".KWWKKKKKKKKKKK.",
+    ".KWWKccccccccCK.",
+    ".KWWKccccccccCK.",
+    ".KLLKccccccccCK.",
+    ".KKKKccccccccCK.",
+    "....KccccccccCK.",
+    "....KccccccccCK.",
+    "....KccccccccCK.",
+    "....KccccccccCK.",
+    "....KCCCCCCCCCK.",
+    "....KKKKKKKKKKK.",
+    "................",
+  ],
+  under: [
+    "................",
+    ".KKKKKKKK.......",
+    ".KcccccCK.......",
+    ".KcccccCK.......",
+    ".KccKKKKKKKKKKK.",
+    ".KccKWWWWWWWWLK.",
+    ".KccKWWWWWWWWLK.",
+    ".KCCKWWWWWWWWLK.",
+    ".KKKKWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KWWWWWWWWLK.",
+    "....KLLLLLLLLLK.",
+    "....KKKKKKKKKKK.",
+    "................",
+  ],
+};

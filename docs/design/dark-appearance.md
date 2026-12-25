@@ -135,6 +135,18 @@ would be wrong in dark:
   bevel's light line in light. In dark that line is too close to the face
   for a latched button to stand out, so each set of greys has a brighter
   one, about as far above its face as white is above the light face.
+- Done, for Near-black only: the dialog's title bar is `--title-bar`,
+  slate (#3b4862) rather than the highlight's blue; a button's face is
+  `--button-face`, which a button takes as its `--chrome`, lifted to
+  #333333 over the #282828 panel so the black lower edge reads; the
+  latched checker is dim (#4a4a4a), as a light one made a pressed button
+  lighter than its neighbours; and disabled text is #7a7a7a, as #5e5e5e
+  matched light's ratio but read far fainter (APCA Lc 16 against 37).
+  Tuned in https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x. Charcoal and
+  Graphite keep the old values for now.
+- Done: the options bar's Affects and paste mode icons are line icons in
+  the text colour with `--icon-blue` and `--icon-teal`, so they follow
+  the appearance; the pixel ones had black keylines.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

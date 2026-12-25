@@ -53,7 +53,9 @@ and what the crop cuts away is washed in the backdrop's colour
 
 Title bars are grey, except a dialog's. A floating window's is told from
 a docked panel's by depth and a grip rather than by colour; a dialog's is
-navy, since it is alone over a dimmed window; see Windows.
+navy (`--title-bar`), since it is alone over a dimmed window; see Windows.
+In the Near-black dark greys it is slate (#3b4862): the blue was the
+brightest thing on screen there.
 
 ## Bevels
 
@@ -95,8 +97,13 @@ a row of wells, a note beside a row -- is `.hint`: `--ui-size-small` in
 in a list row or a tight spot. A pressed button sinks: the bevel inverts and
 its content moves a pixel down and right. A button in the tool column that
 stays down (the selected tool, a style or view switch that is on) also
-takes a one-pixel checker of white and chrome on its face, so it reads
-apart from one being clicked. A checker of `--chrome-stipple` and
+takes a one-pixel checker of white and chrome on its face (`--latch`),
+so it reads apart from one being clicked. In the Near-black dark greys
+the checker is dim (#4a4a4a), since a light one made a latched button
+lighter than its neighbours, and a button's face (`--button-face`, which
+a button takes as its `--chrome`) is lifted a little over the panel
+(#333333 on #282828), so its black lower edge has a lighter face above
+it. Everywhere else the face is the chrome. A checker of `--chrome-stipple` and
 chrome is the other one, and means unavailable: the empty wells in the
 Colors panel's Swatches wear it, a pattern no kept colour can be
 mistaken for. It was the shadow tone, which drew the eye to the empty
@@ -320,7 +327,8 @@ dock button at its end, and `--drop-shadow`, the hard offset shadow that
 says it is above the rest. The title bar is itself raised, a strip lit
 along the top and shaded along the bottom.
 
-A dialog's title bar is different: `--highlight` navy, 18px tall, its
+A dialog's title bar is different: `--title-bar`, the highlight's navy
+(slate in Near-black), 18px tall, its
 title in white at body size and in the case it is written, and its close
 a small raised button, 16 by 14, at the end of the bar.
 
