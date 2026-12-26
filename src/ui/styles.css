@@ -831,9 +831,13 @@ body {
   border-bottom: 1px solid var(--chrome-light);
 }
 
-/* The groove between the tools and the view toggles under them. */
+/*
+ * The groove between the tool column's groups: the tools, the attribute
+ * switches, the view toggles and the modifier keys. Six pixels a side
+ * plus the column's gap of two, so the groups read apart at a glance.
+ */
 .toolbar-separator {
-  margin: 2px 1px;
+  margin: 6px 1px;
 }
 
 /* --- the options bar ---------------------------------------------------
