@@ -515,91 +515,45 @@ export const LOOKUP_VIEWFINDER_PATHS = {
 } as const;
 
 /**
- * The pixel cell parts that shipped before the line ones: a bare `#`, a
- * white cell with a blue `#`, a blue cell with the `#` knocked out, and a
- * cell split ink and paper. Their black keylines and the bare hash
- * vanished on the dark appearance's bar, and they were pixel art beside
- * the Fluent tool column.
+ * The line cell parts, which shipped between two spells of the pixel
+ * ones (December 2026): the tool column's Fluent line, 16x16, 1px strokes
+ * on half pixels with rounded ends and joins. A bare `#` for the
+ * character, the `#` over a blue bar for the foreground, the `#` on a
+ * blue block for the background, and a cell split ink and paper for the
+ * attributes. They followed the appearance through one hue, `--icon-blue`
+ * (#2f5fd0 in light, #6d9cf2 in dark), and read worse in light: Bg's
+ * black hash on the mid-blue was one smudge, and Fg's bar sat on half
+ * pixels. Compared in https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo.
+ *
+ * Not JSX, since this file is not a component file: each part is its
+ * shapes in order, `ink` for `currentColor` and `blue` for the hue.
  */
-export const PIXEL_CHANNEL_PIXELS: Record<Channel, Pixels> = {
-  char: [
-    "................",
-    "................",
-    "................",
-    ".....KK..KK.....",
-    ".....KK..KK.....",
-    "...KKKKKKKKKK...",
-    "...KKKKKKKKKK...",
-    ".....KK..KK.....",
-    ".....KK..KK.....",
-    "...KKKKKKKKKK...",
-    "...KKKKKKKKKK...",
-    ".....KK..KK.....",
-    ".....KK..KK.....",
-    "................",
-    "................",
-    "................",
-  ],
+export const LINE_CHANNEL_SHAPES: Record<
+  Channel,
+  ReadonlyArray<
+    | { path: string; stroke?: "ink"; fill?: "ink" }
+    | { rect: { x: number; y: number; width: number; height: number; rx: number }; fill?: "blue"; stroke?: "ink" }
+  >
+> = {
+  char: [{ path: "M6.5 3V13M9.5 3V13M3 6.5H13M3 9.5H13", stroke: "ink" }],
   fg: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWBBBBBBBBWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWBBBBBBBBWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWBWWBWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KWWWWWWWWWWK..",
-    "..KKKKKKKKKKKK..",
-    "................",
+    { path: "M6.5 2V10M9.5 2V10M4 4.5H12M4 7.5H12", stroke: "ink" },
+    { rect: { x: 2.5, y: 12, width: 11, height: 2.5, rx: 1 }, fill: "blue" },
   ],
   bg: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbWWWWWWWWbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbWWWWWWWWbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbWbbWbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KKKKKKKKKKKK..",
-    "................",
+    { rect: { x: 2, y: 2, width: 12, height: 12, rx: 2 }, fill: "blue" },
+    { path: "M6.5 4V12M9.5 4V12M4 6.5H12M4 9.5H12", stroke: "ink" },
   ],
   attr: [
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKWWWWWK..",
-    "..KKKKKKKKKKKK..",
-    "................",
+    { rect: { x: 2.5, y: 2.5, width: 11, height: 11, rx: 2 }, stroke: "ink" },
+    { path: "M8 2.5H4.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z", fill: "ink" },
   ],
 };
 
 /**
  * The pixel paste modes that shipped before the line ones: stacked
  * sheets, white for the canvas and teal for the block, outlined in black.
- * Replaced for the same reasons as the cell parts above. The paste mode
+ * Replaced, as the pixel cell parts were for a while, because their black keylines vanished on the dark bar. The paste mode
  * segments now carry their words alone (see `LINE_PASTE_MODE_SHEETS`).
  */
 export const PIXEL_PASTE_MODE_PIXELS: Record<PasteMode, Pixels> = {

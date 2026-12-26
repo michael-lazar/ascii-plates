@@ -48,10 +48,14 @@
   --title-bar: var(--highlight);
   --title-bar-text: var(--highlight-text);
   /*
-   * The one hue the options bar's cell part icons spend, on the colour
-   * parts. Lighter in dark, where the light tones read on the grey.
+   * The options bar's cell part icons (CHANNEL_ICON): the keyline round a
+   * cell, the blue that fills one and the blue drawn on its paper, which
+   * is --field. In dark the keyline goes light, since black vanished on
+   * the bar, and the blue on paper goes light with the paper dark.
    */
-  --icon-blue: #2f5fd0;
+  --icon-keyline: #000000;
+  --icon-blue: #5b8ce8;
+  --icon-blue-ink: #1d3a9e;
   /*
    * Marks drawn on the art or on the user's colours, white with a black
    * edge in every appearance, so they show on any colour they land on:
@@ -208,7 +212,9 @@
   /* Slate: the blue was the brightest thing on a near-black screen. */
   --title-bar: #3b4862;
   --title-bar-text: #ffffff;
-  --icon-blue: #6d9cf2;
+  --icon-keyline: #d8d8d8;
+  --icon-blue: #4a7fe0;
+  --icon-blue-ink: #8fb3ff;
   --keyline: #8a8a8a;
   --ruler-marker: #6d9cf2;
   --ruler-mark: #35b4ec;

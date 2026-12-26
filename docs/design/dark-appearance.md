@@ -183,10 +183,10 @@ would be wrong in dark:
   cyan; dark uses #6d9cf2 and #35b4ec, since #2b55c4 was about 2.6:1 on
   the dark ruler. The canvas still draws guides in the fixed cyan, on the
   plate.
-- Done: the options bar's Affects icons are line icons in the text
-  colour with `--icon-blue`, so they follow the appearance; the pixel
-  ones had black keylines. They read worse in light than in dark, and a
-  return to the pixel ones re-inked is being weighed
+- Done: the options bar's Affects icons are the pixel cells re-inked:
+  `--icon-keyline` (light grey in dark), `currentColor` ink, `--field`
+  paper and `--icon-blue` / `--icon-blue-ink`, so they follow the
+  appearance. Line icons stood in for a while and read worse in light
   (https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo). The paste modes
   dropped their icons and show their words alone.
 

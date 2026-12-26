@@ -303,28 +303,36 @@ size, with a two-pixel R.
 
 ### The cell parts
 
-The options bar's _Affects_ and _Picks_ toggles draw the four parts of a
-cell the word processor's way, in the tool column's Fluent line (1px on a
-16px grid, rounded, in the text colour; `lineIcon` in `icons.tsx`): a
-bare `#` for the character, the `#` over a blue bar for the foreground,
-as a font colour button draws it, the `#` on a blue block for the
-background, as a highlight does, and for the attributes a cell split
+The options bar's _Affects_ and _Picks_ toggles draw one cell four ways,
+in pixels (`CHANNEL_ICON` in `icons.tsx`): a bare `#` for the character,
+a white cell with a blue `#` for the foreground, a blue cell with the `#`
+knocked out for the background, and for the attributes a cell split
 down the middle, its left half ink and its right half paper, with no `#`
-in it. Kept apart on mass, a bare glyph against a glyph on a rule
-against a solid block against a half-and-half one, so the four hold up
-in greyscale and not only by their blue (`--icon-blue`, lighter in
-dark). They are not mistaken for Box, which also spends blue: they live
-on the options bar, never in the tool column, and Box has no hash in it.
+in it. Kept apart on mass, a bare glyph against an outlined box against
+a solid box against a half-and-half one, so the four hold up in
+greyscale and not only by their blue. They are not mistaken for Box,
+which also spends blue: they live on the options bar, never in the tool
+column, and Box has no hash in it.
 
-They replaced pixel drawings of one cell four ways (a bare `#`, a white
-cell with a blue `#`, a blue cell with the `#` knocked out, the split
-cell), whose black keylines and bare hash vanished on the dark
-appearance's bar and which were pixel art beside the Fluent tools. The
-word processor's idiom had been the runner-up to those when it leaned on
-red and yellow; in one blue it was picked over a line redraw of the
-pixel cells (_Dark buttons and icons_,
-https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x). The pixel drawings
-are kept in `icons.alternates.ts`.
+Their colours are tokens, so they follow the appearance
+(`CELL_PALETTE`): the keyline round a cell is `--icon-keyline`, black in
+light and light grey in dark; the ink drawn straight on the button,
+Char's hash and Attr's ink half, is `currentColor`; the paper is
+`--field`, white in light and dark in dark; the blue on paper is
+`--icon-blue-ink` and the blue filling a cell `--icon-blue`, the first
+going light in dark with the paper. Pixel art on the options bar sits
+with the nib marks and the stepper's glyphs, which are pixel marks too,
+rather than with the Fluent tool column.
+
+They shipped first with fixed black keylines and a black hash, which
+vanished on the dark bar. Line drawings in the tool column's Fluent
+manner, the word processor's idiom of a `#` over a bar and on a block,
+stood in for a while and read worse in light: Bg's black hash on the
+mid-blue was one smudge. The pixel cells came back re-inked, picked over
+the line ones retuned, a pixel set in one ink and one hue, and a `#`
+over a bar in pixels for Fg
+(https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo, set D, light keyline
+and dark field). The line drawings are kept in `icons.alternates.ts`.
 
 The glyph is a hash because the letterform is spent on Type and the attribute
 switches, and a hash is as much the stuff of ASCII art as any letter.

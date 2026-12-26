@@ -77,7 +77,11 @@ type Pixels = readonly string[];
  * `crispEdges` is what keeps it exact: the browser must not resample a
  * grid drawn to land on whole pixels.
  */
-function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement {
+function pixelIcon(
+  pixels: Pixels,
+  size: number = TOOL_SIZE,
+  palette: Record<string, string> = PALETTE,
+): React.ReactElement {
   const grid = pixels.length;
   const runs = new Map<string, string>();
   pixels.forEach((row, y) => {
@@ -86,7 +90,7 @@ function pixelIcon(pixels: Pixels, size: number = TOOL_SIZE): React.ReactElement
       const key = row.charAt(x);
       let width = 1;
       while (x + width < grid && row.charAt(x + width) === key) width++;
-      const fill = PALETTE[key];
+      const fill = palette[key];
       if (fill) runs.set(fill, `${runs.get(fill) ?? ""}M${x} ${y}h${width}v1h-${width}z`);
       x += width;
     }
@@ -860,73 +864,120 @@ export const RULERS_ICON: React.ReactElement = pixelIcon([
   "................",
 ]);
 
-/* --- options bar line icons --------------------------------------------
+/* --- options bar cell parts -------------------------------------------
  *
- * The parts of a cell, drawn in the tool column's Fluent manner rather
- * than as pixel art: a 1px line on a 16px grid, on half pixels so it
- * lands whole, with rounded ends and corners, in the text colour, with
- * one hue, blue, for a cell's colours, so they follow the appearance
- * through `--icon-blue`. They replaced pixel drawings whose black
- * keylines vanished on the dark bar; those are kept in
- * `icons.alternates.ts`. Picked in an artifact
- * (https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x). A return to the
- * pixel drawings, re-inked for dark, is being weighed
- * (https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo).
- */
-
-function lineIcon(children: React.ReactNode): React.ReactElement {
-  return (
-    <svg
-      width={16}
-      height={16}
-      viewBox="0 0 16 16"
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {children}
-    </svg>
-  );
-}
-
-/** The hash, the stuff of ASCII art, across the whole cell. */
-const HASH = "M6.5 3V13M9.5 3V13M3 6.5H13M3 9.5H13";
-
-/**
- * The four parts of a cell, for the options bar's Affects and Picks, the
- * word processor's way: the hash alone for the character, the hash over
- * a coloured bar for the foreground, as a font colour button draws it,
- * and the hash on a coloured block for the background, as a highlight
- * does. The attributes are a cell split down the middle, its left half
- * ink and its right half paper, the way reverse video swaps the two.
- * Four masses -- a bare glyph, a glyph on a rule, a solid block, a half
- * one -- so they are told apart in greyscale, not only by the blue.
+ * The four parts of a cell, for the options bar's Affects and Picks: a
+ * bare `#` for the character, a white cell with a blue `#` for the
+ * foreground, a blue cell with the `#` knocked out for the background,
+ * and a cell split down the middle for the attributes, its left half ink
+ * and its right half paper, the way reverse video swaps the two. Three
+ * masses -- a bare glyph, an outlined box, a solid box -- and a half one,
+ * so they are told apart in greyscale, not only by the blue. Flat, with
+ * no shadow tone inside the box: each is one object, and flat reads
+ * faster at 16px.
  *
  * The glyph is a `#` rather than a letter: Type and the attribute
  * switches have spent the letterform.
+ *
+ * Drawn in the pixel palette's keys but filled from tokens, so they follow
+ * the appearance: `K` the keyline round a cell (`--icon-keyline`, black in
+ * light, light grey in dark), `I` ink drawn straight on the button, Char's
+ * hash and Attr's ink half (`currentColor`), `W` the cell's paper
+ * (`--field`), `B` the blue drawn on paper and `b` the blue that fills a
+ * cell (`--icon-blue-ink`, `--icon-blue`). With black keylines and a black
+ * hash they vanished on the dark bar; line drawings stood in for them for
+ * a while and are kept in `icons.alternates.ts`. Picked in
+ * https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo (set D, light keyline,
+ * dark field).
  */
+const CELL_PALETTE: Record<string, string> = {
+  K: "var(--icon-keyline)",
+  I: "currentColor",
+  W: "var(--field)",
+  B: "var(--icon-blue-ink)",
+  b: "var(--icon-blue)",
+};
+
+const CHANNEL_PIXELS: Record<Channel, Pixels> = {
+  char: [
+    "................",
+    "................",
+    "................",
+    ".....II..II.....",
+    ".....II..II.....",
+    "...IIIIIIIIII...",
+    "...IIIIIIIIII...",
+    ".....II..II.....",
+    ".....II..II.....",
+    "...IIIIIIIIII...",
+    "...IIIIIIIIII...",
+    ".....II..II.....",
+    ".....II..II.....",
+    "................",
+    "................",
+    "................",
+  ],
+  fg: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWBBBBBBBBWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWBBBBBBBBWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWBWWBWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KWWWWWWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+  bg: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbWWWWWWWWbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbWWWWWWWWbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbWbbWbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KbbbbbbbbbbK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+  attr: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KIIIIIWWWWWK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+};
+
 export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
-  char: lineIcon(<path stroke="currentColor" d={HASH} />),
-  fg: lineIcon(
-    <>
-      <path stroke="currentColor" d="M6.5 2V10M9.5 2V10M4 4.5H12M4 7.5H12" />
-      <rect x={2.5} y={12} width={11} height={2.5} rx={1} fill="var(--icon-blue)" />
-    </>,
-  ),
-  bg: lineIcon(
-    <>
-      <rect x={2} y={2} width={12} height={12} rx={2} fill="var(--icon-blue)" />
-      <path stroke="currentColor" d="M6.5 4V12M9.5 4V12M4 6.5H12M4 9.5H12" />
-    </>,
-  ),
-  attr: lineIcon(
-    <>
-      <rect x={2.5} y={2.5} width={11} height={11} rx={2} stroke="currentColor" />
-      <path fill="currentColor" d="M8 2.5H4.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" />
-    </>,
-  ),
+  char: pixelIcon(CHANNEL_PIXELS.char, TOOL_SIZE, CELL_PALETTE),
+  fg: pixelIcon(CHANNEL_PIXELS.fg, TOOL_SIZE, CELL_PALETTE),
+  bg: pixelIcon(CHANNEL_PIXELS.bg, TOOL_SIZE, CELL_PALETTE),
+  attr: pixelIcon(CHANNEL_PIXELS.attr, TOOL_SIZE, CELL_PALETTE),
 };
 
 /* --- panel and row glyphs ----------------------------------------------
