@@ -124,8 +124,11 @@ export function StatusBar({
       >
         {/* x is held to its widest, so the y label stays put as x gains digits. */}
         <span>
-          x: <span className="status-coord" style={pinned(digits(plate.width - 1))}>{point.x}</span> y:{" "}
-          {point.y}
+          <span className="status-label">x</span>{" "}
+          <span className="status-coord" style={pinned(digits(plate.width - 1))}>
+            {point.x}
+          </span>{" "}
+          <span className="status-label">y</span> {point.y}
         </span>
       </div>
       {/* A button, since the size is the one readout that can be changed from here. */}
