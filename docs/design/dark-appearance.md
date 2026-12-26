@@ -1,7 +1,7 @@
 # Dark appearance
 
-Status: being built. The dark tokens (one set of greys, Near-black) are
-in `styles.css`, keyed on `data-appearance`, and a temporary key switches
+Status: being built. The dark tokens (surfaces in tiers, one-pixel
+bevels, a blue tint of adjustable strength) are in `styles.css`, keyed on `data-appearance`, and a temporary key switches
 them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, and Ctrl+Alt+Shift+D for
 the character wells, below); there is no setting yet, and the
 rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
@@ -27,9 +27,11 @@ different thing and keeps the word: the setting needs another name.
   `backgroundColor` from `nativeTheme.shouldUseDarkColors` rather than the
   fixed #d4d4d4.
 - `color-scheme` on the root follows the appearance.
-- The bevels keep their shapes and widths; only the greys, the field, the
-  text and the highlight change, keeping their order from lightest to
-  darkest (outer light, inner light, face, shadow, darkest).
+- The bevels keep their roles and shapes, but not their widths: dark
+  draws one line a side (a soft lit edge and a dark edge), since the
+  inner lines made it read as wire. Depth comes from the surfaces
+  instead, in tiers by lightness. Light is unchanged: every dark rule
+  is keyed on the attribute.
 - Backdrop stays its own setting, following the canvas.
 
 ## Tokens to add
@@ -156,20 +158,32 @@ would be wrong in dark:
   design above had it (`--mark-dark`), did nothing for the dark colours
   that vanish into the dark chrome; white was tried beside grey and was
   too loud, and white already means a mark on the art.
-- Proposed: a redesign of dark rather than a recolour (_Dark appearance
-  refresh_, https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf): surfaces
-  in tiers by lightness (frame, panel, raised, popover), one-pixel soft
-  bevels, tool buttons flat at rest as Office 97's and Windows 2000's
-  toolbars were, plain panel title bars, a lighter latched fill and a
-  muted selection, each a role token derived in OKLCH from one hue and
-  one chroma. Undecided; one-pixel bevels would change the rule above
-  that the bevels keep their widths.
-- In trial: cool tints of the dark greys, as the neutral ones read
-  warm. `data-dark-tint` (Ctrl+Alt+T) picks Cool, Steel, Frost, Slate or
-  Blue, each the same OKLCH lightness per grey with a little chroma at
-  one hue (0.008 to 0.026, hues 215 to 262); the surfaces, edges, field,
-  button face, checker and keyline take it, the text and highlights do
-  not.
+- Done: a redesign of dark rather than a recolour, direction B of
+  _Dark appearance refresh_
+  (https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf). It replaces the
+  Lit edges greys, the lifted button face, the dim checker and the
+  Near-black values recorded above. Surfaces are role tokens in tiers by
+  OKLCH lightness: `--surface-field` 0.19, `--surface-frame` 0.225 (the
+  window, bars and tool column), `--surface-panel` 0.262 (`.panel`),
+  `--surface-head` 0.29 (panel title bars), `--surface-popover` 0.305
+  (`.menu`, `.modal`), `--surface-raised` 0.315 (button faces); lines
+  `--line-lit` 0.41, `--line-lit-sunken` 0.33, `--line-dark` 0.135,
+  `--line-separator` 0.165. Bevels are one line a side. The seams between
+  regions and the separators are one dark line, not an etched pair; the
+  panel title bars lose the grip's lines. The tool buttons and the
+  options bar's switches are flat at rest, as Office 97's and Windows
+  2000's toolbars were (from memory), with a thin raised bevel under the
+  pointer, and a latched one is filled with `--latch-fill`, the
+  highlight mixed 55% into the frame. The highlight is quieter,
+  oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
+  The structural rules sit at the end of `styles.css`.
+- In trial: the tint's strength. Every dark grey is
+  `oklch(L var(--tint-c) var(--tint-h))`, hue 258; text takes a fraction
+  of the chroma. `data-dark-tint` (Ctrl+Alt+T) steps `--tint-c` through
+  0, 0.010, 0.015, 0.020 (default), 0.025 and 0.030. The canvas backdrop,
+  the colour wells (`--swatch-seam`, `--swatch-ground`) and `--keyline`
+  stay neutral, as a tinted grey beside a colour shifts how it looks
+  (chrome.md).
 - In trial: `--paper`, `--ink`, `--ink-secondary` and `--paper-rule`
   draw the character grid and its empty state, the selected character,
   the magnifier, the status bar's character and the hotkey keys. In dark

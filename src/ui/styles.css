@@ -155,67 +155,94 @@
 }
 
 /*
- * The dark appearance, Near-black: only the greys, the field and the text
- * change, keeping their order from lightest to darkest, so every bevel
- * keeps its shape. Keyed on the root's attribute rather than the media
- * query, so a setting can override the system. Charcoal and Graphite, two
- * lighter sets, were tried beside it and dropped; see
- * docs/design/dark-appearance.md. Tuned in
- * https://claude.ai/artifact/EwtBCWKGeM8UVhL3zxJqWk (the bevel steps) and
- * https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x (buttons, latch,
- * disabled text, title bar).
+ * The dark appearance. Not light mode with its greys turned down: there
+ * the bevels' dark lines did the zoning, and in dark the same structure
+ * became bright lines round every control on one grey. Here depth is
+ * lightness instead, as Material's and Apple's dark schemes have it: the
+ * frame darkest, the panels a step up, menus and dialogs higher, fields
+ * sunk below. Each bevel is one soft lit edge and one dark edge; the tool
+ * buttons are flat until touched; the seams are a single dark line. Only
+ * dark changes: every rule for it is keyed on the root's attribute, which
+ * also lets a setting override the system. Explored in
+ * https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf (direction B, with the
+ * blue latch); the earlier rounds, the lit edges, buttons and latch, in
+ * https://claude.ai/artifact/EwtBCWKGeM8UVhL3zxJqWk and
+ * https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x.
+ *
+ * Every grey is an OKLCH lightness at one hue and one chroma, so the
+ * tint is two numbers: --tint-h and --tint-c. The preview steps the
+ * chroma (data-dark-tint, Ctrl+Alt+T); the canvas backdrop, the colour
+ * wells and the keylines round colour chips stay neutral, since a tinted
+ * grey beside a colour shifts how it looks (docs/style/chrome.md).
  */
 :root[data-appearance="dark"] {
+  --tint-h: 258;
+  --tint-c: 0.02;
+  /* The surfaces, darkest to lightest, each by the role it plays. */
+  --surface-field: oklch(0.19 var(--tint-c) var(--tint-h));
+  --surface-frame: oklch(0.225 var(--tint-c) var(--tint-h));
+  --surface-panel: oklch(0.262 var(--tint-c) var(--tint-h));
+  --surface-head: oklch(0.29 var(--tint-c) var(--tint-h));
+  --surface-popover: oklch(0.305 var(--tint-c) var(--tint-h));
+  --surface-raised: oklch(0.315 var(--tint-c) var(--tint-h));
+  /* The lines: a bevel's lit edge (raised, and a field's lower edge), its dark edge, a seam. */
+  --line-lit: oklch(0.41 var(--tint-c) var(--tint-h));
+  --line-lit-sunken: oklch(0.33 var(--tint-c) var(--tint-h));
+  --line-dark: oklch(0.135 var(--tint-c) var(--tint-h));
+  --line-separator: oklch(0.165 var(--tint-c) var(--tint-h));
+
+  --chrome: var(--surface-frame);
+  --chrome-light: var(--line-lit);
+  --chrome-face: var(--surface-raised);
+  --chrome-shadow: var(--line-separator);
   /*
-   * Lit edges: in dark the light lines carry the bevel, as the dark lines
-   * do in light. Light mode's shadows sit 27 and 58 steps of lightness
-   * (L*) under the face and there is no room for that above black, so
-   * here the light line is 27 over the face and the inner light 12, the
-   * shadows 12 and 22 under it, and the field 5 under it, apart from
-   * both shadow lines.
-   */
-  --chrome: #282828;
-  --chrome-light: #666666;
-  --chrome-face: #424242;
-  --chrome-shadow: #0e0e0e;
-  /*
-   * Lighter than the face in dark, not darker: the wells beside an empty
+   * Lighter than the panel in dark, not darker: the wells beside an empty
    * one are near-black, so a dark stipple read as one of them.
    */
-  --chrome-stipple: #424242;
-  --chrome-dark: #000000;
-  --field: #1e1e1e;
-  --text: #e4e4e4;
-  --text-secondary: #a6a6a6;
+  --chrome-stipple: var(--surface-raised);
+  --chrome-dark: var(--line-dark);
+  --field: var(--surface-field);
+  --button-face: var(--surface-raised);
+  /* One line a side: the inner lines are what made dark read as wire. */
+  --bevel-raised-border: var(--line-lit) var(--line-dark) var(--line-dark) var(--line-lit);
+  --bevel-raised-inner: 0 0 0 transparent;
+  --bevel-sunken-border: var(--line-dark) var(--line-lit-sunken) var(--line-lit-sunken)
+    var(--line-dark);
+  --bevel-sunken-inner: 0 0 0 transparent;
+  --text: oklch(0.925 calc(var(--tint-c) * 0.3) var(--tint-h));
+  --text-secondary: oklch(0.74 calc(var(--tint-c) * 0.6) var(--tint-h));
   /*
-   * Lighter than the ratio alone asks: #5e5e5e matched light mode's 2.3:1
-   * but read far fainter, light on dark (APCA Lc 16 against light's 37).
+   * Lighter than the ratio alone asks: matching light mode's 2.3:1 read
+   * far fainter, light on dark (APCA Lc 16 against light's 37).
    */
-  --text-disabled: #7a7a7a;
+  --text-disabled: oklch(0.56 calc(var(--tint-c) * 0.6) var(--tint-h));
   /*
    * No emboss: a light pixel under greyed text blurs it on dark, and dark
    * schemes of the era greyed flat.
    */
   --emboss: transparent;
+  --latch: var(--line-lit);
   /*
-   * Buttons lifted a little over the panel, so the black lower edge has a
-   * lighter face over it. The checker is dim: a light one made a latched
-   * button lighter than its neighbours, when pushed in should read darker.
+   * Navy was lost on dark grey; #2b55c4 was the most saturated field on
+   * screen. A quieter blue of the same family, which white text reads on.
    */
-  --button-face: #333333;
-  --latch: #4a4a4a;
+  --highlight: oklch(0.45 0.11 262);
   /*
-   * Navy was lost on dark grey: a lighter blue of the same family, which
-   * white text still reads on.
+   * A latched tool or switch: the highlight, part way into the frame. The
+   * tool buttons are flat at rest in dark, so a filled button among bare
+   * icons is the mark, as art applications draw the active tool.
    */
-  --highlight: #2b55c4;
+  --latch-fill: color-mix(in oklch, var(--highlight) 55%, var(--surface-frame));
   /* Slate: the blue was the brightest thing on a near-black screen. */
-  --title-bar: #3b4862;
+  --title-bar: oklch(0.37 0.045 var(--tint-h));
   --title-bar-text: #ffffff;
   --icon-keyline: #d8d8d8;
   --icon-blue: #4a7fe0;
   --icon-blue-ink: #8fb3ff;
+  /* Neutral, round the user's colours. */
   --keyline: #8a8a8a;
+  --swatch-seam: #141414;
+  --swatch-ground: #2e2e2e;
   --ruler-marker: #6d9cf2;
   --ruler-mark: #35b4ec;
   --ruler-mark-faded: #2c5466;
@@ -235,75 +262,26 @@
 }
 
 /*
- * TEMPORARY: cool tints of the dark greys, tried through the preview's
- * data-dark-tint (Ctrl+Alt+T). Each keeps every grey's lightness (OKLCH L)
- * and adds a little chroma at one hue, so the bevel steps hold; the text,
- * the black line and the highlights stay as they are. Neutral is no tint.
+ * TEMPORARY: the tint's strength, stepped by the preview's data-dark-tint
+ * (Ctrl+Alt+T), at the one hue. Unset, it is 0.020.
  */
-
-/* Cool: hue 250, chroma 0.008. */
-:root[data-appearance="dark"][data-dark-tint="cool"] {
-  --chrome: #25282c;
-  --chrome-light: #63676b;
-  --chrome-face: #3f4346;
-  --chrome-shadow: #0b0e11;
-  --chrome-stipple: #3f4346;
-  --field: #1b1e22;
-  --button-face: #303337;
-  --latch: #474b4e;
-  --keyline: #878b8f;
+:root[data-appearance="dark"][data-dark-tint="0"] {
+  --tint-c: 0;
 }
-
-/* Steel: hue 235, chroma 0.012. */
-:root[data-appearance="dark"][data-dark-tint="steel"] {
-  --chrome: #23292d;
-  --chrome-light: #60676c;
-  --chrome-face: #3c4348;
-  --chrome-shadow: #090f13;
-  --chrome-stipple: #3c4348;
-  --field: #191f23;
-  --button-face: #2d3438;
-  --latch: #444b50;
-  --keyline: #848b90;
+:root[data-appearance="dark"][data-dark-tint="10"] {
+  --tint-c: 0.01;
 }
-
-/* Frost: hue 215, chroma 0.012. */
-:root[data-appearance="dark"][data-dark-tint="frost"] {
-  --chrome: #222a2c;
-  --chrome-light: #5f686a;
-  --chrome-face: #3b4446;
-  --chrome-shadow: #080f11;
-  --chrome-stipple: #3b4446;
-  --field: #182022;
-  --button-face: #2c3537;
-  --latch: #434c4e;
-  --keyline: #828c8f;
+:root[data-appearance="dark"][data-dark-tint="15"] {
+  --tint-c: 0.015;
 }
-
-/* Slate: hue 255, chroma 0.016. */
-:root[data-appearance="dark"][data-dark-tint="slate"] {
-  --chrome: #232930;
-  --chrome-light: #60676f;
-  --chrome-face: #3d434b;
-  --chrome-shadow: #090e15;
-  --chrome-stipple: #3d434b;
-  --field: #191f26;
-  --button-face: #2e343b;
-  --latch: #444b53;
-  --keyline: #848b94;
+:root[data-appearance="dark"][data-dark-tint="20"] {
+  --tint-c: 0.02;
 }
-
-/* Blue: hue 262, chroma 0.026. */
-:root[data-appearance="dark"][data-dark-tint="blue"] {
-  --chrome: #212835;
-  --chrome-light: #5e6776;
-  --chrome-face: #3b4250;
-  --chrome-shadow: #080e19;
-  --chrome-stipple: #3b4250;
-  --field: #171e2b;
-  --button-face: #2c3341;
-  --latch: #424a59;
-  --keyline: #828b9a;
+:root[data-appearance="dark"][data-dark-tint="25"] {
+  --tint-c: 0.025;
+}
+:root[data-appearance="dark"][data-dark-tint="30"] {
+  --tint-c: 0.03;
 }
 
 /* The character wells black on white in dark too, as the canvas draws them. */
@@ -5318,4 +5296,91 @@ fieldset:disabled .muted {
   cursor: copy;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* --- the dark appearance's structure ------------------------------------ */
+
+/*
+ * After every other rule, as they override them. The tokens are at the top.
+ */
+
+/* The tiers: panels and floating windows a step up, menus and dialogs higher. */
+:root[data-appearance="dark"] .panel {
+  --chrome: var(--surface-panel);
+}
+:root[data-appearance="dark"] :is(.menu, .modal) {
+  --chrome: var(--surface-popover);
+}
+
+/* The seams between the window's regions: one dark line, not an etched pair. */
+:root[data-appearance="dark"] :is(.menubar, .tool-options) {
+  border-bottom: 1px solid var(--line-separator);
+  box-shadow: none;
+}
+:root[data-appearance="dark"] .toolbar {
+  border-right: 1px solid var(--line-separator);
+  box-shadow: none;
+}
+:root[data-appearance="dark"] .sidebar-column {
+  border-left: 1px solid var(--line-separator);
+  box-shadow: none;
+}
+:root[data-appearance="dark"] :is(.statusbar, .hotkeybar) {
+  border-top: 1px solid var(--line-separator);
+  box-shadow: none;
+}
+:root[data-appearance="dark"]
+  :is(.toolbar-separator, .menu-separator, .panel-rule, .layer-divider) {
+  border-bottom-color: transparent;
+}
+:root[data-appearance="dark"] .tool-options-rule {
+  border-right-color: transparent;
+}
+
+/* Title bars: a band a step lighter than the panel, without the grip's lines. */
+:root[data-appearance="dark"] .title-grip {
+  background: none;
+}
+:root[data-appearance="dark"] .panel-title {
+  background: var(--surface-head);
+}
+
+/*
+ * The tool column's buttons and the options bar's switches are flat at
+ * rest, as Office 97's and Windows 2000's toolbars were: a thin raised
+ * bevel under the pointer, sunk while pressed, and filled with the
+ * latch's blue while they stay down.
+ */
+:root[data-appearance="dark"]
+  :is(.tool-button, .tool-options-toggle):not([aria-pressed="true"]):not(:active):not(
+    [data-key-pressed]
+  ):not(:hover),
+:root[data-appearance="dark"] :is(.tool-button, .tool-options-toggle):disabled {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+:root[data-appearance="dark"]
+  :is(.tool-button, .tool-options-toggle):hover:not([aria-pressed="true"]):not(:active):not(
+    :disabled
+  ) {
+  border-color: var(--bevel-raised-border);
+  box-shadow: none;
+}
+:root[data-appearance="dark"] :is(.tool-button, .tool-options-toggle)[aria-pressed="true"] {
+  background: var(--latch-fill);
+}
+
+/* The colour wells stay neutral: a tinted seam shifts the colours beside it. */
+:root[data-appearance="dark"] .swatch-well {
+  background: var(--swatch-ground);
+}
+:root[data-appearance="dark"] .swatch-well > .swatch:not(.swatch-add),
+:root[data-appearance="dark"] .swatch-well > .swatch:not(.swatch-add):active:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--swatch-seam);
+}
+:root[data-appearance="dark"] .swatch-well > .swatch:not(.swatch-add):focus-visible {
+  box-shadow:
+    0 0 0 1px var(--swatch-seam),
+    inset 0 0 0 2px var(--mark-light);
 }
