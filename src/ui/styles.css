@@ -5417,3 +5417,8 @@ fieldset:disabled .muted {
     0 0 0 1px var(--swatch-seam),
     inset 0 0 0 2px var(--mark-light);
 }
+
+/* The cursor's x, held to its widest so the y after it stays put. */
+.status-coord {
+  display: inline-block;
+}

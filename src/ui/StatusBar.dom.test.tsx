@@ -91,7 +91,7 @@ describe("StatusBar", () => {
     const { store } = renderUI(<StatusBar />);
     store.setCursor(7, 3);
 
-    expect(screen.getByTitle("Cursor position")).toHaveTextContent("(7,3)");
+    expect(screen.getByTitle("Cursor position")).toHaveTextContent("x: 7 y: 3");
   });
 
   it("holds its width as a coordinate gains a digit", () => {
@@ -102,8 +102,8 @@ describe("StatusBar", () => {
     const narrow = cell().style.width;
     store.setCursor(40, 12);
 
-    // A 50x16 plate reaches "(49,15)": the digits, a comma and two parentheses.
-    expect(narrow).toBe("7ch");
+    // A 50x16 plate reaches "x: 49 y: 15": the digits, two labels and their spaces.
+    expect(narrow).toBe("11ch");
     expect(cell().style.width).toBe(narrow);
   });
 
@@ -111,7 +111,7 @@ describe("StatusBar", () => {
     const { store } = renderUI(<StatusBar />);
     store.resize(400, 200);
 
-    expect(screen.getByTitle("Cursor position").style.width).toBe("9ch");
+    expect(screen.getByTitle("Cursor position").style.width).toBe("13ch");
   });
 
   it("pins every readout that changes, so nothing after it shifts", () => {
@@ -128,11 +128,11 @@ describe("StatusBar", () => {
     store.setCursor(7, 3);
     store.setHover({ x: 12, y: 9 });
 
-    expect(screen.getByTitle("Cursor position")).toHaveTextContent("(12,9)");
+    expect(screen.getByTitle("Cursor position")).toHaveTextContent("x: 12 y: 9");
 
     // Leaving the canvas falls back to the cursor.
     store.setHover(null);
-    expect(screen.getByTitle("Cursor position")).toHaveTextContent("(7,3)");
+    expect(screen.getByTitle("Cursor position")).toHaveTextContent("x: 7 y: 3");
   });
 
   it("shows the canvas size and follows a resize", () => {

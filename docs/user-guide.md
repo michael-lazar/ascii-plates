@@ -596,7 +596,8 @@ the message go at the click, when the button acts, rather than when it is
 pressed, so the footer never stands empty while a button is held.
 
 **The status bar** reads from left to right as the canvas, the view, the
-brush, then messages: the cursor position and the canvas size; the zoom
+brush, then messages: the cursor position (as `x: 12 y: 9`, the y
+held in place as x gains digits) and the canvas size; the zoom
 and the display mode; the brush and the layer it paints on; and any
 message. The canvas size, the zoom and the display mode can be clicked, and show
 it by rising under the pointer. The brush is its two colors as chips and its character. The
