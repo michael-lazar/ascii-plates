@@ -100,9 +100,10 @@ stays down (the selected tool, a style or view switch that is on) also
 takes a one-pixel checker of white and chrome on its face (`--latch`),
 so it reads apart from one being clicked. Dark draws these differently
 (see [the dark design](../design/dark-appearance.md)): the tool column's
-buttons and the options bar's switches are flat until the pointer is
-over them, and one that stays down is filled with `--latch-fill`, a
-blue, rather than checkered; a button's face (`--button-face`, which a
+buttons are flat until the pointer is over them, and one that stays down
+is filled with `--latch-fill`, a soft blue, rather than checkered; the
+options bar's switches keep their faces and are filled with the
+highlight while on; a button's face (`--button-face`, which a
 button takes as its `--chrome`) is `--surface-raised`, a step over the
 panel. Tabs keep their sheet's face, being part of it. In light the face is the chrome. A checker of `--chrome-stipple` and
 chrome is the other one, and means unavailable: the empty wells in the

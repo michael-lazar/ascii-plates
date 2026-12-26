@@ -90,6 +90,11 @@
    * lightens them, since on its dark ground the highlight's blue and the
    * cyan were hard to see.
    */
+  /*
+   * The rulers' ground. The field in light, white as paper; dark sets its
+   * own, since its field is barely darker than the frame round it.
+   */
+  --ruler-ground: var(--field);
   --ruler-marker: var(--highlight);
   --ruler-mark: #0089c2;
   --ruler-mark-faded: #a8d8ec;
@@ -178,6 +183,14 @@
 :root[data-appearance="dark"] {
   --tint-h: 258;
   --tint-c: 0.02;
+  /*
+   * The text's share of the tint, 0.3 and 0.6 of it, written out rather
+   * than calc()'d: the rulers and Character Lookup's pad hand these tokens
+   * to a canvas, which cannot read a calc() inside a colour and drew the
+   * ruler's ticks in nothing.
+   */
+  --tint-c-text: 0.006;
+  --tint-c-quiet: 0.012;
   /* The surfaces, darkest to lightest, each by the role it plays. */
   --surface-field: oklch(0.19 var(--tint-c) var(--tint-h));
   --surface-frame: oklch(0.225 var(--tint-c) var(--tint-h));
@@ -209,13 +222,13 @@
   --bevel-sunken-border: var(--line-dark) var(--line-lit-sunken) var(--line-lit-sunken)
     var(--line-dark);
   --bevel-sunken-inner: 0 0 0 transparent;
-  --text: oklch(0.925 calc(var(--tint-c) * 0.3) var(--tint-h));
-  --text-secondary: oklch(0.74 calc(var(--tint-c) * 0.6) var(--tint-h));
+  --text: oklch(0.925 var(--tint-c-text) var(--tint-h));
+  --text-secondary: oklch(0.74 var(--tint-c-quiet) var(--tint-h));
   /*
    * Lighter than the ratio alone asks: matching light mode's 2.3:1 read
    * far fainter, light on dark (APCA Lc 16 against light's 37).
    */
-  --text-disabled: oklch(0.56 calc(var(--tint-c) * 0.6) var(--tint-h));
+  --text-disabled: oklch(0.56 var(--tint-c-quiet) var(--tint-h));
   /*
    * No emboss: a light pixel under greyed text blurs it on dark, and dark
    * schemes of the era greyed flat.
@@ -243,6 +256,7 @@
   --keyline: #8a8a8a;
   --swatch-seam: #141414;
   --swatch-ground: #2e2e2e;
+  --ruler-ground: oklch(0.34 var(--tint-c) var(--tint-h));
   --ruler-marker: #6d9cf2;
   --ruler-mark: #35b4ec;
   --ruler-mark-faded: #2c5466;
@@ -267,21 +281,33 @@
  */
 :root[data-appearance="dark"][data-dark-tint="0"] {
   --tint-c: 0;
+  --tint-c-text: 0;
+  --tint-c-quiet: 0;
 }
 :root[data-appearance="dark"][data-dark-tint="10"] {
   --tint-c: 0.01;
+  --tint-c-text: 0.003;
+  --tint-c-quiet: 0.006;
 }
 :root[data-appearance="dark"][data-dark-tint="15"] {
   --tint-c: 0.015;
+  --tint-c-text: 0.0045;
+  --tint-c-quiet: 0.009;
 }
 :root[data-appearance="dark"][data-dark-tint="20"] {
   --tint-c: 0.02;
+  --tint-c-text: 0.006;
+  --tint-c-quiet: 0.012;
 }
 :root[data-appearance="dark"][data-dark-tint="25"] {
   --tint-c: 0.025;
+  --tint-c-text: 0.0075;
+  --tint-c-quiet: 0.015;
 }
 :root[data-appearance="dark"][data-dark-tint="30"] {
   --tint-c: 0.03;
+  --tint-c-text: 0.009;
+  --tint-c-quiet: 0.018;
 }
 
 /* The character wells black on white in dark too, as the canvas draws them. */
@@ -2176,7 +2202,7 @@ fieldset:disabled {
  */
 .ruler-corner {
   grid-area: corner;
-  background: var(--field);
+  background: var(--ruler-ground);
 }
 
 /*
@@ -5346,29 +5372,36 @@ fieldset:disabled .muted {
 }
 
 /*
- * The tool column's buttons and the options bar's switches are flat at
- * rest, as Office 97's and Windows 2000's toolbars were: a thin raised
- * bevel under the pointer, sunk while pressed, and filled with the
- * latch's blue while they stay down.
+ * The tool column's buttons are flat at rest, as Office 97's and Windows
+ * 2000's toolbars were: a thin raised bevel under the pointer, sunk while
+ * pressed. Laid out as a grid of icons they still read as buttons. The
+ * options bar's switches (Affects) keep their faces: a row of words with
+ * no faces read as labels. Either, while it stays down, is filled
+ * blue.
  */
 :root[data-appearance="dark"]
-  :is(.tool-button, .tool-options-toggle):not([aria-pressed="true"]):not(:active):not(
-    [data-key-pressed]
-  ):not(:hover),
-:root[data-appearance="dark"] :is(.tool-button, .tool-options-toggle):disabled {
+  .tool-button:not([aria-pressed="true"]):not(:active):not([data-key-pressed]):not(:hover),
+:root[data-appearance="dark"] .tool-button:disabled {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
 :root[data-appearance="dark"]
-  :is(.tool-button, .tool-options-toggle):hover:not([aria-pressed="true"]):not(:active):not(
-    :disabled
-  ) {
+  .tool-button:hover:not([aria-pressed="true"]):not(:active):not(:disabled) {
   border-color: var(--bevel-raised-border);
   box-shadow: none;
 }
-:root[data-appearance="dark"] :is(.tool-button, .tool-options-toggle)[aria-pressed="true"] {
+:root[data-appearance="dark"] .tool-button[aria-pressed="true"] {
   background: var(--latch-fill);
+}
+/*
+ * Affects starts with all three on, and the softer blue, dark enough to
+ * lose its sunken edges, made the row read as a strip of labels. The
+ * full highlight, as a list's selected row is, keeps each one a button.
+ */
+:root[data-appearance="dark"] .tool-options-toggle[aria-pressed="true"] {
+  background: var(--highlight);
+  color: var(--highlight-text);
 }
 
 /* The colour wells stay neutral: a tinted seam shifts the colours beside it. */

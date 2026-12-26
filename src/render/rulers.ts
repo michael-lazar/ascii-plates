@@ -64,7 +64,7 @@ export function rulerChrome(style: Pick<CSSStyleDeclaration, "getPropertyValue">
   const size = token("--ui-size-caps");
   const family = token("--ui-font");
   return {
-    ground: token("--field") || RULER_CHROME.ground,
+    ground: token("--ruler-ground") || token("--field") || RULER_CHROME.ground,
     ink: token("--text") || RULER_CHROME.ink,
     marker: token("--ruler-marker") || RULER_CHROME.marker,
     font: size && family ? `${size} ${family}` : RULER_CHROME.font,

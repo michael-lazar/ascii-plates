@@ -170,11 +170,12 @@ would be wrong in dark:
   `--line-lit` 0.41, `--line-lit-sunken` 0.33, `--line-dark` 0.135,
   `--line-separator` 0.165. Bevels are one line a side. The seams between
   regions and the separators are one dark line, not an etched pair; the
-  panel title bars lose the grip's lines. The tool buttons and the
-  options bar's switches are flat at rest, as Office 97's and Windows
+  panel title bars lose the grip's lines. The tool column's buttons are flat at rest, as Office 97's and Windows
   2000's toolbars were (from memory), with a thin raised bevel under the
   pointer, and a latched one is filled with `--latch-fill`, the
-  highlight mixed 55% into the frame. The highlight is quieter,
+  highlight mixed 55% into the frame. The options bar's switches
+  (Affects) keep their faces and are filled with the highlight while on:
+  flat, or in the softer blue, a row of them all on read as labels. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
   The structural rules sit at the end of `styles.css`.
 - In trial: the tint's strength. Every dark grey is
@@ -183,7 +184,15 @@ would be wrong in dark:
   0, 0.010, 0.015, 0.020 (default), 0.025 and 0.030. The canvas backdrop,
   the colour wells (`--swatch-seam`, `--swatch-ground`) and `--keyline`
   stay neutral, as a tinted grey beside a colour shifts how it looks
-  (chrome.md).
+  (chrome.md). A token a canvas reads (the rulers, Character Lookup's
+  pad) must not hold a calc(): a canvas cannot parse one inside a colour
+  and silently keeps the last one, which drew the ruler's ticks in its
+  ground. The text's shares of the tint are written out per step
+  (`--tint-c-text`, `--tint-c-quiet`) for that.
+- Done: the rulers' ground is `--ruler-ground`, the field in light and
+  oklch(0.34) in dark, a strip lighter than the frame as light mode's
+  white one is; the field was barely darker than the frame. A darker
+  strip, oklch(0.15), was the other choice.
 - In trial: `--paper`, `--ink`, `--ink-secondary` and `--paper-rule`
   draw the character grid and its empty state, the selected character,
   the magnifier, the status bar's character and the hotkey keys. In dark

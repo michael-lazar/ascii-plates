@@ -6,6 +6,7 @@ Ctrl+Alt+D switches between light and dark, Ctrl+Alt+Shift+D switches dark's cha
 
 ## Open Issues
 
+- The secondary colours were tuned for the old dark greys and look off on the new ones: the rulers' marks and spans (`--ruler-mark`, `--ruler-mark-faded`, `--ruler-band`, now on a lighter ground, oklch 0.34), the pointer hairline and hot tag (`--ruler-marker`), the options bar's icon blues (`--icon-blue`, `--icon-blue-ink`), the dialog title bar and the focus ring. Revisit them together, probably derived in OKLCH as the greys are.
 - The character previews (the character grid and its empty state, the selected character, the magnifier, the status bar's character, the hotkey keys): dark with the chrome, or black on white as the canvas draws them? Both are in, on `--paper` / `--ink` (and `--ink-secondary`, `--paper-rule`), switched by Ctrl+Alt+Shift+D through `data-character-wells`; pick one, then drop the other and the key. The Font Browser's grid, Character Lookup's results and pad and the Text Styles samples, which the design also listed, still follow the chrome.
 - How strong the blue tint is. Every dark grey is an OKLCH lightness at hue 258 and one chroma (`--tint-h`, `--tint-c`); Ctrl+Alt+T steps the chroma through `data-dark-tint`: neutral, 0.010, 0.015, 0.020 (the default), 0.025 and 0.030. The canvas backdrop, the colour wells' seams and ground and the keylines round colour chips stay neutral. Pick one, then set `--tint-c` and drop the steps and the key. The hue could be stepped the same way if 258 is not right.
 
