@@ -156,6 +156,14 @@ would be wrong in dark:
   design above had it (`--mark-dark`), did nothing for the dark colours
   that vanish into the dark chrome; white was tried beside grey and was
   too loud, and white already means a mark on the art.
+- Proposed: a redesign of dark rather than a recolour (_Dark appearance
+  refresh_, https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf): surfaces
+  in tiers by lightness (frame, panel, raised, popover), one-pixel soft
+  bevels, tool buttons flat at rest as Office 97's and Windows 2000's
+  toolbars were, plain panel title bars, a lighter latched fill and a
+  muted selection, each a role token derived in OKLCH from one hue and
+  one chroma. Undecided; one-pixel bevels would change the rule above
+  that the bevels keep their widths.
 - In trial: cool tints of the dark greys, as the neutral ones read
   warm. `data-dark-tint` (Ctrl+Alt+T) picks Cool, Steel, Frost, Slate or
   Blue, each the same OKLCH lightness per grey with a little chroma at
