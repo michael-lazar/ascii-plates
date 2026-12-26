@@ -599,7 +599,8 @@ export const PIXEL_CHANNEL_PIXELS: Record<Channel, Pixels> = {
 /**
  * The pixel paste modes that shipped before the line ones: stacked
  * sheets, white for the canvas and teal for the block, outlined in black.
- * Replaced for the same reasons as the cell parts above.
+ * Replaced for the same reasons as the cell parts above. The paste mode
+ * segments now carry their words alone (see `LINE_PASTE_MODE_SHEETS`).
  */
 export const PIXEL_PASTE_MODE_PIXELS: Record<PasteMode, Pixels> = {
   transparent: [
@@ -655,5 +656,46 @@ export const PIXEL_PASTE_MODE_PIXELS: Record<PasteMode, Pixels> = {
     "....KLLLLLLLLLK.",
     "....KKKKKKKKKKK.",
     "................",
+  ],
+};
+
+/**
+ * The line paste modes, the last drawings the paste mode segments carried
+ * before they went to words alone, as the shape styles had: a drawing
+ * added little beside _Transparent_, _Over_ and _Under_.
+ *
+ * Two sheets in the Fluent line of `lineIcon` in `icons.tsx` (16x16, 1px
+ * strokes on half pixels, rounded joins): the canvas behind and the block
+ * in front. Over fills the block teal, hiding the canvas's corner; Under
+ * fills the canvas sheet teal and the block with the field, so the block
+ * shows only round it; Transparent dashes the block's outline in teal.
+ * Not JSX, since this file is not a component file: each sheet is the
+ * attributes of one `<rect>`, in order, with `ink` for `currentColor`,
+ * `teal` for the hue they spent (#0e8fa3 in light, #3fc1d4 in dark, once
+ * `--icon-teal`) and `field` for `var(--field)`.
+ */
+const BACK_SHEET = { x: 1.5, y: 1.5, width: 8, height: 8, rx: 1.5 } as const;
+const FRONT_SHEET = { x: 5.5, y: 5.5, width: 9, height: 9, rx: 1.5 } as const;
+
+export const LINE_PASTE_MODE_SHEETS: Record<
+  PasteMode,
+  ReadonlyArray<{
+    rect: typeof BACK_SHEET | typeof FRONT_SHEET;
+    fill?: "teal" | "field";
+    stroke: "ink" | "teal";
+    dash?: string;
+  }>
+> = {
+  transparent: [
+    { rect: BACK_SHEET, stroke: "ink" },
+    { rect: FRONT_SHEET, stroke: "teal", dash: "2 1.6" },
+  ],
+  over: [
+    { rect: BACK_SHEET, stroke: "ink" },
+    { rect: FRONT_SHEET, fill: "teal", stroke: "ink" },
+  ],
+  under: [
+    { rect: BACK_SHEET, fill: "teal", stroke: "ink" },
+    { rect: FRONT_SHEET, fill: "field", stroke: "ink" },
   ],
 };

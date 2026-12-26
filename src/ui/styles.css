@@ -48,12 +48,10 @@
   --title-bar: var(--highlight);
   --title-bar-text: var(--highlight-text);
   /*
-   * The one hue each line icon on the options bar spends: blue for the
-   * colour parts of a cell, teal for a block being pasted. Lighter in
-   * dark, where the light tones read on the grey.
+   * The one hue the options bar's cell part icons spend, on the colour
+   * parts. Lighter in dark, where the light tones read on the grey.
    */
   --icon-blue: #2f5fd0;
-  --icon-teal: #0e8fa3;
   /*
    * Marks drawn on the art or on the user's colours, white with a black
    * edge in every appearance, so they show on any colour they land on:
@@ -211,7 +209,6 @@
   --title-bar: #3b4862;
   --title-bar-text: #ffffff;
   --icon-blue: #6d9cf2;
-  --icon-teal: #3fc1d4;
   --keyline: #8a8a8a;
   --ruler-marker: #6d9cf2;
   --ruler-mark: #35b4ec;

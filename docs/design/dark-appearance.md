@@ -183,9 +183,12 @@ would be wrong in dark:
   cyan; dark uses #6d9cf2 and #35b4ec, since #2b55c4 was about 2.6:1 on
   the dark ruler. The canvas still draws guides in the fixed cyan, on the
   plate.
-- Done: the options bar's Affects and paste mode icons are line icons in
-  the text colour with `--icon-blue` and `--icon-teal`, so they follow
-  the appearance; the pixel ones had black keylines.
+- Done: the options bar's Affects icons are line icons in the text
+  colour with `--icon-blue`, so they follow the appearance; the pixel
+  ones had black keylines. They read worse in light than in dark, and a
+  return to the pixel ones re-inked is being weighed
+  (https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo). The paste modes
+  dropped their icons and show their words alone.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

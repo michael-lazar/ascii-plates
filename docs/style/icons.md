@@ -204,7 +204,7 @@ mention again.
 | Green        | Ellipse                                |
 | Violet       | Fill                                   |
 | Pink         | Erase                                  |
-| Teal         | Stamp, and the paste modes it lands by |
+| Teal         | Stamp                                  |
 | Red          | Dropper                                |
 | White        | Pan, Crop                              |
 | None         | Type, Select, Lasso                    |
@@ -351,23 +351,20 @@ kept; see below.
 
 ### The paste modes and the shape styles
 
-The paste modes carry a drawing and the word, because no drawing says
-what it does as plainly as _Over_ or _Under_, and the word alone, on a
-flat button, did not look like something to press. Now that every choice
-on the bar is a raised button, a word alone does look pressable, which
-is how the shape styles are written: _Fill_ and _Outline_. They were a
-box empty or filled, first alone, then beside the words, and the
-drawings went when the shape tools' bar needed the room.
+Both are words alone: _Transparent_, _Over_ and _Under_, and _Fill_ and
+_Outline_. Every choice on the bar is a raised button, so a word alone
+looks pressable, and no drawing says what a paste mode does as plainly
+as its name.
 
-The paste modes are two sheets in the same Fluent line, the canvas
-behind and the block in front, the block teal (`--icon-teal`), teal
-being the Stamp's hue, which lands blocks by these modes. Over fills the
-block, hiding the canvas's corner; Under fills the canvas sheet in front
-with the field, so the block shows only round it; Transparent dashes the
-block, so the canvas's corner shows through. They replaced stacked pixel
-sheets outlined in black, for the same reasons as the cell parts, and
-were picked over the pixel sheets re-inked and a filled weight in the
-same artifact. The pixel sheets are kept in `icons.alternates.ts`.
+The paste modes carried a drawing beside the word until the options bar
+icons were revisited for light and dark
+(https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo): first stacked pixel
+sheets outlined in black, then two sheets in the cell parts' Fluent
+line, the block teal. Neither added much to the word, so they went.
+Both sets are kept in `icons.alternates.ts` (`PIXEL_PASTE_MODE_PIXELS`,
+`LINE_PASTE_MODE_SHEETS`). The shape styles were a box empty or filled,
+first alone, then beside the words, and the drawings went when the shape
+tools' bar needed the room.
 
 Splines had a Curve choice too, Straight or Smooth, drawn as a corner
 with a node at each end, square or rounded. It went when splines became

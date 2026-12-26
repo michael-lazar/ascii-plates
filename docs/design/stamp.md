@@ -123,8 +123,9 @@ KKKKKKKKKKKKKKKK
 ................
 ```
 
-Teal is also the paste modes' hue now (`style/icons.md`). The stamp is
-the tool that lands blocks by those modes, so the two share it on purpose.
+Teal was also the paste modes' hue while their segments carried
+drawings, shared on purpose since the stamp lands blocks by those modes.
+The segments are words alone now (`style/icons.md`).
 
 ## 4. Settled after the proposal
 

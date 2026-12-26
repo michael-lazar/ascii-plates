@@ -86,7 +86,7 @@ import {
 import { TRANSPARENT_SWATCH } from "@/ui/checker";
 import { DELETE_CHORD, DELETE_KEY } from "@/ui/dom";
 import { useEditor, useStore } from "@/ui/hooks";
-import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark, PASTE_MODE_ICON } from "@/ui/icons";
+import { CHANNEL_ICON, LEGEND_ARROW_ICON, nibMark } from "@/ui/icons";
 import { NumberField } from "@/ui/NumberField";
 import { cellAspect, chooseReferenceImage } from "@/ui/reference";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -890,7 +890,6 @@ export function ToolOptions(): React.ReactElement {
                 store.setPasteMode(mode.id);
               }}
             >
-              {PASTE_MODE_ICON[mode.id]}
               {mode.name}
             </button>
           ))}

@@ -18,7 +18,6 @@
  */
 
 import type { NibShape } from "@/core/nib";
-import type { PasteMode } from "@/core/paint";
 import type { AttrId, Channel, ToolId } from "@/state/types";
 import type { DropKind } from "@/ui/files";
 
@@ -863,15 +862,16 @@ export const RULERS_ICON: React.ReactElement = pixelIcon([
 
 /* --- options bar line icons --------------------------------------------
  *
- * The parts of a cell and the paste modes, drawn in the tool column's
- * Fluent manner rather than as pixel art: a 1px line on a 16px grid, on
- * half pixels so it lands whole, with rounded ends and corners, in the
- * text colour. Each spends one hue, blue for a cell's colours and teal
- * for a block being pasted, so they follow the appearance through
- * `--icon-blue` and `--icon-teal`. They replaced pixel drawings whose
- * black keylines vanished on the dark bar; those are kept in
+ * The parts of a cell, drawn in the tool column's Fluent manner rather
+ * than as pixel art: a 1px line on a 16px grid, on half pixels so it
+ * lands whole, with rounded ends and corners, in the text colour, with
+ * one hue, blue, for a cell's colours, so they follow the appearance
+ * through `--icon-blue`. They replaced pixel drawings whose black
+ * keylines vanished on the dark bar; those are kept in
  * `icons.alternates.ts`. Picked in an artifact
- * (https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x).
+ * (https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x). A return to the
+ * pixel drawings, re-inked for dark, is being weighed
+ * (https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo).
  */
 
 function lineIcon(children: React.ReactNode): React.ReactElement {
@@ -925,39 +925,6 @@ export const CHANNEL_ICON: Record<Channel, React.ReactElement> = {
     <>
       <rect x={2.5} y={2.5} width={11} height={11} rx={2} stroke="currentColor" />
       <path fill="currentColor" d="M8 2.5H4.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" />
-    </>,
-  ),
-};
-
-/** The sheet already on the canvas, behind, and the block, in front. */
-const BACK = { x: 1.5, y: 1.5, width: 8, height: 8, rx: 1.5 };
-const FRONT = { x: 5.5, y: 5.5, width: 9, height: 9, rx: 1.5 };
-
-/**
- * The three paste modes as two sheets, the canvas behind and the block in
- * front, the block teal. Over fills the block, so it hides the canvas's
- * corner; Under fills the canvas sheet in front of it with the field, so
- * the block shows only round it; Transparent dashes the block, so the
- * canvas's corner shows through. A blending mode is hard to draw, so
- * these sit beside the mode's name rather than in place of it.
- */
-export const PASTE_MODE_ICON: Record<PasteMode, React.ReactElement> = {
-  transparent: lineIcon(
-    <>
-      <rect {...BACK} stroke="currentColor" />
-      <rect {...FRONT} stroke="var(--icon-teal)" strokeDasharray="2 1.6" />
-    </>,
-  ),
-  over: lineIcon(
-    <>
-      <rect {...BACK} stroke="currentColor" />
-      <rect {...FRONT} fill="var(--icon-teal)" stroke="currentColor" />
-    </>,
-  ),
-  under: lineIcon(
-    <>
-      <rect {...BACK} fill="var(--icon-teal)" stroke="currentColor" />
-      <rect {...FRONT} fill="var(--field)" stroke="currentColor" />
     </>,
   ),
 };
