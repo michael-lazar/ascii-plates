@@ -175,11 +175,12 @@ would be wrong in dark:
   pointer, and a latched one is filled with `--latch-fill`, the
   highlight mixed 55% into the frame. The options bar's switches
   (Affects) keep their faces: flat, a row of them all on read as labels.
-  Everything light marks with the latched checker (tool buttons,
-  switches, segments such as the paste modes and the nib, the panel
-  switch's slots, a latched status cell) takes `--latch-fill` in dark,
-  one mark for staying down. The full highlight on Affects was tried and
-  was louder than the selected tool. The highlight is quieter,
+  Where light marks a latched control with the checker, dark fills it
+  blue: the flat tool buttons, on the frame, with `--latch-fill`; the
+  controls with a face (switches, segments such as the paste modes and
+  the nib, the panel switch's slots, a latched status cell) with the
+  full highlight, since the soft blue, about L 0.35, was barely lighter
+  than the face's 0.315. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
   The structural rules sit at the end of `styles.css`.
 - In trial: the tint's strength. Every dark grey is

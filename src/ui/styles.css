@@ -5377,9 +5377,8 @@ fieldset:disabled .muted {
  * pressed. Laid out as a grid of icons they still read as buttons. The
  * options bar's switches (Affects) keep their faces: a row of words with
  * no faces read as labels. Whatever stays down, which light marks with
- * the checker (a tool, a switch, a segment, a panel's slot, a latched
- * status cell), is filled with the latch's blue instead, the one mark
- * for it everywhere.
+ * the checker, is filled blue instead: the soft blue on the flat tool
+ * column's frame, the full highlight beside a button's face.
  */
 :root[data-appearance="dark"]
   .tool-button:not([aria-pressed="true"]):not(:active):not([data-key-pressed]):not(:hover),
@@ -5393,10 +5392,19 @@ fieldset:disabled .muted {
   border-color: var(--bevel-raised-border);
   box-shadow: none;
 }
-:root[data-appearance="dark"]
-  :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
-:root[data-appearance="dark"] .status-cell.status-latched {
+:root[data-appearance="dark"] .tool-button[aria-pressed="true"] {
   background: var(--latch-fill);
+}
+/*
+ * Beside a button's face the soft blue was barely lighter than the grey,
+ * so a control with a face (a switch, a segment, a panel's slot, a
+ * latched status cell) takes the full highlight, as a selected row does.
+ */
+:root[data-appearance="dark"]
+  :is(.tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+:root[data-appearance="dark"] .status-cell.status-latched {
+  background: var(--highlight);
+  color: var(--highlight-text);
 }
 
 /* The colour wells stay neutral: a tinted seam shifts the colours beside it. */

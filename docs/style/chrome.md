@@ -102,9 +102,10 @@ so it reads apart from one being clicked. Dark draws these differently
 (see [the dark design](../design/dark-appearance.md)): the tool column's
 buttons are flat until the pointer is over them, and one that stays down
 is filled with `--latch-fill`, a soft blue, rather than checkered; the
-options bar's switches keep their faces. Everything light checkers (a
-tool, a switch, a segment, a panel's slot, a latched status cell) takes
-the same blue in dark; a button's face (`--button-face`, which a
+options bar's switches keep their faces. The rest of what light
+checkers (a switch, a segment, a panel's slot, a latched status cell)
+is filled with the full highlight in dark, since the soft blue was
+barely lighter than a button's face; a button's face (`--button-face`, which a
 button takes as its `--chrome`) is `--surface-raised`, a step over the
 panel. Tabs keep their sheet's face, being part of it. In light the face is the chrome. A checker of `--chrome-stipple` and
 chrome is the other one, and means unavailable: the empty wells in the
