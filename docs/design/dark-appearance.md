@@ -1,9 +1,9 @@
 # Dark appearance
 
 Status: being built. The dark tokens (surfaces in tiers, one-pixel
-bevels, a blue tint of adjustable strength) are in `styles.css`, keyed on `data-appearance`, and a temporary key switches
+bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on `data-appearance`, and a temporary key switches
 them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, Ctrl+Alt+Shift+D for
-the character wells, Ctrl+Alt+T for the tint and Ctrl+Alt+L for the latched look, below); there is no setting yet, and the
+the character wells and Ctrl+Alt+L for the latched look, below); there is no setting yet, and the
 rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
@@ -190,16 +190,16 @@ would be wrong in dark:
   into the dark, oklch 0.165, a sunken bevel, white text) and `dither`
   (light's checker with `--line-dark` on `--surface-raised`). Weighed in
   https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE.
-- In trial: the tint's strength. Every dark grey is
-  `oklch(L var(--tint-c) var(--tint-h))`, hue 258; text takes a fraction
-  of the chroma. `data-dark-tint` (Ctrl+Alt+T) steps `--tint-c` through
-  0, 0.010, 0.015, 0.020 (default), 0.025 and 0.030. The canvas backdrop,
+- Done: the tint's strength. Every dark grey is
+  `oklch(L var(--tint-c) var(--tint-h))`, hue 258, chroma 0.015; text
+  takes 0.3 and 0.6 of it. Picked from 0, 0.010, 0.015, 0.020, 0.025 and
+  0.030, stepped live with a temporary key. The canvas backdrop,
   the colour wells (`--swatch-seam`, `--swatch-ground`) and `--keyline`
   stay neutral, as a tinted grey beside a colour shifts how it looks
   (chrome.md). A token a canvas reads (the rulers, Character Lookup's
   pad) must not hold a calc(): a canvas cannot parse one inside a colour
   and silently keeps the last one, which drew the ruler's ticks in its
-  ground. The text's shares of the tint are written out per step
+  ground. The text's shares of the tint are written out
   (`--tint-c-text`, `--tint-c-quiet`) for that.
 - Done: the rulers' ground is `--ruler-ground`, the field in light and
   oklch(0.34) in dark, a strip lighter than the frame as light mode's

@@ -175,22 +175,22 @@
  * https://claude.ai/artifact/KWhr3ASbH2g7rhLewUQ38x.
  *
  * Every grey is an OKLCH lightness at one hue and one chroma, so the
- * tint is two numbers: --tint-h and --tint-c. The preview steps the
- * chroma (data-dark-tint, Ctrl+Alt+T); the canvas backdrop, the colour
- * wells and the keylines round colour chips stay neutral, since a tinted
- * grey beside a colour shifts how it looks (docs/style/chrome.md).
+ * tint is two numbers: --tint-h and --tint-c. The chroma, 0.015, was
+ * picked from steps of 0 to 0.030 tried live. The canvas backdrop, the
+ * colour wells and the keylines round colour chips stay neutral, since a
+ * tinted grey beside a colour shifts how it looks (docs/style/chrome.md).
  */
 :root[data-appearance="dark"] {
   --tint-h: 258;
-  --tint-c: 0.02;
+  --tint-c: 0.015;
   /*
    * The text's share of the tint, 0.3 and 0.6 of it, written out rather
    * than calc()'d: the rulers and Character Lookup's pad hand these tokens
    * to a canvas, which cannot read a calc() inside a colour and drew the
    * ruler's ticks in nothing.
    */
-  --tint-c-text: 0.006;
-  --tint-c-quiet: 0.012;
+  --tint-c-text: 0.0045;
+  --tint-c-quiet: 0.009;
   /* The surfaces, darkest to lightest, each by the role it plays. */
   --surface-field: oklch(0.19 var(--tint-c) var(--tint-h));
   --surface-frame: oklch(0.225 var(--tint-c) var(--tint-h));
@@ -273,41 +273,6 @@
   --arrow-scroll-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath fill='%23e4e4e4' d='M0 0v7l4-3.5z'/%3E%3C/svg%3E");
 
   color-scheme: dark;
-}
-
-/*
- * TEMPORARY: the tint's strength, stepped by the preview's data-dark-tint
- * (Ctrl+Alt+T), at the one hue. Unset, it is 0.020.
- */
-:root[data-appearance="dark"][data-dark-tint="0"] {
-  --tint-c: 0;
-  --tint-c-text: 0;
-  --tint-c-quiet: 0;
-}
-:root[data-appearance="dark"][data-dark-tint="10"] {
-  --tint-c: 0.01;
-  --tint-c-text: 0.003;
-  --tint-c-quiet: 0.006;
-}
-:root[data-appearance="dark"][data-dark-tint="15"] {
-  --tint-c: 0.015;
-  --tint-c-text: 0.0045;
-  --tint-c-quiet: 0.009;
-}
-:root[data-appearance="dark"][data-dark-tint="20"] {
-  --tint-c: 0.02;
-  --tint-c-text: 0.006;
-  --tint-c-quiet: 0.012;
-}
-:root[data-appearance="dark"][data-dark-tint="25"] {
-  --tint-c: 0.025;
-  --tint-c-text: 0.0075;
-  --tint-c-quiet: 0.015;
-}
-:root[data-appearance="dark"][data-dark-tint="30"] {
-  --tint-c: 0.03;
-  --tint-c-text: 0.009;
-  --tint-c-quiet: 0.018;
 }
 
 /* The character wells black on white in dark too, as the canvas draws them. */

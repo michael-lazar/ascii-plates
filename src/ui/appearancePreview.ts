@@ -7,13 +7,11 @@
  * character wells (the character grid, the selected character, the
  * magnifier, the status bar's character, the hotkey keys) between
  * following the chrome and black on white, as the canvas draws them,
- * until one is picked. Ctrl+Alt+T steps the strength of dark's blue tint
- * (its OKLCH chroma), from neutral to 0.030. Ctrl+Alt+L steps how a
- * latched button looks in dark: blue, a lighter face, pressed in, or a
- * dark dither. The status bar names the result, and it is remembered. All
- * it does is set `data-appearance`, `data-character-wells`,
- * `data-dark-tint` and `data-dark-latch` on the root, which is what the
- * rules in styles.css key off.
+ * until one is picked. Ctrl+Alt+L steps how a latched button looks in
+ * dark: blue, a lighter face, pressed in, or a dark dither. The status
+ * bar names the result, and it is remembered. All it does is set
+ * `data-appearance`, `data-character-wells` and `data-dark-latch` on the
+ * root, which is what the rules in styles.css key off.
  *
  * Installed when the module loads rather than in an effect, so the stored
  * appearance is on before the first paint and the keys are heard before
@@ -25,9 +23,6 @@ import { announceAppearanceChange } from "@/ui/appearanceChange";
 type Appearance = "light" | "dark";
 /** Dark's character wells: dark with the chrome, or black on white. */
 type Wells = "chrome" | "paper";
-/** The chroma of dark's tint, in thousandths: neutral, then least to most. */
-const TINTS = ["0", "10", "15", "20", "25", "30"] as const;
-type Tint = (typeof TINTS)[number];
 /** How a latched button looks in dark, in the order Ctrl+Alt+L steps. */
 const LATCHES = ["blue", "lit", "well", "dither"] as const;
 type Latch = (typeof LATCHES)[number];
@@ -43,7 +38,6 @@ const STORAGE_KEY = "appearancePreview";
 interface Stored {
   appearance: Appearance;
   wells: Wells;
-  tint: Tint;
   latch: Latch;
 }
 
@@ -53,11 +47,10 @@ function load(): Stored {
     return {
       appearance: stored.appearance === "dark" ? "dark" : "light",
       wells: stored.wells === "paper" ? "paper" : "chrome",
-      tint: TINTS.includes(stored.tint as Tint) ? (stored.tint as Tint) : "20",
       latch: LATCHES.includes(stored.latch as Latch) ? (stored.latch as Latch) : "blue",
     };
   } catch {
-    return { appearance: "light", wells: "chrome", tint: "20", latch: "blue" };
+    return { appearance: "light", wells: "chrome", latch: "blue" };
   }
 }
 
@@ -67,7 +60,6 @@ let say: (message: string) => void = () => {};
 function apply(): void {
   document.documentElement.dataset.appearance = state.appearance;
   document.documentElement.dataset.characterWells = state.wells;
-  document.documentElement.dataset.darkTint = state.tint;
   document.documentElement.dataset.darkLatch = state.latch;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -76,17 +68,13 @@ function apply(): void {
   }
 }
 
-function tintName(tint: Tint): string {
-  return tint === "0" ? "neutral greys" : `tint 0.${tint.padStart(3, "0")}`;
-}
-
 function describe(): string {
   const wells = state.wells === "paper" ? "black on white" : "dark";
   const now =
     state.appearance === "dark"
-      ? `Dark, ${tintName(state.tint)}, character wells ${wells}, latched ${LATCH_NAMES[state.latch]}`
+      ? `Dark, character wells ${wells}, latched ${LATCH_NAMES[state.latch]}`
       : "Light";
-  return `Appearance: ${now}. Ctrl+Alt+D for light or dark, Ctrl+Alt+Shift+D for the wells, Ctrl+Alt+T for the tint, Ctrl+Alt+L for latched buttons`;
+  return `Appearance: ${now}. Ctrl+Alt+D for light or dark, Ctrl+Alt+Shift+D for the wells, Ctrl+Alt+L for latched buttons`;
 }
 
 /** Where the status bar's message goes, once the store is there. */
@@ -96,10 +84,7 @@ export function sayAppearanceWith(setMessage: (message: string) => void): void {
 
 function onKey(event: KeyboardEvent): void {
   if (!event.ctrlKey || !event.altKey || event.metaKey) return;
-  if (event.code === "KeyT" && !event.shiftKey) {
-    const next = TINTS[(TINTS.indexOf(state.tint) + 1) % TINTS.length] ?? "20";
-    state = { ...state, appearance: "dark", tint: next };
-  } else if (event.code === "KeyL" && !event.shiftKey) {
+  if (event.code === "KeyL" && !event.shiftKey) {
     const next = LATCHES[(LATCHES.indexOf(state.latch) + 1) % LATCHES.length] ?? "blue";
     state = { ...state, appearance: "dark", latch: next };
   } else if (event.code !== "KeyD") {
