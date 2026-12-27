@@ -5390,6 +5390,8 @@ fieldset:disabled .muted {
  * https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE: a lighter face, as
  * macOS marks one of several; pressed into the dark, sunk and darker than
  * the frame; and light's checker drawn with the dark line, as a shadow.
+ * "mixed" keeps the tool column blue and gives the options bar's switches
+ * and segments the lighter face.
  */
 :root[data-appearance="dark"] {
   --latch-lit: oklch(0.45 var(--tint-c) var(--tint-h));
@@ -5397,7 +5399,9 @@ fieldset:disabled .muted {
 }
 :root[data-appearance="dark"][data-dark-latch="lit"]
   :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
-:root[data-appearance="dark"][data-dark-latch="lit"] .status-cell.status-latched {
+:root[data-appearance="dark"][data-dark-latch="lit"] .status-cell.status-latched,
+:root[data-appearance="dark"][data-dark-latch="mixed"]
+  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"] {
   background: var(--latch-lit);
   color: #ffffff;
   border-color: var(--line-dark);

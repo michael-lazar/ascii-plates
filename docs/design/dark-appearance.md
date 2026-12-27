@@ -191,7 +191,9 @@ would be wrong in dark:
   The structural rules sit at the end of `styles.css`.
 - In trial: the latched look. `data-dark-latch` (Ctrl+Alt+L) puts one
   look on every latched control (tool buttons, switches, segments, panel
-  slots, a latched status cell): blue (default, the rules above), `lit`
+  slots, a latched status cell): blue (default, the rules above),
+  `mixed` (the tool column blue, the options bar's switches and segments
+  `lit`, the rest blue), `lit`
   (a lighter face, oklch 0.45, white text, a dark edge), `well` (pressed
   into the dark, oklch 0.165, a sunken bevel, white text) and `dither`
   (light's checker with `--line-dark` on `--surface-raised`). Weighed in
