@@ -8,7 +8,7 @@
  * magnifier, the status bar's character, the hotkey keys) between
  * following the chrome and black on white, as the canvas draws them,
  * until one is picked. Ctrl+Alt+L steps how a latched button looks in
- * dark: blue, blue tools with lighter options, a lighter face, pressed
+ * dark: blue, blue tools with the rest lighter, a lighter face, pressed
  * in, or a dark dither. The status
  * bar names the result, and it is remembered. All it does is set
  * `data-appearance`, `data-character-wells` and `data-dark-latch` on the
@@ -29,7 +29,7 @@ const LATCHES = ["blue", "mixed", "lit", "well", "dither"] as const;
 type Latch = (typeof LATCHES)[number];
 const LATCH_NAMES: Record<Latch, string> = {
   blue: "blue",
-  mixed: "blue tools, lighter options",
+  mixed: "blue tools, lighter elsewhere",
   lit: "lighter face",
   well: "pressed in",
   dither: "dark dither",
