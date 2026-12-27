@@ -1081,7 +1081,15 @@ export function CharacterPanel(): React.ReactElement {
             store.revealInPicker(selected);
           }}
         >
-          {selected}
+          {drawsBlocks && isDrawnByApp(selected) ? (
+            // As the grid draws it, since no font need have it.
+            <>
+              <CellGlyph char={selected} className="cell-glyph" />
+              <span className="char-cell-text">{selected}</span>
+            </>
+          ) : (
+            selected
+          )}
         </button>
         {beside && selected !== "" ? (
           <CharacterMagnifier

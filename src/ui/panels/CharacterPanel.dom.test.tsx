@@ -500,6 +500,20 @@ describe("CharacterPanel", () => {
       });
     });
 
+    it("draws a character the app draws itself, as the grid does, not in the font", async () => {
+      const { store } = renderUI(<CharacterPanel />);
+      await whenLoaded();
+
+      store.setBrushChar("\u{1FB26}");
+
+      const glyph = document.querySelector("[data-selection-glyph]") as HTMLElement;
+      await waitFor(() => {
+        expect(glyph.querySelector("svg.cell-glyph")).not.toBeNull();
+      });
+      // The character stays, clipped away, for whatever reads the button as text.
+      expect(glyph.querySelector(".char-cell-text")).toHaveTextContent("\u{1FB26}");
+    });
+
     it("asks the desktop which font drew it, where it can", async () => {
       installDesktopBridge({ renderedFonts: async () => ["Apple Symbols"] });
       const { store } = renderUI(<CharacterPanel />);

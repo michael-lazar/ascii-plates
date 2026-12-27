@@ -3419,6 +3419,13 @@ input.color-number {
  * moves a pixel down and right. Clicking it shows the character in its
  * category.
  */
+/* A cell the app draws itself, at the size of the font's glyph, as in the grid. */
+.char-selection-glyph > .cell-glyph {
+  flex: none;
+  width: 0.6em;
+  height: 1.2em;
+}
+
 .char-selection-glyph:active:not(:disabled) {
   padding: 1px 0 0 1px;
   border-color: var(--bevel-sunken-border);

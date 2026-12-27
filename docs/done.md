@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The selected character draws a built-in glyph.** The Characters
+  panel's selected character was always set in the plate's font, so a
+  character the app draws itself, such as a sextant, showed the font's
+  missing-glyph box there while the grid drew it. It is drawn as the grid
+  draws it now, with the character kept as clipped text.
+
 - **Fluent icons, picked one by one, previewed in place.** After a sweep
   of sixteen icon sets, Fluent UI System Icons (MIT, 20px) were picked per
   button, Regular or Filled each, with Blink and Reverse drawn in Fluent's

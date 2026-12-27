@@ -497,7 +497,7 @@ ones the app draws itself for this document (_Block drawing_ set to
 _Built-in_), which need no font. Emoji that
 take a skin tone are listed once, in the tone chosen beside the grid. The line under the grid names
 the selected character, then its code point and the font that actually
-drew it, or _Built-in glyph_ for one the app draws. Click the
+drew it, or _Built-in glyph_ for one the app draws, which it shows drawn as the grid does. Click the
 character at the start of that line to do what a click on it in the grid
 does, and to show it in its category: the picker clears any search, opens the category and scrolls to the character
 under its block's label, so its neighbours are in
