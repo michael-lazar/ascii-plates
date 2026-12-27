@@ -114,6 +114,10 @@ would be wrong in dark:
   their old greys in light. In dark `--focus` is the text colour and
   `--field-rule` the disabled grey: with lit edges the shadow grey is
   darker than the field, so anything drawn on a field in it vanished.
+- Done: the default button's outline is `--default-outline`, `--focus` in
+  light and `--text-secondary` in dark, where the text colour round the
+  button was the loudest thing in a dialog; the focus ring stays
+  `--text`. Picked in https://claude.ai/artifact/MPuZbUaHctS4JQanX8ehPe.
 - Done: the rulers and Character Lookup's pads redraw on a change of
   appearance (`src/ui/appearanceChange.ts`); the rulers already read the
   tokens, but only once.
@@ -139,7 +143,9 @@ would be wrong in dark:
   bevel's light line in light. A brighter checker in dark made a latched
   button lighter than its neighbours, which read as unnatural; it is dim
   (#4a4a4a), below.
-- Done: the dialog's title bar is `--title-bar`,
+- Done: the dialog's title bar is `--title-bar` (until 27 December the
+  dark rule for panel title bars outranked it, so dialogs wore
+  `--surface-head`; `:not(.modal) > .panel-title` now keeps it off them),
   slate (#3b4862) rather than the highlight's blue; a button's face is
   `--button-face`, which a button takes as its `--chrome`, lifted to
   #333333 over the #282828 panel so the black lower edge reads; the

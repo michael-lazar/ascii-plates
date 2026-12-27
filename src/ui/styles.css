@@ -106,11 +106,17 @@
    */
   --field-rule: var(--chrome-shadow);
   /*
-   * The dotted focus ring and the default button's outline. The darkest
-   * grey in light; the text colour in dark, as Windows 2000 drew the
-   * focus rectangle, since the darkest grey vanishes on a dark face.
+   * The dotted focus ring. The darkest grey in light; the text colour in
+   * dark, as Windows 2000 drew the focus rectangle, since the darkest grey
+   * vanishes on a dark face.
    */
   --focus: var(--chrome-dark);
+  /*
+   * The default button's outline: the focus ring's colour in light; the
+   * quieter text in dark, where the text colour round a button was the
+   * loudest thing in a dialog.
+   */
+  --default-outline: var(--focus);
   /*
    * The arrows the stylesheet draws: the dropdowns' and their greyed
    * copy, and the scrollbars' four. Images, so they cannot take the text
@@ -263,6 +269,7 @@
   --ruler-band: rgba(0, 170, 255, 0.2);
   --field-rule: var(--text-disabled);
   --focus: var(--text);
+  --default-outline: var(--text-secondary);
   /* Darker, so the hard shadow under menus and floating panels shows on dark. */
   --drop-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
   --arrow-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath fill='%23e4e4e4' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
@@ -1268,7 +1275,7 @@ textarea:focus-visible {
  */
 .default-button:not(:disabled),
 .modal button[type="submit"]:not(:disabled) {
-  outline: 1px solid var(--focus);
+  outline: 1px solid var(--default-outline);
   outline-offset: 0;
 }
 
@@ -5328,11 +5335,15 @@ fieldset:disabled .muted {
   border-right-color: transparent;
 }
 
-/* Title bars: a band a step lighter than the panel, without the grip's lines. */
+/*
+ * Title bars: a band a step lighter than the panel, without the grip's
+ * lines. Not a dialog's, which is --title-bar: this rule outranked
+ * `.modal .panel-title`, and dialogs wore the panels' grey.
+ */
 :root[data-appearance="dark"] .title-grip {
   background: none;
 }
-:root[data-appearance="dark"] .panel-title {
+:root[data-appearance="dark"] :not(.modal) > .panel-title {
   background: var(--surface-head);
 }
 

@@ -153,7 +153,7 @@ bevel's inner lines inside their thin edge, since a click there opens the
 Color dialog rather than picking.
 
 The default button, the one Enter presses, has a one-pixel black outline
-outside its bevel, the era's mark for it, and its focus ring drawn inside
+outside its bevel (`--default-outline`; the quieter text in dark), the era's mark for it, and its focus ring drawn inside
 rather than as an outline. Every dialog's submit button has it from the
 modal's own rule; anywhere else a button takes `.default-button`, though
 none does now. The options bar's commands do not wear it, Crop's _Apply_
