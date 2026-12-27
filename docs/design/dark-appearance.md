@@ -174,8 +174,12 @@ would be wrong in dark:
   2000's toolbars were (from memory), with a thin raised bevel under the
   pointer, and a latched one is filled with `--latch-fill`, the
   highlight mixed 55% into the frame. The options bar's switches
-  (Affects) keep their faces and are filled with the highlight while on:
-  flat, or in the softer blue, a row of them all on read as labels. The highlight is quieter,
+  (Affects) keep their faces: flat, a row of them all on read as labels.
+  Everything light marks with the latched checker (tool buttons,
+  switches, segments such as the paste modes and the nib, the panel
+  switch's slots, a latched status cell) takes `--latch-fill` in dark,
+  one mark for staying down. The full highlight on Affects was tried and
+  was louder than the selected tool. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
   The structural rules sit at the end of `styles.css`.
 - In trial: the tint's strength. Every dark grey is

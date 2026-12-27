@@ -5376,8 +5376,10 @@ fieldset:disabled .muted {
  * 2000's toolbars were: a thin raised bevel under the pointer, sunk while
  * pressed. Laid out as a grid of icons they still read as buttons. The
  * options bar's switches (Affects) keep their faces: a row of words with
- * no faces read as labels. Either, while it stays down, is filled
- * blue.
+ * no faces read as labels. Whatever stays down, which light marks with
+ * the checker (a tool, a switch, a segment, a panel's slot, a latched
+ * status cell), is filled with the latch's blue instead, the one mark
+ * for it everywhere.
  */
 :root[data-appearance="dark"]
   .tool-button:not([aria-pressed="true"]):not(:active):not([data-key-pressed]):not(:hover),
@@ -5391,17 +5393,10 @@ fieldset:disabled .muted {
   border-color: var(--bevel-raised-border);
   box-shadow: none;
 }
-:root[data-appearance="dark"] .tool-button[aria-pressed="true"] {
+:root[data-appearance="dark"]
+  :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+:root[data-appearance="dark"] .status-cell.status-latched {
   background: var(--latch-fill);
-}
-/*
- * Affects starts with all three on, and the softer blue, dark enough to
- * lose its sunken edges, made the row read as a strip of labels. The
- * full highlight, as a list's selected row is, keeps each one a button.
- */
-:root[data-appearance="dark"] .tool-options-toggle[aria-pressed="true"] {
-  background: var(--highlight);
-  color: var(--highlight-text);
 }
 
 /* The colour wells stay neutral: a tinted seam shifts the colours beside it. */
