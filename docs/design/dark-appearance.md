@@ -3,7 +3,7 @@
 Status: being built. The dark tokens (surfaces in tiers, one-pixel
 bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on `data-appearance`, and a temporary key switches
 them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, Ctrl+Alt+Shift+D for
-the character wells and Ctrl+Alt+L for the latched look, below); there is no setting yet, and the
+the character wells, below); there is no setting yet, and the
 rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
@@ -186,22 +186,21 @@ would be wrong in dark:
   pointer, `--latch-fill` when the panel is floated. With the raised face
   they were the loudest thing in the window (weighed in
   https://claude.ai/artifact/FgBL6xupsqstN6KjGGMo4F, option D).
-  Where light marks a latched control with the checker, dark fills it
-  blue: the flat tool buttons and panel slots, on the frame, with
-  `--latch-fill`; the controls with a face (switches, segments such as
-  the paste modes and the nib, a latched status cell) with the
-  full highlight, since the soft blue, about L 0.35, was barely lighter
-  than the face's 0.315. The highlight is quieter,
+  Where light marks a latched control with the checker, dark marks the
+  flat tool buttons and panel slots, on the frame, with `--latch-fill`,
+  and presses the controls with a face (switches, segments such as the
+  paste modes and the nib, a latched status cell) into the dark:
+  `--latch-well`, oklch 0.165, darker than the frame, with the sunken
+  bevel and white text. The full highlight came first and made the
+  options bar, where most switches are on, a strip of blue; a lighter
+  face (oklch 0.45) read as raised, not down; the soft blue was barely
+  lighter than the face's 0.315. A darker well hardly shows on the flat
+  tool column, which is why it keeps the blue. Picked from blue, blue
+  tools with the rest lighter, a lighter face, pressed in and a dark
+  dither, stepped live with a temporary key, after
+  https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
   The structural rules sit at the end of `styles.css`.
-- In trial: the latched look. `data-dark-latch` (Ctrl+Alt+L) puts one
-  look on every latched control (tool buttons, switches, segments, panel
-  slots, a latched status cell): blue (default, the rules above),
-  `mixed` (the tool column and panel slots blue, every other latched control `lit`), `lit`
-  (a lighter face, oklch 0.45, white text, a dark edge), `well` (pressed
-  into the dark, oklch 0.165, a sunken bevel, white text) and `dither`
-  (light's checker with `--line-dark` on `--surface-raised`). Weighed in
-  https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE.
 - Done: the tint's strength. Every dark grey is
   `oklch(L var(--tint-c) var(--tint-h))`, hue 258, chroma 0.015; text
   takes 0.3 and 0.6 of it. Picked from 0, 0.010, 0.015, 0.020, 0.025 and
