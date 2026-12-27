@@ -231,6 +231,11 @@ would be wrong in dark:
   appearance. Line icons stood in for a while and read worse in light
   (https://claude.ai/artifact/DRKejzR6Tgqkce5pxLALqo). The paste modes
   dropped their icons and show their words alone.
+- Done: the secondary colours were revisited on the tiered greys
+  (https://claude.ai/artifact/MPuZbUaHctS4JQanX8ehPe): the default
+  button's outline became `--default-outline`, dialogs' title bars now
+  show `--title-bar`, and the focus ring, the rulers' colours, the
+  pointer and the icon blues were kept as they are.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,
