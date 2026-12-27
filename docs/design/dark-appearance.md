@@ -2,8 +2,8 @@
 
 Status: being built. The dark tokens (surfaces in tiers, one-pixel
 bevels, a blue tint of adjustable strength) are in `styles.css`, keyed on `data-appearance`, and a temporary key switches
-them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, and Ctrl+Alt+Shift+D for
-the character wells, below); there is no setting yet, and the
+them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, Ctrl+Alt+Shift+D for
+the character wells, Ctrl+Alt+T for the tint and Ctrl+Alt+L for the latched look, below); there is no setting yet, and the
 rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
@@ -183,6 +183,13 @@ would be wrong in dark:
   than the face's 0.315. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
   The structural rules sit at the end of `styles.css`.
+- In trial: the latched look. `data-dark-latch` (Ctrl+Alt+L) puts one
+  look on every latched control (tool buttons, switches, segments, panel
+  slots, a latched status cell): blue (default, the rules above), `lit`
+  (a lighter face, oklch 0.45, white text, a dark edge), `well` (pressed
+  into the dark, oklch 0.165, a sunken bevel, white text) and `dither`
+  (light's checker with `--line-dark` on `--surface-raised`). Weighed in
+  https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE.
 - In trial: the tint's strength. Every dark grey is
   `oklch(L var(--tint-c) var(--tint-h))`, hue 258; text takes a fraction
   of the chroma. `data-dark-tint` (Ctrl+Alt+T) steps `--tint-c` through

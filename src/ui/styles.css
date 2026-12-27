@@ -5407,6 +5407,40 @@ fieldset:disabled .muted {
   color: var(--highlight-text);
 }
 
+/*
+ * TEMPORARY: other looks for what stays down, stepped by the preview's
+ * data-dark-latch (Ctrl+Alt+L), on every latched control at once. Unset,
+ * it is the blue above. From
+ * https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE: a lighter face, as
+ * macOS marks one of several; pressed into the dark, sunk and darker than
+ * the frame; and light's checker drawn with the dark line, as a shadow.
+ */
+:root[data-appearance="dark"] {
+  --latch-lit: oklch(0.45 var(--tint-c) var(--tint-h));
+  --latch-well: oklch(0.165 var(--tint-c) var(--tint-h));
+}
+:root[data-appearance="dark"][data-dark-latch="lit"]
+  :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+:root[data-appearance="dark"][data-dark-latch="lit"] .status-cell.status-latched {
+  background: var(--latch-lit);
+  color: #ffffff;
+  border-color: var(--line-dark);
+}
+:root[data-appearance="dark"][data-dark-latch="well"]
+  :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+:root[data-appearance="dark"][data-dark-latch="well"] .status-cell.status-latched {
+  background: var(--latch-well);
+  color: #ffffff;
+  border-color: var(--line-dark) var(--line-lit) var(--line-lit) var(--line-dark);
+}
+:root[data-appearance="dark"][data-dark-latch="dither"]
+  :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+:root[data-appearance="dark"][data-dark-latch="dither"] .status-cell.status-latched {
+  background:
+    repeating-conic-gradient(var(--line-dark) 0 25%, var(--surface-raised) 0 50%) 0 0 / 2px 2px;
+  color: var(--text);
+}
+
 /* The colour wells stay neutral: a tinted seam shifts the colours beside it. */
 :root[data-appearance="dark"] .swatch-well {
   background: var(--swatch-ground);
