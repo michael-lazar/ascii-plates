@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { characterTooltip, describeCharacter } from "@/core/characters";
+import { resolveColor } from "@/core/colors";
 import { getBinding, HOTKEY_KEYS, HOTKEY_SETS } from "@/core/hotkeys";
+import { plateTheme } from "@/core/plate";
 import { graphemeWidth } from "@/core/unicode";
 import { drawingFamily } from "@/render/metrics";
 import { CellGlyph, drawsCell } from "@/ui/CellGlyph";
@@ -113,6 +115,12 @@ function useRowCentredOnCanvas(): {
  */
 export function HotkeyBar(): React.ReactElement {
   const { prefs, brush, plate } = useEditor();
+  /*
+   * The brush's colours, for the temporary "brush" character wells (see
+   * appearancePreview.ts). A see-through background shows as the plate's
+   * own, as on an empty canvas.
+   */
+  const theme = plateTheme(plate);
   const store = useStore();
   const names = useCharacterNames();
   const { bar, row, offset } = useRowCentredOnCanvas();
@@ -174,7 +182,15 @@ export function HotkeyBar(): React.ReactElement {
           </select>
         </div>
 
-        <div className="hotkey-keys">
+        <div
+          className="hotkey-keys"
+          style={
+            {
+              "--brush-fg": resolveColor(brush.fg, theme, "fg", plate.defaultColors),
+              "--brush-bg": resolveColor(brush.bg, theme, "bg", plate.defaultColors),
+            } as React.CSSProperties
+          }
+        >
           {HOTKEY_KEYS.map((key, index) => {
             const binding = bindings[index]!;
             const glyphClass = [

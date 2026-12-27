@@ -3,11 +3,12 @@
  * judge the dark one live before it has a setting (see
  * docs/design/dark-appearance.md).
  *
- * Ctrl+Alt+D switches light and dark. Ctrl+Alt+Shift+D switches dark's
+ * Ctrl+Alt+D switches light and dark. Ctrl+Alt+Shift+D steps dark's
  * character wells (the character grid, the selected character, the
- * magnifier, the status bar's character, the hotkey keys) between
- * following the chrome and black on white, as the canvas draws them,
- * until one is picked. Ctrl+Alt+L steps how a latched button looks in
+ * magnifier, the status bar's character, the hotkey keys) through
+ * following the chrome, black on white as the canvas draws them, and
+ * following the chrome with the hotkey keys in the brush's foreground and
+ * background (in light too), until one is picked. Ctrl+Alt+L steps how a latched button looks in
  * dark: blue, blue tools with the rest lighter, a lighter face, pressed
  * in, or a dark dither. The status
  * bar names the result, and it is remembered. All it does is set
@@ -22,8 +23,18 @@
 import { announceAppearanceChange } from "@/ui/appearanceChange";
 
 type Appearance = "light" | "dark";
-/** Dark's character wells: dark with the chrome, or black on white. */
-type Wells = "chrome" | "paper";
+/**
+ * Dark's character wells, in the order Ctrl+Alt+Shift+D steps: dark with
+ * the chrome, black on white, or with the chrome but the hotkey keys in
+ * the brush's colours.
+ */
+const WELLS = ["chrome", "paper", "brush"] as const;
+type Wells = (typeof WELLS)[number];
+const WELLS_NAMES: Record<Wells, string> = {
+  chrome: "dark",
+  paper: "black on white",
+  brush: "dark, hotkeys in the brush's colours",
+};
 /** How a latched button looks in dark, in the order Ctrl+Alt+L steps. */
 const LATCHES = ["blue", "mixed", "lit", "well", "dither"] as const;
 type Latch = (typeof LATCHES)[number];
@@ -48,7 +59,7 @@ function load(): Stored {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Stored>;
     return {
       appearance: stored.appearance === "dark" ? "dark" : "light",
-      wells: stored.wells === "paper" ? "paper" : "chrome",
+      wells: WELLS.includes(stored.wells as Wells) ? (stored.wells as Wells) : "chrome",
       latch: LATCHES.includes(stored.latch as Latch) ? (stored.latch as Latch) : "blue",
     };
   } catch {
@@ -71,11 +82,13 @@ function apply(): void {
 }
 
 function describe(): string {
-  const wells = state.wells === "paper" ? "black on white" : "dark";
+  const wells = WELLS_NAMES[state.wells];
   const now =
     state.appearance === "dark"
       ? `Dark, character wells ${wells}, latched ${LATCH_NAMES[state.latch]}`
-      : "Light";
+      : state.wells === "brush"
+        ? "Light, hotkeys in the brush's colours"
+        : "Light";
   return `Appearance: ${now}. Ctrl+Alt+D for light or dark, Ctrl+Alt+Shift+D for the wells, Ctrl+Alt+L for latched buttons`;
 }
 
@@ -92,7 +105,8 @@ function onKey(event: KeyboardEvent): void {
   } else if (event.code !== "KeyD") {
     return;
   } else if (event.shiftKey) {
-    state = { ...state, appearance: "dark", wells: state.wells === "paper" ? "chrome" : "paper" };
+    const next = WELLS[(WELLS.indexOf(state.wells) + 1) % WELLS.length] ?? "chrome";
+    state = { ...state, appearance: "dark", wells: next };
   } else {
     state = { ...state, appearance: state.appearance === "dark" ? "light" : "dark" };
   }
