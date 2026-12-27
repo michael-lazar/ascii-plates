@@ -181,10 +181,15 @@ would be wrong in dark:
   pointer, and a latched one is filled with `--latch-fill`, the
   highlight mixed 55% into the frame. The options bar's switches
   (Affects) keep their faces: flat, a row of them all on read as labels.
+  The collapsed sidebar's panel names follow the tool column: flat at
+  rest with secondary text, the thin raised bevel and full text under the
+  pointer, `--latch-fill` when the panel is floated. With the raised face
+  they were the loudest thing in the window (weighed in
+  https://claude.ai/artifact/FgBL6xupsqstN6KjGGMo4F, option D).
   Where light marks a latched control with the checker, dark fills it
-  blue: the flat tool buttons, on the frame, with `--latch-fill`; the
-  controls with a face (switches, segments such as the paste modes and
-  the nib, the panel switch's slots, a latched status cell) with the
+  blue: the flat tool buttons and panel slots, on the frame, with
+  `--latch-fill`; the controls with a face (switches, segments such as
+  the paste modes and the nib, a latched status cell) with the
   full highlight, since the soft blue, about L 0.35, was barely lighter
   than the face's 0.315. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
@@ -192,7 +197,7 @@ would be wrong in dark:
 - In trial: the latched look. `data-dark-latch` (Ctrl+Alt+L) puts one
   look on every latched control (tool buttons, switches, segments, panel
   slots, a latched status cell): blue (default, the rules above),
-  `mixed` (the tool column blue, every other latched control `lit`), `lit`
+  `mixed` (the tool column and panel slots blue, every other latched control `lit`), `lit`
   (a lighter face, oklch 0.45, white text, a dark edge), `well` (pressed
   into the dark, oklch 0.165, a sunken bevel, white text) and `dither`
   (light's checker with `--line-dark` on `--surface-raised`). Weighed in

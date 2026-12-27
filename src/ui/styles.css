@@ -5386,16 +5386,40 @@ fieldset:disabled .muted {
   border-color: var(--bevel-raised-border);
   box-shadow: none;
 }
-:root[data-appearance="dark"] .tool-button[aria-pressed="true"] {
+:root[data-appearance="dark"] :is(.tool-button, .panel-slot)[aria-pressed="true"] {
   background: var(--latch-fill);
+}
+
+/*
+ * The collapsed sidebar's panel names are flat at rest too, by the tool
+ * column's rule: with the raised face, both bevel lines and the full
+ * text, on the frame's darkest ground, they were the loudest thing in
+ * the window once the tools went flat. The thin raised bevel under the
+ * pointer, sunk while pressed, and the text secondary until pointed at.
+ * A floated panel's name takes the tool column's soft blue, above. From
+ * https://claude.ai/artifact/FgBL6xupsqstN6KjGGMo4F (D, flat like the
+ * tools).
+ */
+:root[data-appearance="dark"]
+  .panel-slot:not([aria-pressed="true"]):not(:active):not([data-key-pressed]):not(:hover),
+:root[data-appearance="dark"] .panel-slot:disabled {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+}
+:root[data-appearance="dark"]
+  .panel-slot:hover:not([aria-pressed="true"]):not(:active):not(:disabled) {
+  border-color: var(--bevel-raised-border);
+  box-shadow: none;
 }
 /*
  * Beside a button's face the soft blue was barely lighter than the grey,
- * so a control with a face (a switch, a segment, a panel's slot, a
- * latched status cell) takes the full highlight, as a selected row does.
+ * so a control with a face (a switch, a segment, a latched status cell)
+ * takes the full highlight, as a selected row does.
  */
 :root[data-appearance="dark"]
-  :is(.tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
 :root[data-appearance="dark"] .status-cell.status-latched {
   background: var(--highlight);
   color: var(--highlight-text);
@@ -5408,9 +5432,9 @@ fieldset:disabled .muted {
  * https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE: a lighter face, as
  * macOS marks one of several; pressed into the dark, sunk and darker than
  * the frame; and light's checker drawn with the dark line, as a shadow.
- * "mixed" keeps the tool column blue and gives every other latched
- * control (switches, segments, panel slots, a status cell) the lighter
- * face.
+ * "mixed" keeps the tool column and the flat panel slots blue and gives
+ * every other latched control (switches, segments, a status cell) the
+ * lighter face.
  */
 :root[data-appearance="dark"] {
   --latch-lit: oklch(0.45 var(--tint-c) var(--tint-h));
@@ -5420,7 +5444,7 @@ fieldset:disabled .muted {
   :is(.tool-button, .tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
 :root[data-appearance="dark"][data-dark-latch="lit"] .status-cell.status-latched,
 :root[data-appearance="dark"][data-dark-latch="mixed"]
-  :is(.tool-options-toggle, .tool-options-segment, .panel-slot)[aria-pressed="true"],
+  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
 :root[data-appearance="dark"][data-dark-latch="mixed"] .status-cell.status-latched {
   background: var(--latch-lit);
   color: #ffffff;
