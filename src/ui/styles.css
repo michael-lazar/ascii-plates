@@ -5418,8 +5418,7 @@ fieldset:disabled .muted {
  * so a control with a face (a switch, a segment, a latched status cell)
  * takes the full highlight, as a selected row does.
  */
-:root[data-appearance="dark"]
-  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
+:root[data-appearance="dark"] :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
 :root[data-appearance="dark"] .status-cell.status-latched {
   background: var(--highlight);
   color: var(--highlight-text);
