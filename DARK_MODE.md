@@ -7,5 +7,6 @@ Ctrl+Alt+D switches between light and dark, Ctrl+Alt+Shift+D steps dark's charac
 ## Open Issues
 
 - The character previews (the character grid and its empty state, the selected character, the magnifier, the status bar's character, the hotkey keys): dark with the chrome, or black on white as the canvas draws them? Or a third: the rest with the chrome, and a bound hotkey key in the brush's foreground and background (in light too), so it shows what pressing it paints; a see-through background shows as the plate's default. All three are in, on `--paper` / `--ink` (and `--ink-secondary`, `--paper-rule`) and, for the third, `--brush-fg` / `--brush-bg` set on the hotkey row, stepped by Ctrl+Alt+Shift+D through `data-character-wells` (`chrome`, `paper`, `brush`); pick one, then drop the others and the key. The Font Browser's grid, Character Lookup's results and pad and the Text Styles samples, which the design also listed, still follow the chrome.
+- The backdrop in dark: Match canvas puts the light grey (#b8b8b8) behind a light canvas in dark chrome, where it clashes. Leaning to dark whenever the appearance is dark, light only when both the window and the canvas are light, with a hint line under the dropdown and Backdrop moved under the new appearance setting. Rules, wording and a Settings mock: https://claude.ai/artifact/JRyKkobJ3Eso5ts3bLqPeq.
 
 ## Parked Issues
