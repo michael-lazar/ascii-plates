@@ -151,7 +151,7 @@ export function defaultPreferences(): Preferences {
     cursorStyle: "blinking-underline",
     animateBlink: true,
     appearance: "system",
-    backdrop: "appearance",
+    backdrop: "paper",
     collapseSidebar: false,
     penSeen: false,
     panels: defaultPanelLayout(),
@@ -166,11 +166,11 @@ function asAppearance(value: unknown): AppearanceSetting {
 }
 
 /**
- * `canvas` was the default until the backdrop followed the appearance, and
- * is read as the new one: matching the canvas came back as `paper`.
+ * Anything else is read as Match canvas, the default: `canvas`, its old
+ * name, and `appearance`, the Match appearance that was dropped.
  */
 function asBackdrop(value: unknown): Backdrop {
-  return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "appearance";
+  return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "paper";
 }
 
 function asCursorStyle(value: unknown): CursorStyle {

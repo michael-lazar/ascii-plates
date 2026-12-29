@@ -178,7 +178,7 @@ import {
   type Viewport,
   zoomAt,
 } from "@/render/metrics";
-import type { CursorStyle } from "@/render/renderer";
+import type { Backdrop, CursorStyle } from "@/render/renderer";
 import { type PanelSize, restack } from "@/state/panels";
 import { loadLibrary, loadPreferences, savePreferences } from "@/state/persistence";
 import { clampPreviewHeight, clampPreviewWidth } from "@/state/previewWindow";
@@ -3058,6 +3058,11 @@ export class EditorStore {
   /** Appearance in Settings: the system's, light or dark. */
   setAppearance(appearance: AppearanceSetting): void {
     this.updatePrefs({ appearance });
+  }
+
+  /** Canvas backdrop in Settings: the canvas's, dark or light. */
+  setBackdrop(backdrop: Backdrop): void {
+    this.updatePrefs({ backdrop });
   }
 
   /**

@@ -174,43 +174,32 @@ export interface SceneReference {
 export type CursorStyle = "underline" | "blinking-underline" | "block" | "outline";
 
 /**
- * What the backdrop behind the canvas is: dark in the dark appearance and
- * light in the light one, dark behind a dark canvas and light behind a
- * light one (`paper`), or always the one or the other.
+ * What the backdrop behind the canvas is: dark behind a dark canvas and
+ * light behind a light one (`paper`), or always the one or the other.
  */
-export type Backdrop = "appearance" | "paper" | "dark" | "light";
+export type Backdrop = "paper" | "dark" | "light";
 
-export const BACKDROPS: readonly Backdrop[] = ["appearance", "paper", "dark", "light"];
+export const BACKDROPS: readonly Backdrop[] = ["paper", "dark", "light"];
 
 /**
- * The backdrop's colour, in the window's appearance.
+ * The backdrop's colour.
  *
- * It follows the chrome, as Illustrator's canvas does under Match User
- * Interface Brightness, rather than the canvas, as it did until 28
- * December 2026: matching the paper put the light grey inside the dark
- * chrome whenever the canvas was light, where it was the brightest thing
- * in the window. That rule stays as Match canvas (`paper`), for art judged
-against a surround that suits it. Two fixed greys, neither the middle grey the inverse
- * marks cannot be drawn against. Dark is a step above black, and the
- * canvas's edge line marks where a black canvas ends on it.
+ * By default it matches the canvas, so art is judged against a surround
+ * that suits it. From 28 December 2026 it followed the chrome instead, as
+ * Illustrator's canvas does under Match User Interface Brightness (from
+ * memory), and matching the canvas was an option beside it; that was
+ * dropped, and the canvas's rule is the default again. Two fixed greys,
+ * neither the middle grey the inverse marks cannot be drawn against.
+ * Dark is a step above black, and the canvas's edge line marks where a
+ * black canvas ends on it.
  */
-export function backdropColor(
-  appearance: "light" | "dark",
-  backdrop: Backdrop,
-  paper: string,
-): string {
-  const dark =
-    backdrop === "appearance"
-      ? appearance === "dark"
-      : backdrop === "paper"
-        ? darkPaper(paper)
-        : backdrop === "dark";
+export function backdropColor(backdrop: Backdrop, paper: string): string {
+  const dark = backdrop === "paper" ? darkPaper(paper) : backdrop === "dark";
   return dark ? CHROME.backdropDark : CHROME.backdropLight;
 }
 
 /**
- * Whether a paper takes the dark backdrop under Match canvas, the one rule
- * there was until the backdrop followed the appearance. The split is
+ * Whether a paper takes the dark backdrop under Match canvas. The split is
  * checkerTone's: dark where white would stand out from the paper more
  * than black would.
  */

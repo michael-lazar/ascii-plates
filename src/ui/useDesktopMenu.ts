@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import { THEMES, themeLabel, themeStatus } from "@/core/themes";
+import { BACKDROPS } from "@/render/renderer";
 import type { EditorStore } from "@/state/store";
 import { APPEARANCE_SETTINGS, CANVAS_VIEWS, GUIDE_DIVISIONS, typesText } from "@/state/types";
 import { currentAppearance } from "@/ui/appearanceChange";
@@ -23,6 +24,7 @@ import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
 import {
   appearanceCommand,
+  backdropCommand,
   canvasViewCommand,
   guideDivisionsCommand,
   type MenuState,
@@ -104,6 +106,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showMask: prefs.showMask,
     canvasView: prefs.canvasView,
     appearance: prefs.appearance,
+    backdrop: prefs.backdrop,
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
@@ -417,6 +420,9 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
         appearanceCommand(appearance),
         () => store.setAppearance(appearance),
       ]),
+    ),
+    ...Object.fromEntries(
+      BACKDROPS.map((backdrop) => [backdropCommand(backdrop), () => store.setBackdrop(backdrop)]),
     ),
 
     settings: actions.showSettings,

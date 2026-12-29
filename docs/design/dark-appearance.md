@@ -28,8 +28,10 @@ different thing and keeps the word: the setting needs another name.
   `prefers-color-scheme` under the system choice. The dark tokens key off
   the attribute, not the media query, so the web build's override needs
   nothing more. Named _Appearance_, macOS's word for the same setting
-  (verified), with _Match system_ to pair with the Canvas backdrop's _Match
-  appearance_ and _Match canvas_.
+  (verified), with _Match system_ to pair with the Canvas backdrop's
+  _Match canvas_. View ▸ Appearance has the three as radios and _Next
+  Appearance_ (`Cmd+Alt+Shift+D`), which fixes the other of light and
+  dark from the one showing; View ▸ Canvas Backdrop sits beside it.
 - Done: the desktop app sets `nativeTheme.themeSource` from it (the page
   sends it on the `settings:setAppearance` channel), so native menus, the
   title bar and context menus match, and that is also what the pages'
@@ -56,6 +58,11 @@ different thing and keeps the word: the setting needs another name.
   against black and white paper, which would need the inverse marks
   drawn in a fixed ink off the canvas) were the others; the light grey
   was kept as it is.
+- Done: _Match appearance_ was dropped and _Match canvas_ is the
+  default again, a saved `appearance` read as `paper`. The backdrop no
+  longer depends on the appearance at all, so `backdropColor` takes no
+  appearance and the canvas, previews and Theme Editor no longer redraw
+  on a change of it.
 
 ## Tokens to add
 

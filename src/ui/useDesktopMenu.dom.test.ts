@@ -369,6 +369,14 @@ describe("commandMap", () => {
       expect(store.getState().prefs.appearance).toBe("light");
       delete document.documentElement.dataset.appearance;
     });
+
+    it("sets the canvas backdrop", () => {
+      run("backdropDark");
+      expect(store.getState().prefs.backdrop).toBe("dark");
+
+      run("backdropPaper");
+      expect(store.getState().prefs.backdrop).toBe("paper");
+    });
   });
 
   it("forwards the help command", () => {

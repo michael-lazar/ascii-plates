@@ -435,7 +435,7 @@ describe("menu state", () => {
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
       ["Show", "Composition Guides", "Display Mode"],
       ["Show Preview Window", "Show Character Lookup", "Hide Sidebar"],
-      ["Appearance"],
+      ["Appearance", "Canvas Backdrop"],
     ]);
   });
 
@@ -514,6 +514,16 @@ describe("menu state", () => {
       ["Next Appearance", undefined, undefined, "nextAppearance"],
     ]);
     expect(appearances.at(-1)!.accelerator).toBe("CmdOrCtrl+Alt+Shift+D");
+  });
+
+  it("lists the canvas backdrops as radios, the one set checked", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, backdrop: "dark" } });
+    const backdrops = find(template, "Canvas Backdrop")!.submenu!;
+    expect(backdrops.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
+      ["Match Canvas", "radio", false, "backdropPaper"],
+      ["Dark", "radio", true, "backdropDark"],
+      ["Light", "radio", false, "backdropLight"],
+    ]);
   });
 
   it("keeps the settings out of View", () => {

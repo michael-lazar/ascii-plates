@@ -1146,12 +1146,13 @@ whatever letter Option and Shift make of D.
 
 _Canvas backdrop_ is the gray around the canvas. A thin gray line runs round
 the canvas's edge, lighter than a dark backdrop and darker than a light
-one, and the canvas casts a soft shadow outside it. _Match appearance_, the default, draws it dark
-in the dark appearance and light in the light one, whatever the canvas;
-_Match canvas_ draws it dark behind a dark canvas and light behind a
-light one, judged by the theme's default background; _Dark_ and _Light_
-keep it one or the other. A setting saved before _Match appearance_ came, when _Match
-canvas_ was the default, reads as _Match appearance_. The Font Browser's picture, the Theme Editor's and the
+one, and the canvas casts a soft shadow outside it. _Match canvas_, the
+default, draws it dark behind a dark canvas and light behind a light
+one, judged by the theme's default background, whatever the appearance;
+_Dark_ and _Light_ keep it one or the other. A saved _Match appearance_,
+an option that was dropped, reads as _Match canvas_. View ▸ Canvas
+Backdrop, beside View ▸ Appearance, sets it too: the same three as
+radios, with no key. The Font Browser's picture, the Theme Editor's and the
 preview window's are drawn on the same backdrop, with the same line and
 shadow round the plate.
 

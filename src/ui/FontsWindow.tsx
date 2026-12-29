@@ -47,7 +47,6 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import { backdropColor, type Canvas2D, renderScene } from "@/render/renderer";
-import { useAppearance } from "@/ui/appearanceChange";
 import { charactersInFont, groupCategories } from "@/ui/characterShelves";
 import {
   canOpenFontManager,
@@ -492,7 +491,6 @@ function Picture({
 }: PictureProps): React.ReactElement {
   const store = useStore();
   const { backdrop } = useEditor().prefs;
-  const appearance = useAppearance();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -570,13 +568,13 @@ function Picture({
         cursor: null,
         showGrid: cellGrid,
         showCanvasEdge: true,
-        backdrop: backdropColor(appearance, backdrop, defaultHex(theme, "bg", plate.defaultColors)),
+        backdrop: backdropColor(backdrop, defaultHex(theme, "bg", plate.defaultColors)),
         pixelRatio: ratio,
       },
       width,
       height,
     );
-  }, [grid, plate, metrics, shown, box, cellGrid, which, backdrop, appearance]);
+  }, [grid, plate, metrics, shown, box, cellGrid, which, backdrop]);
 
   // Listened for by hand: React's wheel listener is passive, and a pinch
   // not turned down zooms the whole page in a browser.

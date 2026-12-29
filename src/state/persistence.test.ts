@@ -92,8 +92,8 @@ describe("the guides' division", () => {
 });
 
 describe("the backdrop", () => {
-  it("follows the appearance unless it is fixed", () => {
-    expect(defaultPreferences().backdrop).toBe("appearance");
+  it("matches the canvas unless it is fixed", () => {
+    expect(defaultPreferences().backdrop).toBe("paper");
     const storage = fakeStorage();
     storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "dark" }));
     expect(loadPreferences(storage).backdrop).toBe("dark");
@@ -105,10 +105,12 @@ describe("the backdrop", () => {
     expect(loadPreferences(storage).backdrop).toBe("paper");
   });
 
-  it("reads the old default, Match canvas, as following the appearance", () => {
+  it("reads Match canvas's old name, and the dropped Match appearance, as Match canvas", () => {
     const storage = fakeStorage();
     storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "canvas" }));
-    expect(loadPreferences(storage).backdrop).toBe("appearance");
+    expect(loadPreferences(storage).backdrop).toBe("paper");
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "appearance" }));
+    expect(loadPreferences(storage).backdrop).toBe("paper");
   });
 });
 

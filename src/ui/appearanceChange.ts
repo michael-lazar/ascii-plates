@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 /** The window's appearance: the chrome's light or dark greys. */
 export type Appearance = "light" | "dark";
 
@@ -28,12 +26,4 @@ export function onAppearanceChange(listener: () => void): () => void {
 export function currentAppearance(): Appearance {
   if (typeof document === "undefined") return "light";
   return document.documentElement.dataset.appearance === "dark" ? "dark" : "light";
-}
-
-/**
- * The appearance, for a component that draws from it (the backdrop) and
- * has to draw again when it changes.
- */
-export function useAppearance(): Appearance {
-  return useSyncExternalStore(onAppearanceChange, currentAppearance, () => "light");
 }

@@ -86,7 +86,6 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
 
 /** What can be behind the canvas. */
 const BACKDROP_CHOICES: readonly { id: Backdrop; label: string }[] = [
-  { id: "appearance", label: "Match appearance" },
   { id: "paper", label: "Match canvas" },
   { id: "dark", label: "Dark" },
   { id: "light", label: "Light" },
@@ -609,7 +608,7 @@ function GeneralTab({
 }): React.ReactElement {
   return (
     <div className="settings-columns">
-      {/* Appearance first, then Backdrop, which can follow it. */}
+      {/* Appearance first, then the canvas backdrop beside it. */}
       <div className="settings-column">
         <fieldset>
           <legend>Appearance</legend>

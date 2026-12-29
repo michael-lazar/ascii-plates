@@ -51,6 +51,8 @@ export interface MenuState {
   canvasView: string;
   /** Which of APPEARANCES Settings has: the system's, light or dark. */
   appearance: string;
+  /** Which of BACKDROPS Settings has: the canvas's, dark or light. */
+  backdrop: string;
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
@@ -120,6 +122,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showMask: false,
   canvasView: "color",
   appearance: "system",
+  backdrop: "paper",
   showReference: true,
   showPreview: false,
   showLookup: false,
@@ -211,6 +214,22 @@ export const APPEARANCES: readonly { appearance: string; label: string }[] = [
 /** The command an appearance's item sends: `appearance` and the setting, as `appearanceDark`. */
 export function appearanceCommand(appearance: string): string {
   return `appearance${appearance.charAt(0).toUpperCase()}${appearance.slice(1)}`;
+}
+
+/**
+ * View > Canvas Backdrop, in order: each setting and the name it is
+ * listed under. The same three as BACKDROPS in src/render/renderer.ts,
+ * named as Settings names them, in the menu's Title Case.
+ */
+export const BACKDROPS: readonly { backdrop: string; label: string }[] = [
+  { backdrop: "paper", label: "Match Canvas" },
+  { backdrop: "dark", label: "Dark" },
+  { backdrop: "light", label: "Light" },
+];
+
+/** The command a backdrop's item sends: `backdrop` and the setting, as `backdropPaper`. */
+export function backdropCommand(backdrop: string): string {
+  return `backdrop${backdrop.charAt(0).toUpperCase()}${backdrop.slice(1)}`;
 }
 
 /**
@@ -617,6 +636,14 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
             command: "nextAppearance",
           },
         ],
+      },
+      // The grey round the canvas, beside the chrome's appearance, as
+      // Settings has the two.
+      {
+        label: "Canvas Backdrop",
+        submenu: BACKDROPS.map(({ backdrop, label }) =>
+          radio(label, state.backdrop === backdrop, backdropCommand(backdrop)),
+        ),
       },
       // Full screen, from whoever is going to supply it anyway.
       //

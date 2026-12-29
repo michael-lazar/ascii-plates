@@ -48,7 +48,6 @@ import {
   zoomPreviewAt,
 } from "@/state/previewWindow";
 import { toolNib } from "@/state/types";
-import { useAppearance } from "@/ui/appearanceChange";
 import { focusAfterMenu } from "@/ui/dom";
 import { windowZ } from "@/ui/FloatingWindow";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
@@ -81,7 +80,6 @@ export function PreviewWindow(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const { plate, prefs } = state;
-  const appearance = useAppearance();
   // In step with the canvas: both read the one clock.
   const lit = useBlinkLit(useBlinking() && prefs.showPreview);
 
@@ -228,7 +226,6 @@ export function PreviewWindow(): React.ReactElement {
         blinkLit: lit,
         view: shown,
         backdrop: backdropColor(
-          appearance,
           live.prefs.backdrop,
           defaultHex(plateTheme(live.plate), "bg", live.plate.defaultColors),
         ),
@@ -263,7 +260,6 @@ export function PreviewWindow(): React.ReactElement {
     prefs.previewFlipH,
     prefs.previewFlipV,
     prefs.backdrop,
-    appearance,
     waiting,
     picture.width,
     picture.height,
