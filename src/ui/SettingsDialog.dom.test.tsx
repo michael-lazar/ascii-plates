@@ -5,13 +5,18 @@ import { fontPermission, installDesktopBridge, renderUI } from "@/test/utils";
 import { SettingsDialog } from "@/ui/SettingsDialog";
 
 describe("SettingsDialog", () => {
-  it("opens on New Documents, with the defaults as they stand", () => {
+  it("opens on General, first of the tabs", () => {
     renderUI(<SettingsDialog onClose={vi.fn()} />);
 
-    expect(screen.getByRole("tab", { name: "New Documents" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["General", "New Documents"]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows the defaults for a new document as they stand", async () => {
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     expect(screen.getByLabelText("Width")).toHaveValue(BUILT_IN_DEFAULTS.width);
     expect(screen.getByLabelText("Height")).toHaveValue(BUILT_IN_DEFAULTS.height);
   });
@@ -24,7 +29,8 @@ describe("SettingsDialog", () => {
       value: queryLocalFonts,
     });
     const permission = fontPermission("prompt");
-    renderUI(<SettingsDialog onClose={vi.fn()} />);
+    const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
 
     await waitFor(() => {
       expect(permission).toHaveBeenCalled();
@@ -36,6 +42,7 @@ describe("SettingsDialog", () => {
     const onClose = vi.fn();
     const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
 
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     await user.clear(screen.getByLabelText("Width"));
     await user.type(screen.getByLabelText("Width"), "64");
     await user.selectOptions(screen.getByLabelText("Theme"), "vga");
@@ -49,6 +56,7 @@ describe("SettingsDialog", () => {
     const onClose = vi.fn();
     const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
 
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     await user.clear(screen.getByLabelText("Height"));
     await user.type(screen.getByLabelText("Height"), "30{Enter}");
 
@@ -59,6 +67,7 @@ describe("SettingsDialog", () => {
   it("keeps a canvas size and margin typed as a fraction as whole numbers", async () => {
     const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     await user.clear(screen.getByLabelText("Width"));
     await user.type(screen.getByLabelText("Width"), "80.5");
     // The margin is the frame's, and greyed out until there is one.
@@ -77,6 +86,7 @@ describe("SettingsDialog", () => {
     const { store, user } = renderUI(<SettingsDialog onClose={onClose} />);
     const before = store.getState().prefs;
 
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     await user.selectOptions(screen.getByLabelText("Theme"), "vga");
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.selectOptions(screen.getByLabelText("Text cursor"), "Blinking block");
@@ -140,6 +150,7 @@ describe("SettingsDialog", () => {
 
   it("puts a tab back with Restore defaults, greyed out while it already is", async () => {
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     const restore = screen.getByRole("button", { name: "Restore defaults" });
     expect(restore).toBeDisabled();
 
@@ -153,6 +164,7 @@ describe("SettingsDialog", () => {
 
   it("restores only the tab it is on", async () => {
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    await user.click(screen.getByRole("tab", { name: "New Documents" }));
     await user.selectOptions(screen.getByLabelText("Theme"), "vga");
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.selectOptions(screen.getByLabelText("Text cursor"), "Blinking block");
@@ -166,11 +178,12 @@ describe("SettingsDialog", () => {
   it("moves between the tabs with the arrow keys", async () => {
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 
-    screen.getByRole("tab", { name: "New Documents" }).focus();
+    screen.getByRole("tab", { name: "General" }).focus();
     await user.keyboard("{ArrowRight}");
 
-    expect(screen.getByRole("tab", { name: "General" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "General" })).toHaveFocus();
+    const next = screen.getByRole("tab", { name: "New Documents" });
+    expect(next).toHaveAttribute("aria-selected", "true");
+    expect(next).toHaveFocus();
   });
 
   it("has no startup setting in the browser", async () => {

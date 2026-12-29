@@ -1106,7 +1106,8 @@ middle of the view when it is not.
 ## Settings
 
 _Settings…_ (`Cmd+,`) is in the application menu on a Mac and at the
-foot of the Edit menu elsewhere. It has two tabs.
+foot of the Edit menu elsewhere. It has two tabs, General and New
+Documents, and opens on General.
 
 **New Documents** holds what a new document starts with: its canvas
 size, its font, its theme and its frame, with the font and the frame

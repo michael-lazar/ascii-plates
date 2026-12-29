@@ -56,8 +56,8 @@ import { useSystemFonts } from "@/ui/useSystemFonts";
 type Tab = "new" | "general";
 
 const TABS: readonly TabEntry<Tab>[] = [
-  { id: "new", label: "New Documents" },
   { id: "general", label: "General" },
+  { id: "new", label: "New Documents" },
 ];
 
 /** The Text tool's cursors, worded as the View menu has them. */
@@ -155,7 +155,7 @@ function sameDefaults(a: NewDocumentDefaults, b: NewDocumentDefaults): boolean {
 export function SettingsDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   const { prefs, monospaceFamily } = useEditor();
   const store = useStore();
-  const [tab, setTab] = useState<Tab>("new");
+  const [tab, setTab] = useState<Tab>("general");
   const [draft, setDraft] = useState<Draft>(() => {
     const newDocument = cloneDefaults(prefs.newDocument);
     // A saved theme deleted since shows as the one a new plate falls back to.

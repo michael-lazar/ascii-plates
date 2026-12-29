@@ -46,6 +46,12 @@ pending, so nothing here needs reading before picking something up.
   Mark shows _Delete_. Moving the selected one with the arrows was left
   out: the arrows already move the cursor and a held block. Weighed in
   https://claude.ai/artifact/HYXwpFUGwPxjK9ZGKMANzS.
+- **Settings opens on General, its first tab.** New Documents was first
+  and opened, but General now holds what Settings is mostly opened for,
+  the appearance and the backdrop, and art applications and Mac apps put
+  their general pane first (from memory: Photoshop, Safari, Finder,
+  Aseprite). It always opens there rather than on the last tab used:
+  with two tabs, the same place every time.
 - **Settings shows what can be seen as it changes.** The appearance,
   the backdrop, the text cursor and _Disable blinking text_ show in the
   window the moment they are changed, so the dark appearance can be
