@@ -147,9 +147,7 @@ The web menu bar's titles hot-track, as Windows 98's did: a thin raised
 bevel under the pointer, and a thin sunken one while the menu is open.
 So do the status bar's three cells that can be clicked, the canvas
 size, the zoom and the view, whose sunken border turns thin raised
-under a pointer that hovers. So does the sidebar's switch, the strip
-across the sidebar's top, which flat and as wide as the column read as
-a heading rather than a button. Only they do; the same hover on the title
+under a pointer that hovers. Only they do; the same hover on the title
 bars' buttons, the colours in the Colors panel and the selected
 character at the foot of the Characters panel was tried and dropped.
 The colours stay flat while held as well: a sunken press on them was

@@ -701,20 +701,6 @@ body {
     inset -1px -1px 0 var(--chrome-light);
 }
 
-/*
- * Under the pointer it hot-tracks, as the menu bar's titles do: a thin
- * raised bevel drawn as shadows. Flat at rest and the width of the
- * column, it read as a heading rather than something to press. Only for
- * a pointer that hovers: a tap would leave the bevel behind.
- */
-@media (hover: hover) {
-  .sidebar-switch:hover:not(:active):not([data-key-pressed]) {
-    box-shadow:
-      inset 1px 1px 0 var(--chrome-light),
-      inset -1px -1px 0 var(--chrome-shadow);
-  }
-}
-
 .sidebar-collapsed-column .sidebar-switch {
   justify-content: center;
 }
