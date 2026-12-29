@@ -143,7 +143,8 @@ While typing would go somewhere else -- a field, a dialog, another
 window -- it is a still, dotted outline of its cell instead, whichever
 style is chosen, as a terminal's cursor is hollow when its window is not
 the one in front.
-_Disable blinking text_ on the General tab of Settings stops both on screen,
+_Disable blinking text_, under Accessibility on the General tab of
+Settings, stops both on screen,
 and so does the system's reduce-motion setting; blinking cells then hold
 lit.
 
@@ -1408,8 +1409,9 @@ unsaved changes. Dropping a file on the window does the same. A file
 already open in another window brings that window to the front instead.
 
 Saved themes and hotkey sets are shared, so a theme saved in one window
-shows up in the others, and so are the cursor style and Animate
-Blinking. Everything else is each window's own: the hotkey set in use,
+shows up in the others, and so are the General tab's settings:
+the appearance, the backdrop, the cursor style and _Disable blinking
+text_. Everything else is each window's own: the hotkey set in use,
 recent characters, the emoji skin tone, the panels, the paste mode and
 the rest of the View settings. A new window starts with the ones you used
 last. Copying in one window and pasting in another keeps the colors and

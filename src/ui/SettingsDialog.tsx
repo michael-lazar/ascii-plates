@@ -657,7 +657,7 @@ function GeneralTab({
         </fieldset>
 
         <fieldset>
-          <legend>Blinking</legend>
+          <legend>Accessibility</legend>
           <div className="row">
             <label>
               <input
