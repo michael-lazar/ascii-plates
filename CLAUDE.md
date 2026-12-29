@@ -24,7 +24,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 
 ## Open Issues
 
-- You should be able to select and delete a ruler mark/span with the delete key`
+- You should be able to select and delete a ruler mark/span with the delete key. Options, wording and a working mock: https://claude.ai/artifact/HYXwpFUGwPxjK9ZGKMANzS.
 - A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
   - Appearance (Match system, Light, Dark) is in Settings ▸ General. Temporary preview in the app: Ctrl+Alt+Shift+D steps the character wells through with the chrome, black on white, and with the chrome with the hotkey keys in the brush's colours (src/ui/appearancePreview.ts); dark is direction B of https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf, with the soft blue latch on the flat tools and panel names and pressed-in wells on the options bar. The dark tokens are in styles.css, keyed on `data-appearance`; the Fluent icons are inverted in dark. What is left to fix or revisit is tracked in [DARK_MODE.md](DARK_MODE.md), kept the same way as these issues. Remove the key when the wells are picked.
 
