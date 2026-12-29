@@ -1,21 +1,11 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ATTR_BOLD, ATTR_ITALIC, setCell } from "@/core/grid";
 import { activeLayer } from "@/core/plate";
 import { rectSelection } from "@/core/selection";
 import { ATTRS, NUMBERED_TOOLS, SHOWN_TOOLS } from "@/state/types";
 import { installDesktopBridge, renderUI } from "@/test/utils";
 import { ToolBar } from "@/ui/ToolBar";
-
-// TEMPORARY, with iconPreview.tsx: the app opens on the Fluent picks while
-// they are judged, and these tests are about the shipped icons.
-vi.mock("@/ui/iconPreview", () => ({
-  useIconPreview: () => ({
-    tool: (_: unknown, shipped: unknown) => shipped,
-    attr: (_: unknown, shipped: unknown) => shipped,
-    view: (_: unknown, shipped: unknown) => shipped,
-  }),
-}));
 
 /** The view toggles under the tools, in the order they are shown. */
 const VIEW_TOGGLES = ["Cell grid", "Guides", "Reference image", "Preview window"];
@@ -72,26 +62,28 @@ describe("ToolBar", () => {
     expect(screen.queryByRole("button", { name: "Spline" })).toBeNull();
   });
 
-  it("draws every icon on the grid it was authored on", () => {
+  it("draws every icon at the size Fluent draws it, unscaled", () => {
     const { container } = renderUI(<ToolBar />);
-
-    // Pixel art has to land on whole pixels. A viewBox off the 16 grid, or
-    // a renderer free to smooth, and the keyline goes soft.
     for (const svg of container.querySelectorAll(".tool-button svg")) {
-      expect(svg.getAttribute("viewBox")).toBe("0 0 16 16");
-      expect(svg.getAttribute("shape-rendering")).toBe("crispEdges");
-      expect(svg.getAttribute("width")).toBe("16");
+      expect(svg.getAttribute("viewBox")).toBe("0 0 20 20");
+      expect(svg.getAttribute("width")).toBe("20");
     }
   });
 
-  it("gives each tool its own silhouette, not just its own detail", () => {
+  it("gives each button in a group its own icon", () => {
     const { container } = renderUI(<ToolBar />);
-
-    // The set this replaced was one stroke weight in one colour, so the
-    // only thing separating two tools was their interior detail. Every
-    // icon here has to differ in the pixels themselves.
-    const drawn = [...container.querySelectorAll(".tool-button svg")].map((svg) => svg.innerHTML);
-    expect(new Set(drawn).size).toBe(SHOWN_TOOLS.length + ATTRS.length + VIEW_TOGGLES.length);
+    // The Reference tool and the reference image switch share Fluent's
+    // image, as they show the same thing, so each group is checked alone.
+    for (const [group, count] of [
+      [".toolbar-group", SHOWN_TOOLS.length],
+      [".toolbar-attrs", ATTRS.length],
+      [".toolbar-toggles", VIEW_TOGGLES.length],
+    ] as const) {
+      const drawn = [...container.querySelectorAll(`${group} .tool-button svg`)].map(
+        (svg) => svg.innerHTML,
+      );
+      expect(new Set(drawn).size).toBe(count);
+    }
   });
 
   it("marks the active tool as pressed, and only that one", () => {

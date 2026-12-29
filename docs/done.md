@@ -6,6 +6,21 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The Fluent icons are the tool column's.** The picks of 24 December
+  stand, the style switches included over the old pixel ones: they are
+  inline SVG in `icons.tsx` now, in one ink (`.fluent-icon`, the dark
+  grey-white they were judged in through the preview's 0.91 invert), a
+  greyed one faded rather than embossed as the preview showed it. About
+  credits Fluent under its MIT licence, whose text ships in
+  `public/licenses`. The preview and its keys are gone; the pixel tool
+  column is kept as data in `icons.legacy.tsx`, as the hairline set
+  before it was. The Spline tool, with no button, has no icon.
+
+- **The dark appearance is done, bar the character wells.** Its running
+  list (DARK_MODE.md) went with the issue; polish goes on as it is
+  noticed. Which way the character wells go is still open, with the
+  temporary Ctrl+Alt+Shift+D to compare them.
+
 - **Select a ruler mark and press Delete.** A click anywhere on a mark
   or span selects it, as a guide is clicked in Figma (from memory), and
   whatever a drag makes, moves or resizes is left selected, so a wrong
@@ -1043,6 +1058,7 @@ pending, so nothing here needs reading before picking something up.
   since a cell holds two colors and a press could not say which one was
   meant. Scoped in an artifact (_Replace Mode_), with a live copy of the
   bar to judge widths at the minimum window.
+
   - **A mode, not a tool.** The four tools compose every cell through
     `brushCell`, so the mode is one branch there, and nibs, straight
     strokes, the hover ghost, the preview window and undo all came for
@@ -1234,11 +1250,11 @@ pending, so nothing here needs reading before picking something up.
   traced through each browser in _Font List Flows_
   (https://claude.ai/artifact/L6D9ZR1Rk1KehqjsVc6d8V). A third list under
   Recent and Used, named after the family, holds every character the
-  font's character map has: jgs_Font's 433 on one scroll, where they were
+  font's character map has: jgs*Font's 433 on one scroll, where they were
   spread over twelve categories. It has the categories' headings and no
   heading of its own, as a search does. A character filed only in a view
   (CP437) is listed there; one no category holds is listed last under
-  _Uncategorized_, the magnifier's word for it. There is no size limit,
+  \_Uncategorized*, the magnifier's word for it. There is no size limit,
   so Menlo's 2,638 are listed too, rather than an entry that comes and
   goes. In place of the list: _Loading…_, an _Allow font access_ button
   alone, _Font permission denied_, _jgs_Font is not installed_ (the
@@ -1636,6 +1652,7 @@ pending, so nothing here needs reading before picking something up.
   least; the 49 findings, with steps and a suggested fix each, are at
   https://claude.ai/artifact/Qk5TiRi1g6ihwVunUNMwCB, and the ones
   picked there were fixed.
+
   - _Gestures and the history._ Undo and Redo do nothing while a stroke
     or a guide is in hand. Changing tool, pasting, lifting a selection
     or changing layer mid-stroke lands the stroke as its own step, where
@@ -1905,7 +1922,7 @@ pending, so nothing here needs reading before picking something up.
   `maximum-scale=1`, which stops that and, on iOS, still lets the page
   be pinched. A quick double tap zoomed the page rather than reaching
   the Pan tool's button, a swatch or the crop frame: `touch-action:
-  manipulation` on the root. A press and hold selected the chrome's
+manipulation` on the root. A press and hold selected the chrome's
   words and brought up the Copy bubble: under `(pointer: coarse)` the
   app is not selectable and has no callout, fields excepted, so with a
   mouse labels still select as before. And a drag on a panel's grip or
@@ -2702,6 +2719,7 @@ pending, so nothing here needs reading before picking something up.
   the Settings switch and nothing else. With `--file`, `plates` answers
   for a document that is not open, from the file itself, and keeps a
   `.bak` beside it, as there is no Undo there.
+
 - **Every panel has a slot, and the sidebar's switch is on the options
   bar.** The sidebar had grown by additions: a band of its own at the
   options bar's height, a push button on it that said _Collapse_ at one
@@ -2837,6 +2855,7 @@ pending, so nothing here needs reading before picking something up.
   dots with the fraction pushed into the gaps stopped touching, so the
   weights were wrong; a pattern fitted to the cell and antialiased was
   soft and banded. What was built gives up the cell edge instead:
+
   - _One grid of dots for the document._ A dot is a square a whole
     number of device pixels on a side, the cell width over eight,
     rounded (`dotSize` in `src/render/blocks.ts`), counted from the
@@ -2865,6 +2884,7 @@ pending, so nothing here needs reading before picking something up.
   shades as text, so they show the font's own. The dot only grows a
   whole pixel at a time, so the number across a cell drifts between
   about 6 and 10 as the zoom changes.
+
 - **The Themes and Fonts windows open from a word.** The three dots
   at the end of the theme and font lists are _Edit…_ and _Browse…_ now.
   The same dots open a menu on the hotkey bar, and one mark was doing
@@ -2982,8 +3002,8 @@ pending, so nothing here needs reading before picking something up.
   - _"Not installed" is a fourth state word,_ for a document's font this
     machine lacks, in the Fonts window's list. The Document panel's list
     still writes it in parentheses.
-  Left for later: the same button in Settings ▸ New Documents, with Apply
-  Font setting the default.
+    Left for later: the same button in Settings ▸ New Documents, with Apply
+    Font setting the default.
 - **Box and Ellipse are solid figures.** They were rings of cells, broken
   into pieces as the marching ants on Select and Lasso are, and the two
   pairs were mixed up in use. Each is now a keylined figure in one flat
@@ -3016,7 +3036,7 @@ pending, so nothing here needs reading before picking something up.
 - **One way to mark what changed.** A name is followed by one word per
   state, after a middle dot: _edited_, _not saved_ and _in use_, as in
   _Ink · edited · in use_. The Colors panel's theme menu, the Colors
-  menu's Theme submenu and the hotkey set menu said _Ink*_ with a
+  menu's Theme submenu and the hotkey set menu said _Ink\*_ with a
   _(modified)_ tooltip, and the Themes window said _active_ and _Blue
   (edited)_. The middle dot is the only form that carries two states, it
   reads as plain text in a native menu, and the Preview window's title
@@ -3304,6 +3324,7 @@ pending, so nothing here needs reading before picking something up.
   https://claude.ai/artifact/A68kcJwWBmVFkVatVbdyBd. The two Manage
   menus' tooltips became just their names, as a list of verbs after a
   colon broke the copy guide.
+
 - **The keyboard audit is done.** The audit
   (https://claude.ai/artifact/Gnbz5JJ7tWKqjAuWadhjG4) found that nothing
   outside a text field could be reached or pressed from the keyboard. The
@@ -3493,6 +3514,7 @@ pending, so nothing here needs reading before picking something up.
   brush step took over a second, and a dense plate could not be saved.
   Drawing was not the cost, since only the rows in view are drawn; work
   that walks every cell was. The quick fixes:
+
   - Whether the plate blinks is kept with the flattened plate, not found
     by scanning every cell on each render.
   - The Fill preview keeps its region while the pointer stays inside it,
@@ -4455,7 +4477,7 @@ pending, so nothing here needs reading before picking something up.
   Selection covers it. A shift-click with the brush no longer draws a
   line from the cursor: the Line tool does that.
 - **An asterisk marks unsaved changes.** The window title, and the tab
-  title in the browser, read "Untitled*" when there are changes since
+  title in the browser, read "Untitled\*" when there are changes since
   the last save. On a Mac the close button's dot is still there too.
 - **Typing leaves the brush alone.** Typing on the canvas, or a hotkey
   typing its binding, used to make the last character typed the current
@@ -5317,8 +5339,7 @@ pending, so nothing here needs reading before picking something up.
   Where each one is, and the order they stack in, lives in preferences
   beside the font and the hotkeys, so a layout outlives the session. The
   floating stack is renumbered 0..n-1 on every change rather than counted
-  upwards, because the number is added to a z-index and the modal is at
-  50. A stored order is taken as a preference rather than as a fact --
+  upwards, because the number is added to a z-index and the modal is at 50. A stored order is taken as a preference rather than as a fact --
   anything unrecognised or repeated is dropped and anything missing goes
   on the end, so a file written by another build still opens with every
   panel somewhere.
@@ -6072,4 +6093,3 @@ pending, so nothing here needs reading before picking something up.
   as over a selection under Select. While a spline is being drawn, points
   of other guides no longer grow under the pointer, since a press there
   adds a point; only the path's first point does, once it would close it.
-

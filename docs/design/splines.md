@@ -436,7 +436,7 @@ than two points.
 | `src/render/preview.ts`                         | `drawSplines`.                                                                                                                               |
 | `src/render/renderer.ts`                        | Two `CHROME` colours.                                                                                                                        |
 | `src/ui/CanvasView.tsx`                         | Call `drawSplines`; a crosshair cursor for the tool.                                                                                         |
-| `src/ui/icons.tsx`                              | `TOOL_PIXELS.spline` — an S-curve with two nodes on it.                                                                                      |
+| `src/ui/icons.tsx`                              | `PIXEL_TOOL_PIXELS.spline` in `icons.legacy.tsx` — an S-curve with two nodes on it; the tool has no button, and so no Fluent icon.                                                                                      |
 | `src/ui/ToolOptions.tsx`                        | The Spline segment, and its `COMMANDS` entry.                                                                                                |
 | `src/ui/MenuBar.tsx`                            | `View ▸ Show Splines`.                                                                                                                       |
 | `src/ui/useKeyboard.ts`                         | Guards on `Delete`, `Enter`, `Escape`.                                                                                                       |

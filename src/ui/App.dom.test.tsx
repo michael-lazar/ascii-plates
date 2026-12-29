@@ -536,6 +536,9 @@ describe("App", () => {
       const dialog = screen.getByRole("dialog", { name: "About Ascii Plates" });
       expect(dialog).toHaveTextContent("[><((('>]Ascii Plates");
       expect(dialog).toHaveTextContent("A modern unicode art editor.");
+      // Fluent's MIT license asks for its notice to go with the icons.
+      expect(dialog).toHaveTextContent("Tool icons from Fluent UI System Icons");
+      expect(dialog).toHaveTextContent("MIT License, © Microsoft Corporation");
       // The browser's build is deployed, not installed: it has no version.
       expect(dialog).not.toHaveTextContent("Version");
 

@@ -9,8 +9,7 @@ import {
   type ToolDef,
 } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
-import { useIconPreview } from "@/ui/iconPreview";
-import { ATTR_ICON, TOOL_ICON, VIEW_ICON, VIEW_ICON_GREYED, type ViewToggle } from "@/ui/icons";
+import { ATTR_ICON, TOOL_ICON, VIEW_ICON, type ViewToggle } from "@/ui/icons";
 import { ModifierKeys } from "@/ui/ModifierKeys";
 import { PopupMenu } from "@/ui/PopupMenu";
 import { accelChord, accelLabel } from "@/ui/webKeys";
@@ -99,7 +98,6 @@ function attrKeys(def: AttrDef): string {
 export function ToolBar(): React.ReactElement {
   const { tool, prefs, brush, plate } = useEditor();
   const store = useStore();
-  const previewIcon = useIconPreview(store); // TEMPORARY, see iconPreview.tsx
   /** The Guides button's menu, open at a point. */
   const [guidesMenu, setGuidesMenu] = useState<{ x: number; y: number } | null>(null);
 
@@ -150,7 +148,7 @@ export function ToolBar(): React.ReactElement {
                 : undefined
             }
           >
-            {previewIcon.tool(def.id, TOOL_ICON[def.id])}
+            {TOOL_ICON[def.id]}
           </button>
         ))}
       </div>
@@ -174,7 +172,7 @@ export function ToolBar(): React.ReactElement {
               store.toggleAttr(def);
             }}
           >
-            {previewIcon.attr(def.id, ATTR_ICON[def.id])}
+            {ATTR_ICON[def.id]}
           </button>
         ))}
       </div>
@@ -206,11 +204,7 @@ export function ToolBar(): React.ReactElement {
                 : undefined
             }
           >
-            {previewIcon.view(
-              def.id,
-              greyed[def.id] ? VIEW_ICON_GREYED[def.id] : VIEW_ICON[def.id],
-              greyed[def.id] === true,
-            )}
+            {VIEW_ICON[def.id]}
           </button>
         ))}
       </div>

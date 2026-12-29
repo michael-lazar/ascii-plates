@@ -7,6 +7,24 @@ actually made rather than intentions.
 The short version: an icon is told apart by its **silhouette first and its
 colour second**. Interior detail is the last resort, not the first move.
 
+**The tool column is not pixel art any more.** The tools, the attribute
+switches and the view switches are Fluent UI System Icons (MIT, credited
+in About, the text in `public/licenses`), at 20px unscaled, one ink
+(`.fluent-icon`: black in light, `#e8e8e8` in dark), picked one by one in
+Regular or Filled (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z,
+kept for revisiting the weights): Filled for Type, Fill, Stamp
+(Fluent's classification), Line, Dropper, Crop and B, I, U, S; Regular
+for the rest; table, frame, image and picture*in_picture_enter for the
+view switches, the reference switch sharing the Reference tool's image.
+Fluent has no blink or reverse, so those are drawn in its manner: a lit
+cell beside a dashed unlit one, and an R knocked out of a rounded block.
+They were judged in place through a temporary preview against the pixel
+set, which won on nothing but its era; the pixel set is kept as data in
+`icons.legacy.tsx`. Everything else drawn in the chrome (the cell parts,
+the Fill reaches, the nib marks, the drop label, Fit to Window) is still
+pixel art, and the rest of this file is about that. \_The set* and _The
+attribute switches_ below describe the pixel tool column as it was.
+
 ---
 
 ## Why they are drawn rather than borrowed
@@ -116,10 +134,10 @@ to separate a future pair. Reach for an existing one first.
 
 ## Sizes and states
 
-Tool icons render at **16px**, panel glyphs at **12px**. Pixel art must
-render at its authored size or a whole multiple of it; anything else
-resamples and goes soft. This is why the tool icons are 16 and not the 19
-the old vector set used.
+Pixel icons render at **16px**, panel glyphs at **12px**; the Fluent tool
+column at 20px. Pixel art must render at its authored size or a whole
+multiple of it; anything else resamples and goes soft. This is why the
+pixel tool icons were 16 and not the 19 the old vector set used.
 
 Two states the era had and we should keep:
 
@@ -129,8 +147,9 @@ Two states the era had and we should keep:
   `G`) in white offset by `(+1, +1)`, then the same pixels in
   `--text-disabled` on top; light pixels drop out. The dark pixels rather
   than the whole silhouette, since a framed sheet greyed whole is one grey
-  square. `VIEW_ICON_GREYED` in `src/ui/icons.tsx` does this; the white
-  offset is the `.tool-button:disabled svg` filter.
+  square. The pixel view switches had `VIEW_ICON_GREYED` for this; the
+  white offset is the `.tool-button:disabled svg` filter. A greyed Fluent
+  icon is faded to 0.35 instead, unembossed.
 
 Neither needs new artwork. Both fall out of the pixel data.
 
@@ -183,6 +202,7 @@ mention again.
 3. **Draw it.** Keyline first, then the two tones, then the highlight.
 
 4. **Run the three tests**, all of which the toolbar will run on you:
+
    - **Squint.** Blur it to about 1.5px. If it merges with a neighbour,
      the silhouettes are too close — fix the mass, not the detail.
    - **Greyscale.** Desaturate the row. Everything must still be
@@ -196,20 +216,20 @@ mention again.
 
 ### The hue budget
 
-| Hue          | Spent on                               |
-| ------------ | -------------------------------------- |
-| Wood and red | Brush                                  |
-| Yellow       | Line (handles only)                    |
-| Blue         | Box                                    |
-| Green        | Ellipse                                |
-| Violet       | Fill                                   |
-| Pink         | Erase                                  |
-| Teal         | Stamp                                  |
-| Red          | Dropper                                |
-| White        | Pan, Crop                              |
-| None         | Type, Select, Lasso                    |
-| Grey shadow  | The six attribute switches                 |
-| A picture    | Reference: blue sky, yellow, green     |
+| Hue          | Spent on                           |
+| ------------ | ---------------------------------- |
+| Wood and red | Brush                              |
+| Yellow       | Line (handles only)                |
+| Blue         | Box                                |
+| Green        | Ellipse                            |
+| Violet       | Fill                               |
+| Pink         | Erase                              |
+| Teal         | Stamp                              |
+| Red          | Dropper                            |
+| White        | Pan, Crop                          |
+| None         | Type, Select, Lasso                |
+| Grey shadow  | The six attribute switches         |
+| A picture    | Reference: blue sky, yellow, green |
 
 Three icons are deliberately achromatic. They are drawing aids rather than
 objects — a letter, a marquee, a freehand marquee — and their forms are
@@ -246,22 +266,22 @@ drawing in greys, so the tool and the thing it moves read as one.
 
 ## The set
 
-| Tool      | Object                     | Hue                 | Kept apart from                                                     |
-| --------- | -------------------------- | ------------------- | ------------------------------------------------------------------- |
-| Type      | Bold `A` on a baseline     | black               | Everything — it is the only letterform                              |
-| Brush     | Wood, ferrule, loaded tip  | wood, red           | Line, on thickness and temperature                                  |
-| Line      | Rule between two handles   | yellow              | Brush, on thickness; it is the sparsest thing in the row            |
-| Box       | A solid rectangle          | blue                | Select, on mass — a block of colour against one-pixel dashes        |
-| Ellipse   | The same, corners rounded  | green               | Box, on its corners and hue; Lasso, on mass                         |
-| Fill      | Paint can, tipped, pouring | violet              | Everything — the only violet, and the only thing pouring            |
-| Erase     | Tilted block, crumbs       | pink                | Everything — the only pink, and the only tilted block               |
-| Select    | Marching ants, rectangular | none                | Box, on mass; Lasso, on curvature                                   |
-| Lasso     | Marching ants, freehand    | none, wood          | Select, on curvature and the rope tail; Ellipse, on weight          |
+| Tool      | Object                     | Hue                 | Kept apart from                                                                          |
+| --------- | -------------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| Type      | Bold `A` on a baseline     | black               | Everything — it is the only letterform                                                   |
+| Brush     | Wood, ferrule, loaded tip  | wood, red           | Line, on thickness and temperature                                                       |
+| Line      | Rule between two handles   | yellow              | Brush, on thickness; it is the sparsest thing in the row                                 |
+| Box       | A solid rectangle          | blue                | Select, on mass — a block of colour against one-pixel dashes                             |
+| Ellipse   | The same, corners rounded  | green               | Box, on its corners and hue; Lasso, on mass                                              |
+| Fill      | Paint can, tipped, pouring | violet              | Everything — the only violet, and the only thing pouring                                 |
+| Erase     | Tilted block, crumbs       | pink                | Everything — the only pink, and the only tilted block                                    |
+| Select    | Marching ants, rectangular | none                | Box, on mass; Lasso, on curvature                                                        |
+| Lasso     | Marching ants, freehand    | none, wood          | Select, on curvature and the rope tail; Ellipse, on weight                               |
 | Stamp     | Upright stamp on a surface | teal                | Dropper, on where the weight sits: bottom-heavy and seated against top-heavy and pointed |
-| Dropper   | Pipette, bulb and barrel   | red                 | Brush, on standing upright rather than lying on a diagonal          |
-| Crop      | A sheet with trim marks    | white               | Select, on mass — a solid sheet against dashes on nothing           |
-| Reference | A picture on a sheet       | blue, yellow, green | Crop, on what is on the sheet — a full picture against an empty one |
-| Pan       | A four-way move cross      | white               | Everything — nothing else is radially symmetrical                   |
+| Dropper   | Pipette, bulb and barrel   | red                 | Brush, on standing upright rather than lying on a diagonal                               |
+| Crop      | A sheet with trim marks    | white               | Select, on mass — a solid sheet against dashes on nothing                                |
+| Reference | A picture on a sheet       | blue, yellow, green | Crop, on what is on the sheet — a full picture against an empty one                      |
+| Pan       | A four-way move cross      | white               | Everything — nothing else is radially symmetrical                                        |
 
 ### The attribute switches
 
@@ -449,6 +469,7 @@ still a hollow square the size of the marquee, and a solid is not. The
 keylined solid in one flat tone was picked. The shadow tone along its
 bottom and right shipped first and went the same day: one pixel of it
 barely showed at 16px, and the figure is plainer without.
+
 - **Brush and line** are the two diagonals, both running down-left.
   Resolved on thickness and temperature: a fat warm implement against two
   black pixels of rule between two yellow handles.
@@ -550,12 +571,15 @@ and its viewfinder, the second as path data for the hairline. Nothing
 imports it either; the grids are in the same format, and `pixelIcon`
 renders any of them.
 
+The Fluent tool column is in `src/ui/icons.tsx` (`TOOL_ICON`,
+`ATTR_ICON`, `VIEW_ICON`), as path data. The pixel grids still in use are
+there too.
 
-The grids are in `src/ui/icons.tsx`, one per tool, each above a comment
-saying what it is and what keeps it apart from its nearest neighbour.
-
-`src/ui/icons.legacy.tsx` holds the hairline set this replaced, exported as
-`LEGACY_TOOL_ICON` and `LEGACY_SHAPE_STYLE_ICON`. Nothing imports it. It is
+`src/ui/icons.legacy.tsx` holds the hairline set the pixel set replaced,
+exported as `LEGACY_TOOL_ICON` and `LEGACY_SHAPE_STYLE_ICON`, and the
+pixel tool column the Fluent icons replaced, as `PIXEL_TOOL_PIXELS`,
+`PIXEL_ATTR_PIXELS` and `PIXEL_VIEW_PIXELS`, one grid per button, each
+above its comment. Nothing imports it. It is
 kept so the old drawings are recoverable without going through the history,
 and so the two can be put side by side.
 

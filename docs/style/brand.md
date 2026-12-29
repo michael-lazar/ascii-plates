@@ -7,11 +7,11 @@ around them follow [copy.md](copy.md).
 
 ## The name
 
-| Form | Text | For |
-| --- | --- | --- |
-| Fish | `[><((('>]` | Alone, as the first title of the browser's menu bar (a menu holding About and Settings, where the Mac's menu bar has the application menu), where a screen reader reads it as the plain name; and over the plain name in About, hidden from a screen reader |
-| Name | `[><((('>] Ascii Plates` | Outside the app, where a name is shown without the icon: the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export |
-| Plain name | `Ascii Plates` | Inside the app, where the system shows it, and in running text: window and tab titles, the name under the web build's home-screen icon, the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), under the fish in About, and beside the icon in the README header |
+| Form       | Text                     | For                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fish       | `[><((('>]`              | Alone, as the first title of the browser's menu bar (a menu holding About and Settings, where the Mac's menu bar has the application menu), where a screen reader reads it as the plain name; and over the plain name in About, hidden from a screen reader                                                                                                               |
+| Name       | `[><((('>] Ascii Plates` | Outside the app, where a name is shown without the icon: the README heading, the GitHub description, package listings, terminal output, release titles, a signature inside an export                                                                                                                                                                                      |
+| Plain name | `Ascii Plates`           | Inside the app, where the system shows it, and in running text: window and tab titles, the name under the web build's home-screen icon, the macOS menu bar and Dock, the `.app` and the Start menu entry (`productName`), menu items (_About Ascii Plates_), messages (_not an Ascii Plates document_), under the fish in About, and beside the icon in the README header |
 
 **Ascii**, in mixed case. It reads as the program's name rather than a
 claim about the character set, which the tagline would then contradict.
@@ -42,11 +42,11 @@ since the program draws emoji and CJK as well as ASCII.
 
 ## The icons
 
-| Icon | Drawing | Files |
-| --- | --- | --- |
-| App | The typed fish `><>` alone, white on ANSI blue water in Apple's rounded square | `build/icon.icns`, `icon.ico`, `icon.png` |
-| `.plate` document | A page with a folded corner carrying the app icon's tile, and _PLATE_ under it from 48 pixels up | `build/plate.icns`, `plate.ico` |
-| Web favicon | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
+| Icon              | Drawing                                                                                                             | Files                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App               | The typed fish `><>` alone, white on ANSI blue water in Apple's rounded square                                      | `build/icon.icns`, `icon.ico`, `icon.png`                                                                                                             |
+| `.plate` document | A page with a folded corner carrying the app icon's tile, and _PLATE_ under it from 48 pixels up                    | `build/plate.icns`, `plate.ico`                                                                                                                       |
+| Web favicon       | The AA mark from [ascii.mozz.us](https://ascii.mozz.us), white on navy (`#000080`) where the site's is white on red | `public/favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`; the last two are also the home-screen icons in `public/manifest.webmanifest` |
 
 The tile is the canvas: one mark, straight on it, with nothing framed
 inside. A plate with a ruled border was tried there, and read as a
@@ -70,7 +70,10 @@ Help carries _Report an Issue_, which opens a new GitHub issue with the
 version and the platform already filled in, and _Release Notes_, which
 opens the releases page on GitHub. What changed is also kept in
 [CHANGELOG.md](../../CHANGELOG.md). About links the repository and
-the license (Human Software License 1.0.0).
+the license (Human Software License 1.0.0), and last credits the tool
+icons: _Tool icons from Fluent UI System Icons_, linking Fluent's
+repository, over _MIT License, © Microsoft Corporation_. The MIT text
+ships with the build in `public/licenses/fluent-ui-system-icons.txt`.
 
 In the browser, the fish menu ends with _ascii.mozz.us_, a link home to
 the site the web build lives on. It is the one item drawn in another's

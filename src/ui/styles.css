@@ -294,11 +294,21 @@
 }
 
 /*
- * The Fluent icons the temporary icon preview draws (iconPreview.tsx) are
- * black on transparent, so in dark they are turned light.
+ * The Fluent icons in the tool column (icons.tsx) are one ink: black in
+ * light, and in dark the light grey they were judged in (black inverted
+ * by 0.91). A greyed one is faded rather than embossed, as the pixel
+ * marks are.
  */
-:root[data-appearance="dark"] img[data-icon-preview] {
-  filter: invert(0.91);
+.fluent-icon {
+  color: #000000;
+}
+
+:root[data-appearance="dark"] .fluent-icon {
+  color: #e8e8e8;
+}
+
+.tool-button:disabled .fluent-icon {
+  opacity: 0.35;
 }
 
 * {
@@ -1347,7 +1357,7 @@ textarea:focus-visible {
  * rather than as a line, so it is seen at a glance.
  */
 /* A greyed mark is embossed, as a greyed stepper's is. */
-.tool-button:disabled svg {
+.tool-button:disabled svg:not(.fluent-icon) {
   filter: drop-shadow(1px 1px 0 var(--emboss));
 }
 

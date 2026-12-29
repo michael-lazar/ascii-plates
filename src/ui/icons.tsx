@@ -111,540 +111,169 @@ function pixelIcon(
   );
 }
 
+/* --- the tool column: Fluent ------------------------------------------- */
+
+/** The size Fluent draws its icons at, shown unscaled. */
+const FLUENT_SIZE = 20;
+
 /**
- * The thirteen tools.
- *
- * Each comment says what the icon is and, where it matters, what keeps it
- * apart from its nearest neighbour. If that second sentence cannot be
- * written, the icon is not finished.
+ * One icon in the tool column, on Fluent's 20px grid, in `currentColor`
+ * (`.fluent-icon` sets the ink for each appearance). Fluent's shapes are
+ * drawn for that size and anti-aliased, so unlike the pixel icons they are
+ * not drawn with `crispEdges`.
  */
-const TOOL_PIXELS: Record<ToolId, Pixels> = {
-  /**
-   * A bold capital on a baseline, symmetrical on the centre line. It had
-   * a caret beside it once, which pulled the whole icon to one side; the
-   * letter alone is enough. Nothing else in the row is a letter, so it
-   * never has to be compared with anything.
-   */
-  type: [
-    "................",
-    "......KKKK......",
-    "......KKKK......",
-    ".....KKKKKK.....",
-    ".....KK..KK.....",
-    "....KKK..KKK....",
-    "....KK....KK....",
-    "...KKK....KKK...",
-    "...KKKKKKKKKK...",
-    "..KKKKKKKKKKKK..",
-    "..KK........KK..",
-    ".KKK........KKK.",
-    ".KK..........KK.",
-    "................",
-    ".GGGGGGGGGGGGGG.",
-    "................",
-  ],
-  /**
-   * Wood, ferrule, and red on the tip. Points down-left. Kept apart from
-   * the line by thickness and by temperature.
-   */
-  brush: [
-    "...........KKK..",
-    "..........KnNKK.",
-    ".........KnNNK..",
-    "........KnNNK...",
-    ".......KnNNK....",
-    "......KnNNK.....",
-    ".....KnNNK......",
-    "....KLLLK.......",
-    "...KLWLLK.......",
-    "...KWLLLK.......",
-    "..KKLLLK........",
-    "..KRRKK.........",
-    ".KRRRK..........",
-    ".KRRK...........",
-    "KRRK............",
-    "KKK.............",
-  ],
-  /**
-   * Two handles and the run between them, at exactly one column per row.
-   * Any other slope stutters: two rows land on the same column and the
-   * join shows as a kink in the middle of a line meant to be straight.
-   */
-  line: [
-    "............KKK.",
-    "............KYK.",
-    "............KKK.",
-    "...........KK...",
-    "..........KK....",
-    ".........KK.....",
-    "........KK......",
-    ".......KK.......",
-    "......KK........",
-    ".....KK.........",
-    "....KK..........",
-    "...KK...........",
-    ".KKK............",
-    ".KYK............",
-    ".KKK............",
-    "................",
-  ],
-  /**
-   * A solid rectangle: a keyline round one flat blue, with no second
-   * tone, since at this size one pixel of it barely showed. It was a ring
-   * of cells, which was the shape as it lands on the plate and also a
-   * broken outline, as the marquee is.
-   * Kept apart from the marquee on mass: a block of colour against dashes
-   * on nothing. Against the Bg cell part, which is also a keylined blue
-   * square: that one has a hash in it, and lives on the options bar.
-   */
-  box: [
-    "................",
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KbbbbbbbbbbK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-    "................",
-  ],
-  /**
-   * The same figure with its corners rounded off, in green. Box and
-   * ellipse are a deliberate pair, told apart by the corners and the hue.
-   * Kept apart from the lasso as the box is from the marquee, and by
-   * having no tail.
-   */
-  ellipse: [
-    "................",
-    "................",
-    ".....KKKKKK.....",
-    "....KeeeeeeK....",
-    "...KeeeeeeeeK...",
-    "..KeeeeeeeeeeK..",
-    "..KeeeeeeeeeeK..",
-    "..KeeeeeeeeeeK..",
-    "..KeeeeeeeeeeK..",
-    "..KeeeeeeeeeeK..",
-    "..KeeeeeeeeeeK..",
-    "...KeeeeeeeeK...",
-    "....KeeeeeeK....",
-    ".....KKKKKK.....",
-    "................",
-    "................",
-  ],
-  /**
-   * A paint can in profile, tipped, pouring off the bottom of the frame.
-   * It was a bucket with a handle for a while; the handle hangs on the
-   * same side the paint comes out, and at this size they cannot both be
-   * had. Losing it freed the pixels the pour needed.
-   */
-  fill: [
-    "................",
-    ".......K........",
-    "......KWK.......",
-    ".....KLWWK......",
-    "....KLLLWWK.....",
-    "...KLLLLLWWK....",
-    "..KGGLLLLLWWK...",
-    "..KKGGLLLLLLvKK.",
-    "....KGGGLLLKvK..",
-    ".....KGGGLKVK...",
-    "......KGGKVK....",
-    ".......KKvvK....",
-    "........KvvK....",
-    ".........KvK....",
-    ".........KvK....",
-    ".........KKK....",
-  ],
-  /**
-   * A block eraser in three-quarter view: three hard-edged faces, two pink
-   * tones, crumbs, and the surface it is clearing. The only pink here.
-   */
-  erase: [
-    "................",
-    "................",
-    ".........K......",
-    ".......KKpKK....",
-    "....KKKpppppKK..",
-    "..KKppppppKKPK..",
-    "..KKKpppKKPPPK..",
-    "..KPPKKKPPPPPK..",
-    "..KPPPKPPPPPPK..",
-    "..KPPPKPPPPPKK..",
-    "..KKPPKPPKKK....",
-    "....KKKKK.......",
-    "......K.........",
-    "...GG......GG...",
-    "........G.......",
-    "KKKKKKKKKKKKKKKK",
-  ],
-  /**
-   * Teal, upright, bilaterally symmetrical, with a narrow neck and a flat
-   * base plate. Kept apart from the dropper by where the weight sits:
-   * this is bottom-heavy and seated, that is top-heavy and pointed. Teal
-   * is the paste modes' hue too, on purpose: the stamp is the tool that
-   * lands blocks by them.
-   */
-  stamp: [
-    "......KKKK......",
-    "......KDDK......",
-    "......KDDK......",
-    "......KDDK......",
-    "....KKKKKKKK....",
-    "....KDDDDDDK....",
-    "...KccccccccK...",
-    "...KCCCCCCCCK...",
-    "..KCCCCCCCCCCK..",
-    "..KCCCCCCCCCCK..",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-    "KKKKKKKKKKKKKKKK",
-    "................",
-  ],
-  /**
-   * Marching ants and nothing else. Maximum emptiness, hard right angles,
-   * no colour at all.
-   */
-  select: [
-    "................",
-    "................",
-    ".KKK..KKK..KKKK.",
-    ".K............K.",
-    ".K............K.",
-    "................",
-    ".K............K.",
-    ".K............K.",
-    ".K............K.",
-    "................",
-    ".K............K.",
-    ".K............K.",
-    "................",
-    ".KKK..KKK..KKKK.",
-    "................",
-    "................",
-  ],
-  /**
-   * The same ants, run freehand, with a solid rope tail. Shares a family
-   * with the marquee on purpose -- they produce the same kind of thing --
-   * and is separated from it by curvature and by the tail.
-   */
-  lasso: [
-    "................",
-    "....KKK..KKK....",
-    "..KK........KK..",
-    "..K..........K..",
-    ".K............K.",
-    "..............K.",
-    ".K............K.",
-    ".K............K.",
-    "..K.........K...",
-    "..K.........K...",
-    "...KK.....KK....",
-    ".....KKKKK......",
-    ".....KnnK.......",
-    "....KnnK........",
-    "....KnK.........",
-    "...KnK..........",
-  ],
-  /**
-   * A pipette drawn on the centre line: bulb, collar, glass tapering to a
-   * point, red in the barrel.
-   */
-  dropper: [
-    "................",
-    ".....KKKKKK.....",
-    "....KGGGGGGK....",
-    "...KGWGGGGGGK...",
-    "...KGWGGGGGGK...",
-    "...KGGGGGGGGK...",
-    "....KGGGGGGK....",
-    "...KKKKKKKKKK...",
-    "...KKLWLLLLKK...",
-    "...KKKKKKKKKK...",
-    ".....KrrrrK.....",
-    ".....KrrrrK.....",
-    "......KRRK......",
-    "......KRRK......",
-    "......KRRK......",
-    ".......KK.......",
-  ],
-  /**
-   * A straight path with its control points on it.
-   *
-   * The points are the whole of what distinguishes a spline from a
-   * zigzag: they say the line can be taken hold of. Drawn hollow, the
-   * way they are drawn on the canvas, and the legs straight because a
-   * guide is straight between its points.
-   */
-  spline: [
-    "................",
-    "................",
-    "................",
-    ".......KKKK.....",
-    ".......KWWK.....",
-    ".......KWWK.....",
-    ".......KKKK.....",
-    "......PP..PP....",
-    ".....PP....PP...",
-    "....PP......PP..",
-    "...PP.......KKKK",
-    ".KKKK.......KWWK",
-    ".KWWK.......KWWK",
-    ".KWWK.......KKKK",
-    ".KKKK...........",
-    "................",
-  ],
-  /**
-   * A picture on a sheet: blue sky, yellow sun, a green hill on a darker
-   * field. The same drawing as the switch at the foot of the column, in
-   * colour, so the tool and the switch for what it moves read as one
-   * thing. Kept apart from Crop, the other framed sheet, on what is on it:
-   * Crop's sheet is empty and white, this one is a full picture.
-   */
-  reference: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KbbbbbbbbbbbbK.",
-    ".KbbbbbbbbYYbbK.",
-    ".KbbbbbbbbYYbbK.",
-    ".KbbbbbbbbbbbbK.",
-    ".KbbbbebbbbbbbK.",
-    ".KbbbeeebbbbbbK.",
-    ".KbbeeeeebbebbK.",
-    ".KbeeeeeeeeeebK.",
-    ".KEEEEEEEEEEEEK.",
-    ".KEEEEEEEEEEEEK.",
-    ".KEEEEEEEEEEEEK.",
-    ".KEEEEEEEEEEEEK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /**
-   * A sheet with a printer's trim marks standing off its four corners --
-   * the marks a plate is cut down to. The sheet carries the mass and the
-   * marks say where the knife goes. Kept apart from the marquee on mass:
-   * a solid white sheet against dashes on nothing.
-   */
-  crop: [
-    "...K........K...",
-    "...K........K...",
-    "................",
-    "KK.KKKKKKKKKK.KK",
-    "...KWWWWWWWWK...",
-    "...KWWWWWWWLK...",
-    "...KWWWWWWWLK...",
-    "...KWWWWWWWLK...",
-    "...KWWWWWWWLK...",
-    "...KWWWWWWWLK...",
-    "...KWWWWWWWLK...",
-    "...KWLLLLLLLK...",
-    "KK.KKKKKKKKKK.KK",
-    "................",
-    "...K........K...",
-    "...K........K...",
-  ],
-  /**
-   * The four-way move cross, at two-pixel shafts and full-width heads, lit
-   * from the upper left. It says the view goes any way you drag it, which
-   * the glove it replaced only said if you already knew the convention;
-   * nothing else in the row is radially symmetrical.
-   */
-  pan: [
-    ".......KK.......",
-    "......KWWK......",
-    ".....KWWWLK.....",
-    "....KKKWLKKK....",
-    "...K..KWLK..K...",
-    "..KK..KWLK..KK..",
-    ".KWKKKKWLKKKKWK.",
-    "KWWWWWWWWWWWWWWK",
-    "KWLLLLLWLLLLLLLK",
-    ".KLKKKKWLKKKKLK.",
-    "..KK..KWLK..KK..",
-    "...K..KWLK..K...",
-    "....KKKWLKKK....",
-    ".....KWWLLK.....",
-    "......KWLK......",
-    ".......KK.......",
-  ],
+function fluentIcon(body: React.ReactNode): React.ReactElement {
+  return (
+    <svg
+      className="fluent-icon"
+      width={FLUENT_SIZE}
+      height={FLUENT_SIZE}
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {body}
+    </svg>
+  );
+}
+
+/**
+ * The tools, the attribute switches and the view switches are Fluent UI
+ * System Icons (MIT, credited in About), picked one by one, Regular or
+ * Filled each (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z, kept for
+ * revisiting the weights). They replaced pixel art on a 16px grid, which
+ * is kept in `icons.legacy.tsx`. Fluent has no blink and no reverse, so
+ * those two are drawn here in its manner. The Spline tool has no button
+ * for now, so no icon.
+ */
+export const TOOL_ICON: Partial<Record<ToolId, React.ReactElement>> = {
+  /** Fluent text_t, Filled. */
+  type: fluentIcon(
+    <path d="M4 3.75c0-.41.34-.75.75-.75h10c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0V4.5h-3.5v11h1.25a.75.75 0 0 1 0 1.5h-4a.75.75 0 0 1 0-1.5H9v-11H5.5v.75a.75.75 0 0 1-1.5 0z" />,
+  ),
+  /** Fluent paint_brush, Regular. */
+  brush: fluentIcon(
+    <path d="M5.5 2a.5.5 0 0 0-.5.5V11c0 1.1.9 2 2 2h1v3a2 2 0 1 0 4 0v-3h1a2 2 0 0 0 2-2V2.5a.5.5 0 0 0-.5-.5zm.5 8h8v1a1 1 0 0 1-1 1h-1.5a.5.5 0 0 0-.5.5V16a1 1 0 1 1-2 0v-3.5a.5.5 0 0 0-.5-.5H7a1 1 0 0 1-1-1zm8-1H6V3h4v1.5a.5.5 0 0 0 1 0V3h1v2.5a.5.5 0 0 0 1 0V3h1z" />,
+  ),
+  /** Fluent eraser, Regular. */
+  erase: fluentIcon(
+    <path d="M11.2 2.44a1.5 1.5 0 0 1 2.12 0l4.24 4.24a1.5 1.5 0 0 1 0 2.12L9.36 17h5.14a.5.5 0 1 1 0 1H7.82a1.5 1.5 0 0 1-1.14-.44l-4.24-4.24a1.5 1.5 0 0 1 0-2.12zm1.41.7a.5.5 0 0 0-.7 0L5.53 9.52l4.95 4.95 6.36-6.36a.5.5 0 0 0 0-.71zM9.78 15.18l-4.95-4.95-1.69 1.69a.5.5 0 0 0 0 .7l4.25 4.25c.2.2.5.2.7 0z" />,
+  ),
+  /** Fluent paint_bucket, Filled. */
+  fill: fluentIcon(
+    <path d="M9 2.5a.5.5 0 0 0-1 0V4q-.31.1-.56.35L2.35 9.44a1.5 1.5 0 0 0 0 2.12L6.7 15.9a1.5 1.5 0 0 0 2.12 0l5.09-5.09a1.5 1.5 0 0 0 0-2.12L9.56 4.35A2 2 0 0 0 9 4zm4.27 7.5H3.2L8 5.2v1.3a.5.5 0 0 0 1 0V5.2l4.19 4.2a.5.5 0 0 1 .08.6m2.75 1.4a.6.6 0 0 0-1.04 0l-1.65 2.82a2.51 2.51 0 1 0 4.34 0z" />,
+  ),
+  /** Fluent classification, Filled. */
+  stamp: fluentIcon(
+    <path d="M13.73 2.73c-.23.23-.51.6-.79 1.01a35 35 0 0 0-1.7 2.72L9.65 4.88a3 3 0 0 0-4.24 0L3.5 6.79a1 1 0 0 0 0 1.41l.33.34-1.4 1.4a1.5 1.5 0 0 0 0 2.11l5.52 5.51a1.5 1.5 0 0 0 2.12 0l1.4-1.4.32.34a1 1 0 0 0 1.42 0l1.9-1.91a3 3 0 0 0 0-4.25l-1.57-1.58a59 59 0 0 0 2.72-1.7c.4-.28.78-.56 1-.8a2.5 2.5 0 0 0-3.53-3.53m-2.98 12.73-1.39 1.4a.5.5 0 0 1-.7 0l-5.51-5.51a.5.5 0 0 1 0-.71l1.4-1.4zm2.06-7.43-.84-.84.04-.07a59 59 0 0 1 1.75-2.8q.43-.63.68-.88a1.5 1.5 0 1 1 2.12 2.12q-.26.25-.87.68a33 33 0 0 1-2.44 1.54l-.37.2z" />,
+  ),
+  /** Fluent line, Filled. */
+  line: fluentIcon(
+    <path d="M17.78 2.22c.3.3.3.77 0 1.06l-14.5 14.5a.75.75 0 0 1-1.06-1.06l14.5-14.5c.3-.3.77-.3 1.06 0" />,
+  ),
+  /** Fluent square, Regular. */
+  box: fluentIcon(
+    <path d="M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />,
+  ),
+  /** Fluent circle, Regular. */
+  ellipse: fluentIcon(
+    <path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14m-8 7a8 8 0 1 1 16 0 8 8 0 0 1-16 0" />,
+  ),
+  /** Fluent select_object, Regular. */
+  select: fluentIcon(
+    <path d="M6 4.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m11 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-11 11a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m11 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M7 4.5c0-.28.22-.5.5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 11c0-.28.22-.5.5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-3-8a.5.5 0 0 1 1 0v5a.5.5 0 0 1-1 0zm11 0a.5.5 0 0 1 1 0v5a.5.5 0 0 1-1 0z" />,
+  ),
+  /** Fluent lasso, Regular. */
+  lasso: fluentIcon(
+    <path d="M8.16 2.21a8 8 0 0 1 3.68 0 .5.5 0 0 1-.23.98 7 7 0 0 0-3.22 0 .5.5 0 0 1-.23-.98M6.48 3.36a.5.5 0 0 1-.16.68 7 7 0 0 0-2.28 2.28.5.5 0 1 1-.85-.53 8 8 0 0 1 2.6-2.6.5.5 0 0 1 .7.17m7.04 0a.5.5 0 0 1 .69-.17 8 8 0 0 1 2.6 2.6.5.5 0 0 1-.85.53 7 7 0 0 0-2.28-2.28.5.5 0 0 1-.16-.68M2.82 7.79a.5.5 0 0 1 .37.6 7 7 0 0 0 0 3.22.5.5 0 0 1-.98.23 8 8 0 0 1 0-3.68.5.5 0 0 1 .6-.37m14.37 0a.5.5 0 0 1 .6.37 8 8 0 0 1 0 3.68.5.5 0 0 1-.98-.23 7 7 0 0 0 0-3.22.5.5 0 0 1 .38-.6M3.36 13.52a.5.5 0 0 1 .68.16q.88 1.4 2.28 2.28a.5.5 0 1 1-.53.85 8 8 0 0 1-2.6-2.6.5.5 0 0 1 .17-.7m13.57.73a.5.5 0 1 0-.86-.5l-.02.03a4 4 0 0 1-.32.46 8 8 0 0 1-1.16 1.22A6.6 6.6 0 0 0 10.5 14c-1.52 0-2.49.9-2.49 2s.97 2 2.49 2a7 7 0 0 0 4.03-1.26 9 9 0 0 1 1.5 1.95l.02.03a.5.5 0 1 0 .9-.44s-.13-.24 0 0l-.01-.02-.1-.18-.3-.48a10 10 0 0 0-1.19-1.45l-.02-.03a9 9 0 0 0 1.6-1.86zM10.5 15c1.3 0 2.38.46 3.23 1.07-.85.53-1.93.93-3.23.93-1.13 0-1.49-.6-1.49-1s.36-1 1.49-1" />,
+  ),
+  /** Fluent eyedropper, Filled. */
+  dropper: fluentIcon(
+    <path d="M17.25 2.75a2.6 2.6 0 0 0-3.71 0L12.5 3.8l-.35-.35a1.5 1.5 0 0 0-2.12 0l-.59.59a1.5 1.5 0 0 0 0 2.12l.35.35-6.35 6.35A1.5 1.5 0 0 0 3 13.91v.5l-.96 2.26a1 1 0 0 0 1.32 1.31L5.6 17h.49c.4 0 .78-.16 1.06-.44l6.35-6.35.35.35a1.5 1.5 0 0 0 2.12 0l.59-.58a1.5 1.5 0 0 0 0-2.13l-.35-.35 1.04-1.04a2.6 2.6 0 0 0 0-3.7M10.5 7.21l2.3 2.3-6.36 6.34a.5.5 0 0 1-.35.15H5.5a1 1 0 0 0-.2.04l-2.34 1.03 1-2.36a1 1 0 0 0 .04-.2v-.6a.5.5 0 0 1 .15-.35z" />,
+  ),
+  /** Fluent hand_left, Regular. */
+  pan: fluentIcon(
+    <path d="M16 12.02q0 1.6-.6 3.08l-.6 1.42a2.6 2.6 0 0 1-1.17 1.29q-.4.21-.86.21h-2.55c-.77 0-1.49-.41-1.87-1.08-.5-.87-1.02-1.7-1.72-2.43l-1.32-1.39c-.44-.46-.97-.84-1.49-1.23l-.59-.45a.6.6 0 0 1-.23-.47c0-.75.54-1.57 1.22-1.79A3.3 3.3 0 0 1 7 9.47V4.5a1.5 1.5 0 0 1 2.05-1.4 1.5 1.5 0 0 1 2.9 0A1.5 1.5 0 0 1 14 4.5v.09A1.5 1.5 0 0 1 16 6zM12 4.5v4a.5.5 0 0 1-1 0v-5a.5.5 0 0 0-1 0v5a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.85.37h-.01q-.31-.35-.72-.58c-.7-.35-2.22-.57-2.4.5l.53.4c.52.4 1.04.78 1.48 1.24l1.33 1.38c.75.79 1.31 1.7 1.85 2.63.21.36.6.58 1.01.58h2.55q.2 0 .4-.1.49-.26.71-.78l.59-1.42q.53-1.3.53-2.7V6a.5.5 0 0 0-1 0v3.5a.5.5 0 0 1-1 0v-5a.5.5 0 0 0-1 0" />,
+  ),
+  /** Fluent image, Regular. */
+  reference: fluentIcon(
+    <path d="M14 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8q0 .56.28 1.02l4.67-4.59a1.5 1.5 0 0 1 2.1 0l4.67 4.59Q16 14.56 16 14V6a2 2 0 0 0-2-2zm0 12h8a2 2 0 0 0 1.01-.27l-4.66-4.58a.5.5 0 0 0-.7 0l-4.66 4.58A2 2 0 0 0 6 16" />,
+  ),
+  /** Fluent crop, Filled. */
+  crop: fluentIcon(
+    <path d="M6 2.75a.75.75 0 0 0-1.5 0V4.5H2.75a.75.75 0 0 0 0 1.5H4.5v6.75a2.75 2.75 0 0 0 2.75 2.75H14v1.75a.75.75 0 0 0 1.5 0V15.5h1.75a.75.75 0 0 0 0-1.5h-10C6.56 14 6 13.44 6 12.75zm8 4.5V13h1.5V7.25a2.75 2.75 0 0 0-2.75-2.75H7V6h5.75c.69 0 1.25.56 1.25 1.25" />,
+  ),
 };
 
-export const TOOL_ICON: Record<ToolId, React.ReactElement> = Object.fromEntries(
-  Object.entries(TOOL_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
-) as Record<ToolId, React.ReactElement>;
-
 /**
- * The six attribute switches: bold, italic, underline, strikethrough, blink
- * and reverse.
- *
- * The first four are letterforms, because B, I, U and S are what every
- * editor has taught these buttons to look like, and a picture of "bold"
- * that is not a bold letter has to be learned. That puts four letters in a
- * column whose only letterform was Type's A, so they are kept apart by
- * grouping as much as by drawing: they sit in their own block between two
- * grooves, none of them is an A, and each casts the grey shadow down and
- * to the right that no tool does.
- *
- * Blink and reverse have no letter any editor has taught, so they are
- * drawn as what they do to a cell, in the same shadow: blink as two cells,
- * reverse as a block of ink the size of the letters beside it.
- *
- * Among themselves, resolved on silhouette: weight (B) against slant (I),
- * a bar under the letter (U) against a bar through it (S), and two cells
- * (blink) against one block with a letter cut from it (reverse).
+ * B, I, U and S are the letterforms every editor has taught these buttons
+ * to look like. Blink is a lit cell beside an unlit one, dashed; reverse a
+ * block of ink with an R cut out of it.
  */
-const ATTR_PIXELS: Record<AttrId, Pixels> = {
-  /** A heavy B: 3px stem and bars, the lower bowl wider than the upper. */
-  bold: [
-    "................",
-    "................",
-    "...KKKKKKKK.....",
-    "...KKKKKKKKK....",
-    "...KKKGGGKKKG...",
-    "...KKKG..KKKG...",
-    "...KKKKKKKKGG...",
-    "...KKKKKKKKKK...",
-    "...KKKGGGGKKKG..",
-    "...KKKG...KKKG..",
-    "...KKKG...KKKG..",
-    "...KKKKKKKKKKG..",
-    "...KKKKKKKKKGG..",
-    "....GGGGGGGGG...",
-    "................",
-    "................",
-  ],
-  /** A serifed I leaning one column every two rows. */
-  italic: [
-    "................",
-    "................",
-    ".......KKKKKK...",
-    "........GKKGGG..",
-    ".........KKG....",
-    "........KKGG....",
-    "........KKG.....",
-    ".......KKGG.....",
-    ".......KKG......",
-    "......KKGG......",
-    "......KKG.......",
-    ".....KKGG.......",
-    "...KKKKKK.......",
-    "....GGGGGG......",
-    "................",
-    "................",
-  ],
-  /** A U standing on a rule that runs past it on both sides. */
-  underline: [
-    "................",
-    "................",
-    "....KK....KK....",
-    "....KKG...KKG...",
-    "....KKG...KKG...",
-    "....KKG...KKG...",
-    "....KKG...KKG...",
-    "....KKG...KKG...",
-    "....KKG...KKG...",
-    "....KKK..KKKG...",
-    ".....KKKKKKGG...",
-    "......KKKKGG....",
-    ".......GGGG.....",
-    "..KKKKKKKKKKKK..",
-    "...GGGGGGGGGGGG.",
-    "................",
-  ],
-  /** An S with a bar through its spine, longer than the letter is wide. */
-  strike: [
-    "................",
-    "................",
-    ".....KKKKKK.....",
-    "....KKKKKKKK....",
-    "....KKGGGGKKG...",
-    "....KKG....GG...",
-    "....KKKKKKK.....",
-    ".KKKKKKKKKKKKKK.",
-    "..GGGGGGGGKKGGGG",
-    "....KK....KKG...",
-    "....KKKKKKKKG...",
-    ".....KKKKKKGG...",
-    "......GGGGGG....",
-    "................",
-    "................",
-    "................",
-  ],
-  /**
-   * A lit cell beside the same cell in dots: the two frames a blinking
-   * plate exports as, side by side. The only switch of two masses.
-   */
-  blink: [
-    "................",
-    "................",
-    "KKKKKK..K.K.K.K.",
-    "KKKKKKG.........",
-    "KKKKKKG.K.....K.",
-    "KKKKKKG.........",
-    "KKKKKKG.K.....K.",
-    "KKKKKKG.........",
-    "KKKKKKG.K.....K.",
-    "KKKKKKG.........",
-    "KKKKKKG.K.....K.",
-    "KKKKKKG.........",
-    "KKKKKKG.K.K.K.K.",
-    ".GGGGGG.........",
-    "................",
-    "................",
-  ],
-  /**
-   * A block of ink with an R cut out of it: what reverse does to a glyph.
-   * The letters' own footprint, so it sits level with B, I, U and S.
-   * Against blink's lit cell, resolved on the letter in it and on its
-   * width: one square block against two narrow cells.
-   */
-  reverse: [
-    "................",
-    "................",
-    "...KKKKKKKKKK...",
-    "...KKKKKKKKKKG..",
-    "...KKWWWWWKKKG..",
-    "...KKWWKKWWKKG..",
-    "...KKWWKKWWKKG..",
-    "...KKWWWWWKKKG..",
-    "...KKWWKWWKKKG..",
-    "...KKWWKKWWKKG..",
-    "...KKWWKKWWKKG..",
-    "...KKKKKKKKKKG..",
-    "...KKKKKKKKKKG..",
-    "....GGGGGGGGGG..",
-    "................",
-    "................",
-  ],
+export const ATTR_ICON: Record<AttrId, React.ReactElement> = {
+  /** Fluent text_bold, Filled. */
+  bold: fluentIcon(
+    <path d="M5 4.5C5 3.67 5.67 3 6.5 3h3.88a4.12 4.12 0 0 1 3.44 6.39 4.2 4.2 0 0 1 1.43 3.24A4.36 4.36 0 0 1 10.88 17H6.5A1.5 1.5 0 0 1 5 15.5zM8 6v2.25h2.38a1.13 1.13 0 0 0 0-2.25zm0 5.25V14h2.88c.7 0 1.37-.54 1.37-1.37s-.69-1.38-1.37-1.38z" />,
+  ),
+  /** Fluent text_italic, Filled. */
+  italic: fluentIcon(
+    <path d="M8 3.25c0-.41.34-.75.75-.75h7.5a.75.75 0 0 1 0 1.5h-3.23L8.59 15.5h2.66a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5h3.23L11.41 4H8.75A.75.75 0 0 1 8 3.25" />,
+  ),
+  /** Fluent text_underline, Filled. */
+  underline: fluentIcon(
+    <path d="M6.5 3.75a.75.75 0 0 0-1.5 0V9c0 1.37.34 2.74 1.16 3.78A4.7 4.7 0 0 0 10 14.5c1.7 0 3-.65 3.84-1.72A6 6 0 0 0 15 9V3.75a.75.75 0 0 0-1.5 0V9a4.6 4.6 0 0 1-.84 2.85C12.13 12.53 11.3 13 10 13c-1.3 0-2.13-.47-2.66-1.15A4.6 4.6 0 0 1 6.5 9zM5.75 15.5a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5z" />,
+  ),
+  /** Fluent text_strikethrough, Filled. */
+  strike: fluentIcon(
+    <path d="M6.25 3.7c1-.7 2.33-1.2 3.75-1.2a6.4 6.4 0 0 1 5.1 2.3.75.75 0 0 1-1.2.9A5 5 0 0 0 10 4c-1.08 0-2.12.38-2.88.92C6.33 5.5 6 6.1 6 6.5c0 .78.38 1.29 1.11 1.71q.27.15.59.29H5.16a3.2 3.2 0 0 1-.66-2c0-1.1.8-2.11 1.75-2.8M16.5 10a.75.75 0 0 1 0 1.5h-1.66c.4.52.66 1.18.66 2 0 1.36-.87 2.38-1.91 3.01a7 7 0 0 1-3.59.99 8 8 0 0 1-3-.5 5 5 0 0 1-2.12-1.83.75.75 0 1 1 1.24-.84c.43.65.9 1.05 1.48 1.3.6.25 1.35.37 2.4.37.97 0 2.02-.28 2.8-.76q1.2-.76 1.2-1.74c0-.78-.38-1.29-1.11-1.71a5 5 0 0 0-.59-.29H3.5a.75.75 0 0 1 0-1.5z" />,
+  ),
+  /** Drawn for the app: a lit cell beside an unlit one. */
+  blink: fluentIcon(
+    <>
+      <rect x="3" y="4" width="6" height="12" rx="1.5" />
+      <rect
+        x="11.5"
+        y="4.5"
+        width="5"
+        height="11"
+        rx="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray="1.5 1.5"
+      />
+    </>,
+  ),
+  /** Drawn for the app: an R knocked out of a block of ink. */
+  reverse: fluentIcon(
+    <>
+      <defs>
+        <mask id="attr-reverse-knockout">
+          <rect width="20" height="20" fill="#fff" />
+          <path
+            d="M7.5 14.5v-9h3a2.5 2.5 0 0 1 0 5h-3M10.25 10.5l2.75 4"
+            fill="none"
+            stroke="#000"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </mask>
+      </defs>
+      <rect x="3" y="3" width="14" height="14" rx="3" mask="url(#attr-reverse-knockout)" />
+    </>,
+  ),
 };
 
-export const ATTR_ICON: Record<AttrId, React.ReactElement> = Object.fromEntries(
-  Object.entries(ATTR_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
-) as Record<AttrId, React.ReactElement>;
-
 /**
- * The two things that can be drawn over the plate without being part of
- * it and have a switch beside the tools: the cell grid and the border
- * guide. Each is the sheet with that one thing on it -- the same framed
- * sheet twice, so they read as a family apart from the tools, told apart
- * by what is on the sheet.
- *
- * Grid versus Guides, resolved on mass: the grid is lines right across
- * the sheet, the guide is one dashed rectangle inside it. The reference
- * switch is the third of the family, and the one with a picture on it;
- * the preview switch is the fourth.
- *
- * The last three have no button for now (see WITH_BUTTONS in ToolBar.tsx)
- * and are drawn so one can be given without drawing anything.
+ * The things that can be drawn over the plate without being part of it.
+ * Four have a switch beside the tools (WITH_BUTTONS in ToolBar.tsx): the
+ * cell grid (Fluent table), the guides (frame), the reference image
+ * (image, as the Reference tool) and the preview window
+ * (picture_in_picture_enter). The rest are switched from the View menu.
  */
 export type ViewToggle =
   | "grid"
@@ -655,187 +284,24 @@ export type ViewToggle =
   | "splines"
   | "mask";
 
-const VIEW_PIXELS: Record<ViewToggle, Pixels> = {
-  /** A sheet ruled into cells: two verticals and two horizontals. */
-  grid: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KDDDDDDDDDDDDK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KDDDDDDDDDDDDK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KLLLDLLLLDLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /** A sheet with the border's place marked on it in dashes. */
-  guides: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLKKLKKLKKLLK.",
-    ".KLLKLLLLLLKLLK.",
-    ".KLLKLLLLLLKLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLKLLLLLLKLLK.",
-    ".KLLKLLLLLLKLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLKKLKKLKKLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /**
-   * A sheet with a picture on it, in greys: sun, hill and field. The
-   * Reference tool is the same drawing in colour.
-   */
-  reference: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLLLLLLLDDLLK.",
-    ".KLLLLLLLLDDLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLLLDLLLLLLLK.",
-    ".KLLLDDDLLLLLLK.",
-    ".KLLDDDDDLLDLLK.",
-    ".KLDDDDDDDDDDLK.",
-    ".KDDDDDDDDDDDDK.",
-    ".KDDDDDDDDDDDDK.",
-    ".KDDDDDDDDDDDDK.",
-    ".KDDDDDDDDDDDDK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /**
-   * The sheet with an arrow down to a small copy of itself, for the
-   * preview window: the plate, shrunk.
-   *
-   * Preview versus Reference, resolved on orientation: the only diagonal
-   * in the family, where Reference is a mass across its foot. A window
-   * in the corner of the sheet was the other candidate, and under a
-   * squint it was a sheet with something dark low down, as Reference is.
-   */
-  preview: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLDLLLLLLLLLLK.",
-    ".KLLDLLDLLLLLLK.",
-    ".KLLLDLDLLLLLLK.",
-    ".KLLLLDDLLLLLLK.",
-    ".KLLDDDDLLLLLLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KLLLLLLLKKKKLK.",
-    ".KLLLLLLLKDDKLK.",
-    ".KLLLLLLLKDDKLK.",
-    ".KLLLLLLLKKKKLK.",
-    ".KLLLLLLLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /**
-   * The sheet crossed once each way, off centre, with the ruler's handle
-   * on the end of each line where it leaves the ruler: a mark on each.
-   * Off centre so it is not read as a target.
-   */
-  rulerMarks: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KLLLLKKKLLLLLK.",
-    ".KLLLLLKLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KKLLLLDLLLLLLK.",
-    ".KKDDDDDDDDDDDK.",
-    ".KKLLLLDLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KLLLLLDLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
-  /**
-   * The Spline tool's own drawing with its legs in grey, as the Reference
-   * switch is its tool in greys: the same shape, so the two read as the
-   * tool and its switch. Not on a sheet, unlike the rest of the family,
-   * since a sheet changed its shape and that was what was recognised.
-   */
-  splines: [
-    "................",
-    "................",
-    "................",
-    ".......KKKK.....",
-    ".......KWWK.....",
-    ".......KWWK.....",
-    ".......KKKK.....",
-    "......DD..DD....",
-    ".....DD....DD...",
-    "....DD......DD..",
-    "...DD.......KKKK",
-    ".KKKK.......KWWK",
-    ".KWWK.......KWWK",
-    ".KWWK.......KKKK",
-    ".KKKK...........",
-    "................",
-  ],
-  /**
-   * The sheet half blocked out down its left: the layer row's stencil,
-   * drawn on the sheet. Told from Reference, the other sheet with a mass
-   * on it, by direction: down one side rather than across the foot.
-   */
-  mask: [
-    "................",
-    ".KKKKKKKKKKKKKK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KDDDDDDLLLLLLK.",
-    ".KKKKKKKKKKKKKK.",
-    "................",
-  ],
+export const VIEW_ICON: Partial<Record<ViewToggle, React.ReactElement>> = {
+  /** Fluent table, Regular. */
+  grid: fluentIcon(
+    <path d="M17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5zm-13 9V13h3v3H5.36A1.5 1.5 0 0 1 4 14.5m8-1.5v3H8v-3zm2.5 3H13v-3h3v1.64A1.5 1.5 0 0 1 14.5 16M12 8v4H8V8zm1 0h3v4h-3zm-1-4v3H8V4zm1 0h1.64A1.5 1.5 0 0 1 16 5.5V7h-3zM7 4v3H4V5.36A1.5 1.5 0 0 1 5.5 4zm0 4v4H4V8z" />,
+  ),
+  /** Fluent frame, Regular. */
+  guides: fluentIcon(
+    <path d="M5 2.5a.5.5 0 0 0-1 0V4H2.5a.5.5 0 0 0 0 1H4v10H2.5a.5.5 0 0 0 0 1H4v1.5a.5.5 0 0 0 1 0V16h10v1.5a.5.5 0 0 0 1 0V16h1.5a.5.5 0 0 0 0-1H16V5h1.5a.5.5 0 0 0 0-1H16V2.5a.5.5 0 0 0-1 0V4H5zM15 5v10H5V5z" />,
+  ),
+  /** Fluent image, Regular. */
+  reference: fluentIcon(
+    <path d="M14 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8q0 .56.28 1.02l4.67-4.59a1.5 1.5 0 0 1 2.1 0l4.67 4.59Q16 14.56 16 14V6a2 2 0 0 0-2-2zm0 12h8a2 2 0 0 0 1.01-.27l-4.66-4.58a.5.5 0 0 0-.7 0l-4.66 4.58A2 2 0 0 0 6 16" />,
+  ),
+  /** Fluent picture_in_picture_enter, Regular. */
+  preview: fluentIcon(
+    <path d="M2 5.75A2.75 2.75 0 0 1 4.75 3h10.5A2.75 2.75 0 0 1 18 5.75V10h-1V5.75C17 4.78 16.22 4 15.25 4H4.75C3.78 4 3 4.78 3 5.75v6.5c0 .97.78 1.75 1.75 1.75H9v1H4.75A2.75 2.75 0 0 1 2 12.25zM11.5 11c-.83 0-1.5.67-1.5 1.5v4c0 .83.67 1.5 1.5 1.5h6c.83 0 1.5-.67 1.5-1.5v-4c0-.83-.67-1.5-1.5-1.5zM4.65 5.65c.2-.2.5-.2.7 0L8 8.29V6.5a.5.5 0 0 1 1 0v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1 0-1h1.8L4.64 6.35a.5.5 0 0 1 0-.7" />,
+  ),
 };
-
-export const VIEW_ICON: Record<ViewToggle, React.ReactElement> = Object.fromEntries(
-  Object.entries(VIEW_PIXELS).map(([id, pixels]) => [id, pixelIcon(pixels)]),
-) as Record<ViewToggle, React.ReactElement>;
-
-/**
- * An icon greyed, as the era greyed a toolbar bitmap: its dark pixels in
- * the disabled grey, the light ones dropped. The white pixel down and
- * right of each is the button's to add (`.tool-button:disabled svg`).
- *
- * The dark pixels rather than the whole outline: the view switches are
- * all a framed sheet, and the sheet's face greyed with its frame is one
- * grey square, whichever switch it was.
- */
-function greyedPixels(pixels: Pixels): Pixels {
-  return pixels.map((row) => row.replace(/[^KDG]/g, ".").replace(/[KD]/g, "G"));
-}
-
-/** The view switches greyed, for one with nothing to show. */
-export const VIEW_ICON_GREYED: Record<ViewToggle, React.ReactElement> = Object.fromEntries(
-  Object.entries(VIEW_PIXELS).map(([id, pixels]) => [id, pixelIcon(greyedPixels(pixels))]),
-) as Record<ViewToggle, React.ReactElement>;
 
 /**
  * The sheet with a ruler along its top and left, ticked as the real ones
