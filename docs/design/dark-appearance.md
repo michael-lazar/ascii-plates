@@ -28,7 +28,7 @@ different thing and keeps the word: the setting needs another name.
   `prefers-color-scheme` under the system choice. The dark tokens key off
   the attribute, not the media query, so the web build's override needs
   nothing more. Named _Appearance_, macOS's word for the same setting
-  (verified), with _Match system_ to pair with the Backdrop's _Match
+  (verified), with _Match system_ to pair with the Canvas backdrop's _Match
   appearance_ and _Match canvas_.
 - Done: the desktop app sets `nativeTheme.themeSource` from it (the page
   sends it on the `settings:setAppearance` channel), so native menus, the

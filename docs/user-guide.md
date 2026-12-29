@@ -1138,7 +1138,7 @@ In the desktop app the
 menus and title bar follow it too. It is not the document's theme, which
 is the art's sixteen colors.
 
-_Backdrop_ is the gray around the canvas. A thin gray line runs round
+_Canvas backdrop_ is the gray around the canvas. A thin gray line runs round
 the canvas's edge, lighter than a dark backdrop and darker than a light
 one, and the canvas casts a soft shadow outside it. _Match appearance_, the default, draws it dark
 in the dark appearance and light in the light one, whatever the canvas;

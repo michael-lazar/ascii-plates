@@ -32,7 +32,7 @@ doing work.
 The canvas is not drawn on the chrome. Behind it is the backdrop,
 `CHROME.backdropDark` (#2e2e2e) or `CHROME.backdropLight` (#b8b8b8) in
 `src/render/renderer.ts`, chosen by `backdropColor`: dark in the dark
-appearance and light in the light one, or as the Backdrop setting fixes
+appearance and light in the light one, or as the Canvas backdrop setting fixes
 it. Until 28 December 2026 it followed the plate's default background
 instead (_Match canvas_), which put the light grey inside the dark chrome
 behind any light canvas. Following the chrome is what art editors do:

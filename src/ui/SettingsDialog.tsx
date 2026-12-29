@@ -632,11 +632,11 @@ function GeneralTab({
         </fieldset>
 
         <fieldset>
-          <legend>Backdrop</legend>
+          <legend>Canvas backdrop</legend>
           <div className="row">
             <select
               className="grow"
-              aria-label="Backdrop"
+              aria-label="Canvas backdrop"
               value={draft.backdrop}
               onChange={(event) => {
                 update({ backdrop: event.target.value as Backdrop });
