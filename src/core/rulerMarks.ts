@@ -119,7 +119,7 @@ export function rulerMarkNoun(mark: RulerMark): "mark" | "span" {
 
 /**
  * What the status bar says about a mark or span, while it is dragged or
- * under the pointer: _Ruler Mark at 24_, _Ruler Span from 8 to 19_. Each
+ * under the pointer: _Ruler mark at 24_, _Ruler span from 8 to 19_. Each
  * names itself in full, since on its own _Mark_ did not say whose, and a
  * bare _12 columns (8-19)_ did not say what. A span's width is left to
  * its band on the ruler, where it is written.
@@ -130,9 +130,9 @@ export function rulerMarkNoun(mark: RulerMark): "mark" | "span" {
  * that cell, as a mark is.
  */
 export function describeRulerMark(mark: RulerMark): string {
-  if (mark.kind === "mark") return `Ruler Mark at ${mark.at}`;
-  if (spanWidth(mark) === 1) return `Ruler Span at ${mark.start}`;
-  return `Ruler Span from ${mark.start} to ${mark.end - 1}`;
+  if (mark.kind === "mark") return `Ruler mark at ${mark.at}`;
+  if (spanWidth(mark) === 1) return `Ruler span at ${mark.start}`;
+  return `Ruler span from ${mark.start} to ${mark.end - 1}`;
 }
 
 /**

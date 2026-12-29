@@ -886,8 +886,8 @@ _mark_ is one cell edge, and a _span_ is a run of whole cells between two
 edges, so its width is always a whole number. Click a ruler to add a
 mark at the nearest edge. Drag along a ruler to add a span; its width is
 written in its band on the ruler as you drag, and the status bar gives
-the first and last cells it covers, such as _Ruler Span from 8 to 19_
-(_Ruler Span at 4_ for one a cell wide). Hold Alt to
+the first and last cells it covers, such as _Ruler span from 8 to 19_
+(_Ruler span at 4_ for one a cell wide). Hold Alt to
 grow a span both ways from where you pressed. Dragging from a ruler out
 onto the canvas pulls out a mark that follows the pointer, as other
 editors pull out a guide. While a span is dragged its cells are washed
@@ -916,8 +916,8 @@ it is the one place Clear is. A span's width is shown on the ruler when it
 fits, and the number of the one under the pointer is always shown, on a
 navy tag. The ruler has no tooltip, so as not to cover the ticks; while
 the pointer is on its bare part the status bar says _Click to add a ruler
-mark._ On a mark or span it says where it is, _Ruler Mark at 24_ or
-_Ruler Span from 8 to 19_, while it is dragged as well; on the selected
+mark._ On a mark or span it says where it is, _Ruler mark at 24_ or
+_Ruler span from 8 to 19_, while it is dragged as well; on the selected
 one either is
 followed by _(Delete to delete)_. A mark dragged off to delete says
 _Release to delete the ruler mark_.
