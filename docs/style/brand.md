@@ -73,7 +73,8 @@ opens the releases page on GitHub. What changed is also kept in
 the license (Human Software License 1.0.0), and last credits the tool
 icons: _Tool icons from Fluent UI System Icons_, linking Fluent's
 repository, over _MIT License, © Microsoft Corporation_. The MIT text
-ships with the build in `public/licenses/fluent-ui-system-icons.txt`.
+ships with the build in `public/licenses/fluent-ui-system-icons.txt`,
+beside the other notices (see [development.md](../development.md)).
 
 In the browser, the fish menu ends with _ascii.mozz.us_, a link home to
 the site the web build lives on. It is the one item drawn in another's

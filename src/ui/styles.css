@@ -2119,8 +2119,8 @@ fieldset:disabled {
  * site's title type: Permanent Marker, red with a yellow shadow, and lit
  * in its DOS blue rather than the menu's navy. The one item that keeps
  * its own colours in every theme, since it is a sign for somewhere else.
- * The face is cut down to the letters of the address; its license is
- * beside it.
+ * The face is cut down to the letters of the address; its license
+ * ships in public/licenses/permanent-marker.txt.
  */
 @font-face {
   font-family: "Permanent Marker";

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { version } from "./package.json";
+import { licenses } from "./scripts/vite-licenses";
 
 /**
  * When and from what commit this build was made. About shows it under the
@@ -15,6 +16,7 @@ export default defineConfig({
   base: "./",
   plugins: [
     react(),
+    licenses(),
     {
       name: "version-json",
       apply: "build",

@@ -25,5 +25,12 @@
     "forceConsistentCasingInFileNames": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "electron", "cli", "vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "electron",
+    "cli",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "scripts/vite-licenses.ts"
+  ]
 }

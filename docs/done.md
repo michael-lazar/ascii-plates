@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Every build ships its third-party licenses.** `licenses/` in the
+  build holds the Fluent icons' MIT text, the Permanent Marker font's
+  Apache 2.0 (moved there from beside the font, where it never reached
+  the build) and `npm-packages.txt`, generated from the npm packages
+  actually bundled (React, React DOM, scheduler) by a small Vite plugin
+  rather than a dependency. A bundled package with no license file
+  fails the build, so a notice cannot go missing as dependencies change.
+
 - **The Fluent icons are the tool column's.** The picks of 24 December
   stand, the style switches included over the old pixel ones: they are
   inline SVG in `icons.tsx` now, in one ink (`.fluent-icon`, the dark

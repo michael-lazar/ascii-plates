@@ -1,3 +1,11 @@
+The type of the ascii.mozz.us link in the fish menu, cut down to the
+letters of that address, is Permanent Marker:
+https://fonts.google.com/specimen/Permanent+Marker
+
+Copyright (c) 2010 by Font Diner, Inc.
+
+Licensed under the Apache License, Version 2.0:
+
 
                                  Apache License
                            Version 2.0, January 2004
