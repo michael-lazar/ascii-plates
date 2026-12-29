@@ -12,6 +12,12 @@
  * styles.css key off. Light and dark are Appearance in Settings now
  * (appearance.ts), which is where Ctrl+Alt+D's switch went.
  *
+ * Ctrl+Alt+Shift+S steps how dark marks a switch that is on (the options
+ * bar's toggles and segments, a latched status cell): pressed into the
+ * dark, a blue outline, or a lit chip in a track (directions A, B and C
+ * of https://claude.ai/artifact/URV2Xk3RSdr6QhdMmxREmv). It sets
+ * `data-switches` on the root, and is also an open issue in CLAUDE.md.
+ *
  * Installed when the module loads rather than in an effect, so the stored
  * choice is on before the first paint and the key is heard before the
  * editor's.
@@ -29,24 +35,42 @@ const WELLS_NAMES: Record<Wells, string> = {
   paper: "black on white",
   brush: "with the chrome, hotkeys in the brush's colours",
 };
+
+/** How dark marks a switch that is on, in the order Ctrl+Alt+Shift+S steps. */
+const SWITCHES = ["well", "outline", "chip"] as const;
+type Switches = (typeof SWITCHES)[number];
+const SWITCHES_NAMES: Record<Switches, string> = {
+  well: "pressed into the dark (now)",
+  outline: "blue outline",
+  chip: "lit chip in a track",
+};
 const STORAGE_KEY = "appearancePreview";
 
-function load(): Wells {
+function load(): { wells: Wells; switches: Switches } {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { wells?: unknown };
-    return WELLS.includes(stored.wells as Wells) ? (stored.wells as Wells) : "chrome";
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as {
+      wells?: unknown;
+      switches?: unknown;
+    };
+    return {
+      wells: WELLS.includes(stored.wells as Wells) ? (stored.wells as Wells) : "chrome",
+      switches: SWITCHES.includes(stored.switches as Switches)
+        ? (stored.switches as Switches)
+        : "well",
+    };
   } catch {
-    return "chrome";
+    return { wells: "chrome", switches: "well" };
   }
 }
 
-let wells = load();
+let { wells, switches } = load();
 let say: (message: string) => void = () => {};
 
 function apply(): void {
   document.documentElement.dataset.characterWells = wells;
+  document.documentElement.dataset.switches = switches;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ wells }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ wells, switches }));
   } catch {
     // Not remembered, which is fine for a preview.
   }
@@ -59,12 +83,18 @@ export function sayAppearanceWith(setMessage: (message: string) => void): void {
 
 function onKey(event: KeyboardEvent): void {
   if (!event.ctrlKey || !event.altKey || !event.shiftKey || event.metaKey) return;
-  if (event.code !== "KeyD") return;
-  wells = WELLS[(WELLS.indexOf(wells) + 1) % WELLS.length] ?? "chrome";
+  if (event.code === "KeyD") {
+    wells = WELLS[(WELLS.indexOf(wells) + 1) % WELLS.length] ?? "chrome";
+    say(`Character wells: ${WELLS_NAMES[wells]}. Ctrl+Alt+Shift+D for the next`);
+  } else if (event.code === "KeyS") {
+    switches = SWITCHES[(SWITCHES.indexOf(switches) + 1) % SWITCHES.length] ?? "well";
+    say(`Switches in dark: ${SWITCHES_NAMES[switches]}. Ctrl+Alt+Shift+S for the next`);
+  } else {
+    return;
+  }
   event.preventDefault();
   event.stopImmediatePropagation();
   apply();
-  say(`Character wells: ${WELLS_NAMES[wells]}. Ctrl+Alt+Shift+D for the next`);
 }
 
 if (typeof window !== "undefined") {

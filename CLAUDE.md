@@ -25,6 +25,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 ## Open Issues
 
 - Pick the character wells for the dark appearance (with the chrome, black on white, or the hotkey keys in the brush's colours, stepped by the temporary Ctrl+Alt+Shift+D in src/ui/appearancePreview.ts), then drop the others and the key.
+- Pick how dark marks an options bar switch that is on: pressed into the dark (now), a blue outline, or a lit chip in a track (https://claude.ai/artifact/URV2Xk3RSdr6QhdMmxREmv, A, B and C), stepped by the temporary Ctrl+Alt+Shift+S in src/ui/appearancePreview.ts. Then drop the others, the key and `data-switches`, and record the choice in docs/design/dark-appearance.md.
 
 ## Parked Issues
 
