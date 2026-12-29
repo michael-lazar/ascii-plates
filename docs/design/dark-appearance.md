@@ -211,16 +211,23 @@ would be wrong in dark:
   https://claude.ai/artifact/FgBL6xupsqstN6KjGGMo4F, option D).
   Where light marks a latched control with the checker, dark marks the
   flat tool buttons and panel slots, on the frame, with `--latch-fill`,
-  and presses the controls with a face (switches, segments such as the
-  paste modes and the nib, a latched status cell) into the dark:
-  `--latch-well`, oklch 0.165, darker than the frame, with the sunken
-  bevel and white text. The full highlight came first and made the
-  options bar, where most switches are on, a strip of blue; a lighter
+  and draws the controls with a face (switches, segments such as the
+  paste modes and the nib, a latched status cell) on, keeping the raised
+  face: a one-pixel `--latch-edge` (oklch 0.64 0.13 262) in place of the
+  bevel, a `--latch-tint` face (the highlight 24% into the button's face),
+  white text, and no nudge of the label. An off switch under the pointer
+  shows its lit edge at oklch 0.5. The full highlight came first and made
+  the options bar, where most switches are on, a strip of blue; a lighter
   face (oklch 0.45) read as raised, not down; the soft blue was barely
-  lighter than the face's 0.315. A darker well hardly shows on the flat
-  tool column, which is why it keeps the blue. Picked from blue, blue
-  tools with the rest lighter, a lighter face, pressed in and a dark
-  dither, stepped live with a temporary key, after
+  lighter than the face's 0.315. Pressed into the dark (`--latch-well`,
+  oklch 0.165, with the sunken bevel) followed, and read as a row of
+  holes, an off switch the easier one to see. A lit chip in a sunken
+  track was the runner-up, and put Affects in the joined shape that says
+  "pick one". The blue edge was picked from those, stepped live with a
+  temporary key, after https://claude.ai/artifact/URV2Xk3RSdr6QhdMmxREmv
+  (B; VS Code's find toggles draw on this way, from memory). A tinted
+  face hardly shows on the flat tool column, which is why it keeps the
+  blue fill. The earlier round is
   https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE. The highlight is quieter,
   oklch(0.45 0.11 262), and the dialog title bar oklch(0.37 0.045 258).
   The structural rules sit at the end of `styles.css`.

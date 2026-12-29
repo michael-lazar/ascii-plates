@@ -253,8 +253,12 @@
    * icons is the mark, as art applications draw the active tool.
    */
   --latch-fill: color-mix(in oklch, var(--highlight) 55%, var(--surface-frame));
-  /* A control with a face that stays down: pressed into the dark. */
-  --latch-well: oklch(0.165 var(--tint-c) var(--tint-h));
+  /*
+   * A control with a face that stays down: a blue edge, and the
+   * highlight a quarter into the button's face.
+   */
+  --latch-edge: oklch(0.64 0.13 262);
+  --latch-tint: color-mix(in oklch, var(--highlight) 24%, var(--surface-raised));
   /* Slate: the blue was the brightest thing on a near-black screen. */
   --title-bar: oklch(0.37 0.045 var(--tint-h));
   --title-bar-text: #ffffff;
@@ -5427,51 +5431,22 @@ fieldset:disabled .muted {
 }
 /*
  * A control with a face that stays down (an options bar switch or
- * segment, a latched status cell) is pressed into the dark, as light
- * sinks it: darker than the frame, the sunken bevel, white text. The full
- * highlight was tried first, and the options bar, where most switches are
- * on, became a strip of blue; a lighter face read as raised, not down.
- * Weighed in https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE. A
- * button mid-click keeps the face, so the two stay apart. The flat tool
- * column and panel slots keep the soft blue: a well darker than the frame
- * hardly shows on it.
+ * segment, a latched status cell) keeps its raised face, and is drawn on
+ * with a one-pixel blue edge in place of the bevel, a faint blue tint and
+ * white text. It does not nudge its label down: the edge says it. The
+ * full highlight came first and made the options bar, where most
+ * switches are on, a strip of blue; a lighter face read as raised; a well
+ * darker than the frame, which this replaced, read as a row of holes, and
+ * an off switch was the easier one to see. A lit chip in a sunken track
+ * was the other choice, and put Affects in the shape that says "pick
+ * one". Weighed in https://claude.ai/artifact/AurcUEGcei4DkRVnkk6orE and
+ * https://claude.ai/artifact/URV2Xk3RSdr6QhdMmxREmv (B). Drawn over its
+ * neighbours, so a joined segment's whole edge shows. A button mid-click
+ * keeps the face and sinks, so the two stay apart. The flat tool column
+ * and panel slots keep the soft blue fill.
  */
 :root[data-appearance="dark"] :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
 :root[data-appearance="dark"] .status-cell.status-latched {
-  background: var(--latch-well);
-  color: #ffffff;
-  border-color: var(--line-dark) var(--line-lit) var(--line-lit) var(--line-dark);
-}
-
-/*
- * TEMPORARY: two other ways to mark a switch that is on, stepped with
- * Ctrl+Alt+Shift+S (appearancePreview.ts) against the well above until one
- * is picked. From https://claude.ai/artifact/URV2Xk3RSdr6QhdMmxREmv,
- * directions B and C. Neither nudges the label down while on: the edge
- * or the chip says it.
- */
-:root[data-appearance="dark"] {
-  --latch-tint: color-mix(in oklch, var(--highlight) 24%, var(--surface-raised));
-  --latch-edge: oklch(0.64 0.13 262);
-  --latch-chip: color-mix(in oklch, var(--highlight) 24%, oklch(0.38 var(--tint-c) var(--tint-h)));
-}
-:root[data-appearance="dark"]:is([data-switches="outline"], [data-switches="chip"])
-  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"]:not(:active) {
-  padding: 0 7px 0 4px;
-}
-:root[data-appearance="dark"]:is([data-switches="outline"], [data-switches="chip"])
-  .tool-options-segment[aria-pressed="true"]:not(:active) {
-  padding: 0 7px;
-}
-:root[data-appearance="dark"]:is([data-switches="outline"], [data-switches="chip"])
-  .tool-options-segment-icon[aria-pressed="true"]:not(:active) {
-  padding: 0;
-}
-
-/* B: the raised face kept, a blue edge and a faint blue tint when on. */
-:root[data-appearance="dark"][data-switches="outline"]
-  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
-:root[data-appearance="dark"][data-switches="outline"] .status-cell.status-latched {
   position: relative;
   z-index: 1;
   background: var(--latch-tint);
@@ -5479,57 +5454,25 @@ fieldset:disabled .muted {
   box-shadow: none;
   color: #ffffff;
 }
-:root[data-appearance="dark"][data-switches="outline"] .status-cell.status-latched {
+:root[data-appearance="dark"] .tool-options-toggle[aria-pressed="true"]:not(:active) {
+  padding: 0 7px 0 4px;
+}
+:root[data-appearance="dark"] .tool-options-segment[aria-pressed="true"]:not(:active) {
+  padding: 0 7px;
+}
+:root[data-appearance="dark"] .tool-options-segment-icon[aria-pressed="true"]:not(:active) {
+  padding: 0;
+}
+:root[data-appearance="dark"] .status-cell.status-latched {
   padding: 0 6px;
 }
-:root[data-appearance="dark"][data-switches="outline"]
+/* An off switch under the pointer shows its lit edge brighter. */
+:root[data-appearance="dark"]
   :is(.tool-options-toggle, .tool-options-segment):hover:not([aria-pressed="true"]):not(
     :active
   ):not(:disabled) {
   border-color: oklch(0.5 var(--tint-c) var(--tint-h)) var(--line-dark) var(--line-dark)
     oklch(0.5 var(--tint-c) var(--tint-h));
-}
-
-/* C: each group a sunken track, flat switches in it, a lit chip when on. */
-:root[data-appearance="dark"][data-switches="chip"]
-  :is(.tool-options-group, .tool-options-segments) {
-  height: var(--control-height);
-  padding: 1px;
-  gap: 1px;
-  background: var(--surface-field);
-  border: 1px solid;
-  border-color: var(--line-dark) var(--line-lit-sunken) var(--line-lit-sunken) var(--line-dark);
-}
-:root[data-appearance="dark"][data-switches="chip"]
-  :is(.tool-options-toggle, .tool-options-segment) {
-  height: calc(var(--control-height) - 4px);
-  margin: 0;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--text-secondary);
-}
-:root[data-appearance="dark"][data-switches="chip"] .tool-options-segment-icon {
-  width: 20px;
-}
-:root[data-appearance="dark"][data-switches="chip"]
-  :is(.tool-options-toggle, .tool-options-segment):hover:not([aria-pressed="true"]):not(:disabled) {
-  background: oklch(0.255 var(--tint-c) var(--tint-h));
-}
-:root[data-appearance="dark"][data-switches="chip"]
-  :is(.tool-options-toggle, .tool-options-segment)[aria-pressed="true"],
-:root[data-appearance="dark"][data-switches="chip"] .status-cell.status-latched {
-  background: var(--latch-chip);
-  border-color: oklch(0.46 var(--tint-c) var(--tint-h)) transparent transparent;
-  box-shadow: none;
-  color: #ffffff;
-}
-:root[data-appearance="dark"][data-switches="chip"] .status-cell.status-latched {
-  padding: 0 6px;
-}
-:root[data-appearance="dark"][data-switches="chip"]
-  :is(.tool-options-toggle, .tool-options-segment):disabled {
-  color: var(--text-disabled);
 }
 
 /* The colour wells stay neutral: a tinted seam shifts the colours beside it. */

@@ -107,10 +107,11 @@ so it reads apart from one being clicked. Dark draws these differently
 (see [the dark design](../design/dark-appearance.md)): the tool column's
 buttons are flat until the pointer is over them, and one that stays down
 is filled with `--latch-fill`, a soft blue, rather than checkered; the
-options bar's switches keep their faces. The rest of what light
-checkers (a switch, a segment, a panel's slot, a latched status cell)
-is filled with the full highlight in dark, since the soft blue was
-barely lighter than a button's face; a button's face (`--button-face`, which a
+collapsed sidebar's panel slots do the same. The rest of what light
+checkers (an options bar switch, a segment, a latched status cell)
+keeps its raised face in dark, with a one-pixel blue edge
+(`--latch-edge`) in place of the bevel, a faint blue tint
+(`--latch-tint`) and white text, and does not nudge its label; a button's face (`--button-face`, which a
 button takes as its `--chrome`) is `--surface-raised`, a step over the
 panel. Tabs keep their sheet's face, being part of it. In light the face is the chrome. A checker of `--chrome-stipple` and
 chrome is the other one, and means unavailable: the empty wells in the
@@ -169,7 +170,7 @@ command's key shows instead by sinking the button while it is held.
 ### Segmented buttons
 
 One of a few, chosen. Raised buttons set edge to edge, sharing a border,
-the chosen one sunk with the checker on its face. The joined shape says
+the chosen one sunk with the checker on its face (in dark, edged in blue). The joined shape says
 "pick one" before any button is read, which a row of separate raised
 buttons cannot, since it says "any of these". On the options bar they
 carry the shape style, the nib, the curve and the paste mode; separate
