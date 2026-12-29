@@ -108,10 +108,12 @@ const ZOOM_SENSITIVITY = 0.0025;
  * shapes preview every cell they will set down, which is a better answer
  * than one cell outlined under the hand.
  *
- * Fill is left out because it acts on more than the cell under the
- * pointer: it outlines the whole region it would reach instead.
+ * Fill acts on more than the cell under the pointer, but that cell is
+ * the one it matches, so it outlines the glyph there as the Dropper does.
+ * The region itself is traced only while the button is held: drawn on
+ * hover, it flickered over the art, and a finger has no hover.
  */
-const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "dropper", "stamp"]);
+const OUTLINED_TOOLS = new Set<ToolId>(["brush", "line", "erase", "dropper", "fill", "stamp"]);
 
 /** One full dash period of the selection's marching ants, in pixels. */
 const ANT_PERIOD = 8;
@@ -839,8 +841,9 @@ export function CanvasView(): React.ReactElement {
 
   /**
    * The cell a painting tool would act on, or null when there is nothing
-   * to outline. Erase and the dropper act on whatever glyph is already
-   * there, so they take their width from the plate rather than the brush.
+   * to outline. Erase, the dropper and fill act on whatever glyph is
+   * already there, so they take their width from the plate rather than
+   * the brush.
    */
   const toolCursor = (): ToolCursor | null => {
     // With Alt held a painting tool picks up the cell, so it shows what
@@ -851,10 +854,12 @@ export function CanvasView(): React.ReactElement {
     if (!hover || !OUTLINED_TOOLS.has(tool) || tool === "stamp") return null;
     // Erase and the dropper act on whatever is already there, and a drag
     // on the right button erases whatever the tool normally does; none of
-    // them write the brush, so none of them should advertise it.
+    // them write the brush, so none of them should advertise it. Fill does
+    // write it, but over a region, so one cell of it under the pointer
+    // would say less than the glyph it is about to match.
     const erasingDrag =
       (drag?.kind === "paint" || drag?.kind === "line" || drag?.kind === "shape") && drag.erasing;
-    const reads = tool === "erase" || tool === "dropper" || erasingDrag;
+    const reads = tool === "erase" || tool === "dropper" || tool === "fill" || erasingDrag;
     const cell = reads ? null : store.brushCell(store.cellAt(hover.x, hover.y));
 
     // The dropper only samples, so it works anywhere -- including over the
@@ -870,8 +875,7 @@ export function CanvasView(): React.ReactElement {
     }
 
     const nib = usesNib(tool, state.shapeStyle) ? toolNib(tool, state.nib) : SINGLE_CELL;
-    // Erase and the dropper do not write the brush, so they are not
-    // counted in its glyphs either.
+    // The tools that read the cell take its width, not the brush's.
     const nibSpan = reads ? 1 : store.brushSpan();
     // Mid-stroke the mark lands on the stroke's lattice, not on a fresh
     // one taken from the block under the pointer.
@@ -883,7 +887,10 @@ export function CanvasView(): React.ReactElement {
     const offLattice =
       nibSpan === 2 && phase.anchor !== null && Math.abs(hover.x - phase.anchor) % 2 !== 0;
     const x = offLattice ? hover.x - 1 : hover.x;
-    return { x, y: hover.y, cell, nib, nibSpan, wholeGlyph: tool === "dropper", phase };
+    // The dropper samples the glyph and fill matches it, so both go round
+    // the whole of it rather than a brush-wide box.
+    const wholeGlyph = tool === "dropper" || tool === "fill";
+    return { x, y: hover.y, cell, nib, nibSpan, wholeGlyph, phase };
   };
 
   /**

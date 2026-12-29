@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fill outlines the cell it would match.** Fill had nothing under
+  the pointer until a press, since the hover preview of its region went
+  for flickering over the art and doing nothing for a finger. It is in
+  `OUTLINED_TOOLS` again, reading the cell as the Dropper does
+  (`wholeGlyph`): the glyph already there is what a whole-cell fill
+  matches, so that is what is outlined, not the brush or its nib. The
+  outline is dropped where a fill would write nothing, as the other
+  writing tools' is, and the region is still traced only while pressed.
+
 - **About credits no third party.** The Fluent line came out once
   every notice shipped in `licenses/`: the licenses ask for the text to
   travel with the app, not to be on screen, and About stays the app's

@@ -788,6 +788,36 @@ describe("CanvasView", () => {
       expect(outlines().length).toBeGreaterThan(before);
     });
 
+    it("outlines the cell Fill would match, not the brush", () => {
+      const { store } = setup();
+      store.setTool("fill");
+      store.setBrushChar("#");
+      store.setNib({ shape: "square", size: 3 });
+
+      fireEvent.pointerMove(canvas(), { ...at(4, 2), pointerId: 1 });
+
+      // The one cell the fill starts from, whatever the nib, and the
+      // brush's glyph is not shown in it: it is not what lands there alone.
+      const box = outlineBox();
+      expect(box.left).toBe(Math.round(4 * CELL_WIDTH));
+      expect(box.top).toBe(Math.round(2 * CELL_HEIGHT));
+      expect(box.width).toBeLessThanOrEqual(Math.round(CELL_WIDTH));
+      expect(canvasContexts.at(-1)!.fillTexts.map((f) => f.text)).not.toContain("#");
+    });
+
+    it("draws no Fill outline outside the selection, where a fill does nothing", () => {
+      const { store } = setup();
+      store.setTool("fill");
+      store.setSelection(rectSelection({ x: 8, y: 4, width: 4, height: 3 }, 50, 16));
+      const before = outlines().length;
+
+      fireEvent.pointerMove(canvas(), { ...at(1, 1), pointerId: 1 });
+      expect(outlines().length).toBe(before);
+
+      fireEvent.pointerMove(canvas(), { ...at(10, 5), pointerId: 1 });
+      expect(outlines().length).toBeGreaterThan(before);
+    });
+
     it("drops the outline when the pointer leaves the canvas", () => {
       const { store } = setup();
       store.setTool("brush");

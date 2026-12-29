@@ -425,8 +425,11 @@ stepping, or type the number.
   character and both colors: a fill that only writes the background still
   stops at a box's lines. A wide character is one cell two columns
   wide: clicking either half fills from it, and the fill reaches only
-  the same character. The fill lands when the button is let go.
-  While it is held, the cells it would fill are drawn as they would turn
+  the same character. Before a press, Fill outlines the glyph under
+  the pointer, the cell it would match, both columns of a wide one, as
+  the Dropper does; there is no outline where a fill would do nothing,
+  such as outside the selection or on a locked layer. The fill lands
+  when the button is let go. While it is held, the cells it would fill are drawn as they would turn
   out and traced round, so a fill that would leak through a gap shows it
   first: move out of the region before letting go, and nothing is
   filled.
