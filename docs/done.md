@@ -31,6 +31,20 @@ pending, so nothing here needs reading before picking something up.
   Mark shows _Delete_. Moving the selected one with the arrows was left
   out: the arrows already move the cursor and a held block. Weighed in
   https://claude.ai/artifact/HYXwpFUGwPxjK9ZGKMANzS.
+- **Settings shows what can be seen as it changes.** The appearance,
+  the backdrop, the text cursor and _Disable blinking text_ show in the
+  window the moment they are changed, so the dark appearance can be
+  judged before it is kept. OK keeps them; Cancel, Esc and the close box
+  put them back, which is what Cancel means in a dialog that previews.
+  The store shows them over the saved preferences without saving them
+  (`previewSettings`, `endPreview`), so no other window sees them before
+  OK, and a change saved meanwhile is saved without them. The rest of the
+  settings wait for OK: they change nothing on screen, and two act at
+  once (the agent bridge, the reopen list). Applying everything as it
+  changes, with _Done_ alone or _Close_ and _Revert_, was weighed and set
+  aside: Microsoft's guidance is a dialog that commits on OK or one with
+  no OK and Cancel at all (verified), and Revert beside Restore Defaults
+  would be two kinds of going back.
 - **Fewer settings on the General tab.** The line under the Backdrop
   dropdown went: its choices say enough. Touch's _Pan with one finger_
   went too, leaving what it overrode: one finger draws until a pen first

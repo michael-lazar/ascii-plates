@@ -86,6 +86,36 @@ describe("SettingsDialog", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("shows what can be seen as it changes, and puts it back on Cancel", async () => {
+    const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    const before = store.getState().prefs;
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.selectOptions(screen.getByLabelText("Appearance"), "Dark");
+    await user.selectOptions(screen.getByLabelText("Backdrop"), "Light");
+    await user.click(screen.getByLabelText("Disable blinking text"));
+    expect(store.getState().prefs).toMatchObject({
+      appearance: "dark",
+      backdrop: "light",
+      animateBlink: false,
+    });
+    expect(localStorage.getItem("ascii-plates.library.v1") ?? "").not.toContain('"dark"');
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(store.getState().prefs).toBe(before);
+  });
+
+  it("puts what was shown back when it closes any other way than OK", async () => {
+    const { store, user, unmount } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+    const before = store.getState().prefs;
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.selectOptions(screen.getByLabelText("Appearance"), "Dark");
+    unmount();
+
+    expect(store.getState().prefs).toBe(before);
+  });
+
   it("keeps the General tab's settings on OK", async () => {
     const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
 

@@ -1116,18 +1116,24 @@ font and frame in line with the ones here. The font list starts with the system'
 own monospaced font, which a new document then follows to whatever face
 that is on another computer.
 
-**General** holds the app's own settings, which every window takes at
-once, in two columns as New Documents has them: the appearance, the
+**General** holds the app's own settings, which every window takes when
+OK is pressed, in two columns as New Documents has them: the appearance, the
 backdrop, the text cursor and whether blinking text blinks on screen on
 the left; on the right,
 whether a new window starts with the sidebar collapsed and, in the
 desktop app, whether to reopen the documents that were open when you
 last quit and whether to allow control from other programs.
 
+The appearance, the backdrop, the text cursor and _Disable blinking
+text_ show in the window as they are changed, the Settings dialog
+included, so each can be judged before OK; Cancel, Esc or the close box
+put them back. The other settings wait for OK, and no other window sees
+any of them until then.
+
 _Appearance_ is the window's own colors, light gray or dark: _Match
 system_, the default, follows the light or dark mode set in the system
 and changes when it does; _Light_ and _Dark_ keep it one or the other.
-It reaches every window when OK is pressed. In the desktop app the
+In the desktop app the
 menus and title bar follow it too. It is not the document's theme, which
 is the art's sixteen colors.
 

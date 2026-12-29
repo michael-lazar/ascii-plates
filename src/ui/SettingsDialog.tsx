@@ -191,6 +191,22 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
     updateDefaults({ frame: { ...latest.current.newDocument.frame, ...patch } });
   };
 
+  // What can be seen is shown in this window as it changes; OK keeps it,
+  // and closing any other way (Cancel, Esc, the close box) puts it back.
+  useEffect(() => {
+    store.previewSettings({
+      appearance: draft.appearance,
+      backdrop: draft.backdrop,
+      cursorStyle: draft.cursorStyle,
+      animateBlink: draft.animateBlink,
+    });
+  }, [store, draft.appearance, draft.backdrop, draft.cursorStyle, draft.animateBlink]);
+  useEffect(() => () => store.endPreview(), [store]);
+  const cancel = () => {
+    store.endPreview();
+    onClose();
+  };
+
   // The one setting the host keeps rather than the page: it has to be
   // known before any page has loaded.
   useEffect(() => {
@@ -266,7 +282,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       title="Settings"
       className="modal-settings"
       bodyClassName="settings"
-      onClose={onClose}
+      onClose={cancel}
       onSubmit={submit}
     >
       <TabStrip tabs={TABS} selected={tab} onSelect={setTab} label="Settings" idPrefix={tabIds} />
@@ -295,7 +311,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       </div>
       <div className="row modal-actions modal-actions-end">
         <button type="submit">OK</button>
-        <button type="button" onClick={onClose}>
+        <button type="button" onClick={cancel}>
           Cancel
         </button>
       </div>

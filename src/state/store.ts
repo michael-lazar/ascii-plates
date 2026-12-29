@@ -221,6 +221,9 @@ import {
 
 type Listener = () => void;
 
+/** The settings Settings shows in the window as they change, before OK: the ones that can be seen. */
+export type PreviewedSetting = "appearance" | "backdrop" | "cursorStyle" | "animateBlink";
+
 /** What the brush is loaded with before anything is picked. */
 export const DEFAULT_BRUSH_CHAR = "a";
 
@@ -499,9 +502,59 @@ export class EditorStore {
   }
 
   private updatePrefs(patch: Partial<Preferences>): void {
-    const prefs = { ...this.state.prefs, ...patch };
-    savePreferences(prefs, this.storage, Object.keys(patch) as (keyof Preferences)[]);
+    const saved = { ...this.savedPrefs(), ...patch };
+    savePreferences(saved, this.storage, Object.keys(patch) as (keyof Preferences)[]);
+    this.showPrefs(saved, Object.keys(patch));
+  }
+
+  /**
+   * Settings being tried while the dialog is open: what this window shows
+   * over the preferences, never saved and never sent to the other
+   * windows, until OK keeps them or Cancel drops them.
+   */
+  private preview: { saved: Preferences; shown: Partial<Preferences> } | null = null;
+
+  /** The preferences as saved, under any settings being tried. */
+  private savedPrefs(): Preferences {
+    return this.preview?.saved ?? this.state.prefs;
+  }
+
+  /**
+   * Show `saved`, with the settings being tried over it. A key just
+   * saved is no longer being tried: the change that saved it wins.
+   */
+  private showPrefs(saved: Preferences, changed: readonly string[] = []): void {
+    let prefs = saved;
+    if (this.preview) {
+      const shown = { ...this.preview.shown };
+      for (const key of changed) delete shown[key as keyof Preferences];
+      this.preview = { saved, shown };
+      // Nothing different on show is the saved preferences themselves.
+      const differs = Object.entries(shown).some(
+        ([key, value]) => saved[key as keyof Preferences] !== value,
+      );
+      if (differs) prefs = { ...saved, ...shown };
+    }
     this.set({ prefs, defaultFont: defaultFontOf(prefs, this.state.monospaceFamily) });
+  }
+
+  /**
+   * Show settings in this window without keeping them: the General tab of
+   * Settings, as its controls change, so the appearance, the backdrop and
+   * the cursor can be seen before OK.
+   */
+  previewSettings(settings: Partial<Pick<Preferences, PreviewedSetting>>): void {
+    const saved = this.savedPrefs();
+    this.preview = { saved, shown: { ...settings } };
+    this.showPrefs(saved);
+  }
+
+  /** Put back the preferences as saved: Settings was cancelled. */
+  endPreview(): void {
+    if (!this.preview) return;
+    const { saved } = this.preview;
+    this.preview = null;
+    this.showPrefs(saved);
   }
 
   /**
@@ -526,6 +579,7 @@ export class EditorStore {
       "newDocument" | "cursorStyle" | "animateBlink" | "appearance" | "backdrop" | "collapseSidebar"
     >,
   ): void {
+    this.preview = null;
     this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });
   }
 
@@ -538,11 +592,12 @@ export class EditorStore {
   reloadLibrary(): void {
     const library = loadLibrary(this.storage);
     if (!library) return;
-    const prefs = { ...this.state.prefs, ...library };
+    const prefs = { ...this.savedPrefs(), ...library };
     if (!findHotkeySet(prefs.activeHotkeySetId, prefs.hotkeySets, prefs.hotkeyEdits)) {
       prefs.activeHotkeySetId = DEFAULT_HOTKEY_SET_ID;
     }
-    this.set({ prefs, defaultFont: defaultFontOf(prefs, this.state.monospaceFamily) });
+    // What is being tried here stays on show over another window's change.
+    this.showPrefs(prefs);
   }
 
   // ---------------------------------------------------------------- context

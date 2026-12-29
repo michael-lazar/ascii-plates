@@ -183,6 +183,51 @@ describe("the defaults in Settings", () => {
   });
 });
 
+describe("settings being tried", () => {
+  it("are shown and not saved, and go when the preview ends", () => {
+    const storage = fakeStorageForPreview();
+    const store = new EditorStore({ storage });
+    const before = store.getState().prefs;
+
+    store.previewSettings({ appearance: "dark", backdrop: "paper" });
+    expect(store.getState().prefs).toMatchObject({ appearance: "dark", backdrop: "paper" });
+    expect(loadPreferences(storage).appearance).toBe("system");
+
+    store.endPreview();
+    expect(store.getState().prefs).toBe(before);
+  });
+
+  it("stay on show over another change, which is saved without them", () => {
+    const storage = fakeStorageForPreview();
+    const store = new EditorStore({ storage });
+
+    store.previewSettings({ appearance: "dark" });
+    store.toggleBlinkAnimation();
+    expect(store.getState().prefs).toMatchObject({ appearance: "dark", animateBlink: false });
+    expect(loadPreferences(storage)).toMatchObject({ appearance: "system", animateBlink: false });
+  });
+
+  it("are kept by applying the settings", () => {
+    const storage = fakeStorageForPreview();
+    const store = new EditorStore({ storage });
+    const prefs = store.getState().prefs;
+
+    store.previewSettings({ appearance: "dark" });
+    store.applySettings({ ...prefs, appearance: "dark" });
+    store.endPreview();
+    expect(store.getState().prefs.appearance).toBe("dark");
+    expect(loadPreferences(storage).appearance).toBe("dark");
+  });
+});
+
+function fakeStorageForPreview(): Storage {
+  const map = new Map<string, string>();
+  return {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => map.set(key, value),
+  } as unknown as Storage;
+}
+
 describe("undo and redo", () => {
   function painted(): EditorStore {
     const store = setup();
