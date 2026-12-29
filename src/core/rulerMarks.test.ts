@@ -31,13 +31,13 @@ const mark = (at: number, axis: "x" | "y" = "x"): RulerMark => ({ kind: "mark", 
 const VIEW = { origin: 20, cellPx: 10, cells: 40 };
 
 describe("describeRulerMark", () => {
-  it("numbers a span by its cells, with its width first", () => {
-    expect(describeRulerMark(span(8, 20))).toBe("12 columns (8-19)");
-    expect(describeRulerMark(span(3, 6, "y"))).toBe("3 rows (3-5)");
+  it("numbers a span by its first and last cells", () => {
+    expect(describeRulerMark(span(8, 20))).toBe("Ruler Span from 8 to 19");
+    expect(describeRulerMark(span(3, 6, "y"))).toBe("Ruler Span from 3 to 5");
   });
 
-  it("names one cell once", () => {
-    expect(describeRulerMark(span(4, 5))).toBe("1 column (4)");
+  it("puts a span one cell wide at that cell", () => {
+    expect(describeRulerMark(span(4, 5))).toBe("Ruler Span at 4");
   });
 
   it("gives a mark's place", () => {

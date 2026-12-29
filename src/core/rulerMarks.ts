@@ -119,19 +119,20 @@ export function rulerMarkNoun(mark: RulerMark): "mark" | "span" {
 
 /**
  * What the status bar says about a mark or span, while it is dragged or
- * under the pointer: _Ruler Mark at 24_, _12 columns (8-19)_. A mark says
- * _Ruler Mark_ in full: on its own, _Mark_ did not say whose.
+ * under the pointer: _Ruler Mark at 24_, _Ruler Span from 8 to 19_. Each
+ * names itself in full, since on its own _Mark_ did not say whose, and a
+ * bare _12 columns (8-19)_ did not say what. A span's width is left to
+ * its band on the ruler, where it is written.
  *
- * A span is numbered by the cells it covers, as the status bar counts
- * them, rather than by its two edges: edges 8 and 20 read _8-20_, which
- * looks like thirteen cells.
+ * A span is numbered by the first and last cells it covers, as the status
+ * bar counts them, rather than by its two edges: edges 8 and 20 read
+ * _8 to 20_, which sounds like thirteen cells. One a cell wide is _at_
+ * that cell, as a mark is.
  */
 export function describeRulerMark(mark: RulerMark): string {
   if (mark.kind === "mark") return `Ruler Mark at ${mark.at}`;
-  const width = spanWidth(mark);
-  const unit = mark.axis === "x" ? "column" : "row";
-  const cells = width === 1 ? `${mark.start}` : `${mark.start}-${mark.end - 1}`;
-  return `${width} ${unit}${width === 1 ? "" : "s"} (${cells})`;
+  if (spanWidth(mark) === 1) return `Ruler Span at ${mark.start}`;
+  return `Ruler Span from ${mark.start} to ${mark.end - 1}`;
 }
 
 /**
