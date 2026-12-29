@@ -70,11 +70,11 @@ Help carries _Report an Issue_, which opens a new GitHub issue with the
 version and the platform already filled in, and _Release Notes_, which
 opens the releases page on GitHub. What changed is also kept in
 [CHANGELOG.md](../../CHANGELOG.md). About links the repository and
-the license (Human Software License 1.0.0), and last credits the tool
-icons: _Tool icons from Fluent UI System Icons_, linking Fluent's
-repository, over _MIT License, © Microsoft Corporation_. The MIT text
-ships with the build in `public/licenses/fluent-ui-system-icons.txt`,
-beside the other notices (see [development.md](../development.md)).
+the license (Human Software License 1.0.0). It credits no third party:
+MIT and Apache 2.0 ask for their notices to go with the copies, not to
+be shown, so the Fluent icons', the Permanent Marker face's and the npm
+packages' ship as files in the build's `licenses/` (see
+[development.md](../development.md)).
 
 In the browser, the fish menu ends with _ascii.mozz.us_, a link home to
 the site the web build lives on. It is the one item drawn in another's

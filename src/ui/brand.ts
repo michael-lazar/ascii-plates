@@ -37,13 +37,6 @@ export const HOMEPAGE_LABEL = "ascii.mozz.us";
 export const COPYRIGHT = "© 2026 Michael Lazar";
 export const LICENSE_NAME = "Human Software License 1.0.0";
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE.md`;
-/**
- * The tool column's icons, credited under the app's own license. The MIT
- * text ships with the build too, in public/licenses.
- */
-export const ICONS_CREDIT = "Tool icons from Fluent UI System Icons";
-export const ICONS_LICENSE = "MIT License, © Microsoft Corporation";
-export const ICONS_URL = "https://github.com/microsoft/fluentui-system-icons";
 
 /**
  * A new issue with the version, the commit and the platform already in it, below a

@@ -8,8 +8,8 @@ The short version: an icon is told apart by its **silhouette first and its
 colour second**. Interior detail is the last resort, not the first move.
 
 **The tool column is not pixel art any more.** The tools, the attribute
-switches and the view switches are Fluent UI System Icons (MIT, credited
-in About, the text in `public/licenses`), at 20px unscaled, one ink
+switches and the view switches are Fluent UI System Icons (MIT, the text
+shipped in `public/licenses`, not credited on screen), at 20px unscaled, one ink
 (`.fluent-icon`: black in light, `#e8e8e8` in dark), picked one by one in
 Regular or Filled (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z,
 kept for revisiting the weights): Filled for Type, Fill, Stamp

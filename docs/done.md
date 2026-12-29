@@ -6,6 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **About credits no third party.** The Fluent line came out once
+  every notice shipped in `licenses/`: the licenses ask for the text to
+  travel with the app, not to be on screen, and About stays the app's
+  own name, version, repository, license and copyright.
+
 - **Every build ships its third-party licenses.** `licenses/` in the
   build holds the Fluent icons' MIT text, the Permanent Marker font's
   Apache 2.0 (moved there from beside the font, where it never reached

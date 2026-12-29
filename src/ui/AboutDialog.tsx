@@ -4,7 +4,8 @@
  * The fish over the name; under it the version on the desktop, or when and
  * from what commit it was deployed in the browser; then the program's one
  * line, where it lives, its license and its copyright, each on a line of
- * its own; last, where the tool icons are from and their license. Which name goes where is in docs/style/brand.md.
+ * its own. Which name goes where is in docs/style/brand.md. Third-party
+ * notices are not shown here: they ship with the build, in licenses/.
  *
  * The Mac gets this too rather than the system's own About panel, which
  * set the few strings it is given in three sizes and two typefaces.
@@ -17,9 +18,6 @@ import {
   APP_TAGLINE,
   APP_VERSION,
   COPYRIGHT,
-  ICONS_CREDIT,
-  ICONS_LICENSE,
-  ICONS_URL,
   LICENSE_NAME,
   LICENSE_URL,
   REPO_LABEL,
@@ -78,13 +76,6 @@ export function AboutDialog({ onClose }: { onClose: () => void }): React.ReactEl
           {LICENSE_NAME}
         </a>
         <div className="muted">{COPYRIGHT}</div>
-      </div>
-      {/* Fluent's MIT license asks for its notice to go with the icons. */}
-      <div className="about-group">
-        <a href={ICONS_URL} target="_blank" rel="noreferrer">
-          {ICONS_CREDIT}
-        </a>
-        <div className="muted">{ICONS_LICENSE}</div>
       </div>
       <div className="row modal-actions modal-actions-end">
         <button
