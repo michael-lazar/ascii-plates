@@ -130,8 +130,6 @@ const ANT_SPEED = 16;
  * mid-aim and cover the very ticks being read.
  */
 const RULER_HINT = "Click to add a ruler mark.";
-/** After a selected mark's description, in the status bar. */
-const DELETE_HINT = " (Delete to delete)";
 /** A mark or span as the status bar names one mid-sentence. */
 const RULER_NOUN = { mark: "ruler mark", span: "span" } as const;
 
@@ -789,8 +787,7 @@ export function CanvasView(): React.ReactElement {
     rulerHoverRef.current = hit ? { axis, index: hit.index } : null;
     event.currentTarget.style.cursor = rulerCursor(axis, hit?.part ?? null, false);
     const mark: RulerMark | undefined = hit ? live.plate.rulerMarks[hit.index] : undefined;
-    const chosen = hit !== null && hit.index === store.selectedRulerMark();
-    sayOnRuler(mark ? describeRulerMark(mark) + (chosen ? DELETE_HINT : "") : RULER_HINT);
+    sayOnRuler(mark ? describeRulerMark(mark) : RULER_HINT);
     if (was?.index !== rulerHoverRef.current?.index || was?.axis !== axis) drawRulersRef.current();
   };
 

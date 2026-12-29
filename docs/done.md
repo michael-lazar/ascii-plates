@@ -22,8 +22,9 @@ pending, so nothing here needs reading before picking something up.
   span washed on the canvas as while dragged; hover keeps the navy tag
   only. The bare ruler's hint lost _Right-click to delete_, which was not
   true of the bare ruler. A mark is _Ruler mark at 24_ in the status
-  bar and a span _Ruler span from 8 to 19_, dragged or not, with
-  _(Delete to delete)_ after the selected one; the span was _12 columns
+  bar and a span _Ruler span from 8 to 19_, dragged, selected or not;
+  a _(Delete to delete)_ after the selected one was tried and dropped,
+  the navy and the menu's _Delete_ being enough. The span was _12 columns
   (8-19)_, which did not say what it was about, and its width is on its
   band already. The right-click
   menu's items can show a key (`shortcut` on `PopupItem`), and Delete

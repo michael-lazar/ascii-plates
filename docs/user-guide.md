@@ -917,9 +917,9 @@ fits, and the number of the one under the pointer is always shown, on a
 navy tag. The ruler has no tooltip, so as not to cover the ticks; while
 the pointer is on its bare part the status bar says _Click to add a ruler
 mark._ On a mark or span it says where it is, _Ruler mark at 24_ or
-_Ruler span from 8 to 19_, while it is dragged as well; on the selected
-one either is
-followed by _(Delete to delete)_. A mark dragged off to delete says
+_Ruler span from 8 to 19_, while it is dragged as well, and the same
+when it is selected: the navy says that, and _Delete Mark_ in the
+right-click menu gives the key. A mark dragged off to delete says
 _Release to delete the ruler mark_.
 
 Marks and spans are counted from the canvas's top-left corner and stay on
