@@ -25,7 +25,7 @@ import {
   describeCharacter,
   loadCatalog,
 } from "@/core/characters";
-import { defaultHex, directFromHex } from "@/core/colors";
+import { directFromHex } from "@/core/colors";
 import { type Faces, faceNames } from "@/core/faces";
 import { FONT_STRIP, previewGrid, sampleGrid } from "@/core/fontSample";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, type Grid } from "@/core/grid";
@@ -47,6 +47,7 @@ import {
   zoomAt,
 } from "@/render/metrics";
 import { backdropColor, type Canvas2D, renderScene } from "@/render/renderer";
+import { useAppearance } from "@/ui/appearanceChange";
 import { charactersInFont, groupCategories } from "@/ui/characterShelves";
 import {
   canOpenFontManager,
@@ -491,6 +492,7 @@ function Picture({
 }: PictureProps): React.ReactElement {
   const store = useStore();
   const { backdrop } = useEditor().prefs;
+  const appearance = useAppearance();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -568,13 +570,13 @@ function Picture({
         cursor: null,
         showGrid: cellGrid,
         showCanvasEdge: true,
-        backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), backdrop),
+        backdrop: backdropColor(appearance, backdrop),
         pixelRatio: ratio,
       },
       width,
       height,
     );
-  }, [grid, plate, metrics, shown, box, cellGrid, which, backdrop]);
+  }, [grid, plate, metrics, shown, box, cellGrid, which, backdrop, appearance]);
 
   // Listened for by hand: React's wheel listener is passive, and a pinch
   // not turned down zooms the whole page in a browser.

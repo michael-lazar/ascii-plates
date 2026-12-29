@@ -91,6 +91,21 @@ describe("the guides' division", () => {
   });
 });
 
+describe("the backdrop", () => {
+  it("follows the appearance unless it is fixed", () => {
+    expect(defaultPreferences().backdrop).toBe("appearance");
+    const storage = fakeStorage();
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "dark" }));
+    expect(loadPreferences(storage).backdrop).toBe("dark");
+  });
+
+  it("reads the old Match canvas as following the appearance", () => {
+    const storage = fakeStorage();
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "canvas" }));
+    expect(loadPreferences(storage).backdrop).toBe("appearance");
+  });
+});
+
 describe("the defaults for a new document", () => {
   it("start as the app came", () => {
     expect(defaultPreferences().newDocument).toEqual(BUILT_IN_DEFAULTS);

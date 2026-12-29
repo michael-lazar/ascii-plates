@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { borderInterior } from "@/core/border";
-import { defaultHex } from "@/core/colors";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
@@ -77,7 +76,7 @@ import {
 } from "@/state/interactions";
 import { beginRulerDrag, endRulerDrag, moveRulerDrag, type RulerDrag } from "@/state/rulerGesture";
 import { type Floating, stampHold, type ToolId, toolNib, usesNib } from "@/state/types";
-import { onAppearanceChange } from "@/ui/appearanceChange";
+import { onAppearanceChange, useAppearance } from "@/ui/appearanceChange";
 import { setCanvasHitTest } from "@/ui/charDrag";
 import { CANVAS_ENTRY_ATTR, controlTakesKey, isTextEntry } from "@/ui/dom";
 import { useBlinkAllowed, useBlinking, useCanvasHasKeys, useEditor, useStore } from "@/ui/hooks";
@@ -152,6 +151,8 @@ function gestureButton(event: React.MouseEvent | MouseEvent): number {
 
 export function CanvasView(): React.ReactElement {
   const state = useEditor();
+  // Read for the backdrop; a change renders, and every render draws.
+  const appearance = useAppearance();
   const store = useStore();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -462,7 +463,7 @@ export function CanvasView(): React.ReactElement {
     const ghost = stampGhost();
     const held = state.floating ?? ghost;
 
-    const backdrop = backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop);
+    const backdrop = backdropColor(appearance, prefs.backdrop);
     const scene: RenderScene = {
       grid: composited,
       theme,

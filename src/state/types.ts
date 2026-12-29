@@ -834,7 +834,7 @@ export interface Preferences {
    * Off, both hold lit. Only what is seen: an export still animates.
    */
   animateBlink: boolean;
-  /** What the backdrop behind the canvas is, in every window. */
+  /** What the backdrop behind the canvas is, in every window: the appearance's, or fixed dark or light. */
   backdrop: Backdrop;
   /** Whether a launch and every new window start with the sidebar collapsed. */
   collapseSidebar: boolean;

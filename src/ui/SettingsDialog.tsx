@@ -83,15 +83,19 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
   },
 ];
 
-/** What can be behind the canvas. */
-const BACKDROP_CHOICES: readonly { id: Backdrop; label: string; title: string }[] = [
+/**
+ * What can be behind the canvas, each with the line said under the
+ * dropdown while it is chosen: closed, a dropdown shows only its value,
+ * and Match appearance does not say which grey that comes to.
+ */
+const BACKDROP_CHOICES: readonly { id: Backdrop; label: string; hint: string }[] = [
   {
-    id: "canvas",
-    label: "Match canvas",
-    title: "Darken or lighten the backdrop to match the canvas background color",
+    id: "appearance",
+    label: "Match appearance",
+    hint: "Dark in the dark appearance and light in the light one.",
   },
-  { id: "dark", label: "Dark", title: "Always draw a dark backdrop" },
-  { id: "light", label: "Light", title: "Always draw a light backdrop" },
+  { id: "dark", label: "Dark", hint: "Always draws a dark backdrop." },
+  { id: "light", label: "Light", hint: "Always draws a light backdrop." },
 ];
 
 /** What the dialog holds until OK. */
@@ -587,9 +591,35 @@ function GeneralTab({
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
 }): React.ReactElement {
+  const hintId = useId();
   return (
     <div className="settings-columns">
+      {/* Backdrop first: the window's appearance, when it has a setting, goes above it. */}
       <div className="settings-column">
+        <fieldset>
+          <legend>Backdrop</legend>
+          <div className="row">
+            <select
+              className="grow"
+              aria-label="Backdrop"
+              aria-describedby={`${hintId}-backdrop`}
+              value={draft.backdrop}
+              onChange={(event) => {
+                update({ backdrop: event.target.value as Backdrop });
+              }}
+            >
+              {BACKDROP_CHOICES.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div id={`${hintId}-backdrop`} className="hint settings-hint">
+            {BACKDROP_CHOICES.find((choice) => choice.id === draft.backdrop)?.hint}
+          </div>
+        </fieldset>
+
         <fieldset>
           <legend>Text cursor</legend>
           <div className="row">
@@ -624,27 +654,6 @@ function GeneralTab({
               />
               Animate blinking
             </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Backdrop</legend>
-          <div className="row">
-            <select
-              className="grow"
-              aria-label="Backdrop"
-              title={BACKDROP_CHOICES.find((choice) => choice.id === draft.backdrop)?.title}
-              value={draft.backdrop}
-              onChange={(event) => {
-                update({ backdrop: event.target.value as Backdrop });
-              }}
-            >
-              {BACKDROP_CHOICES.map((choice) => (
-                <option key={choice.id} value={choice.id} title={choice.title}>
-                  {choice.label}
-                </option>
-              ))}
-            </select>
           </div>
         </fieldset>
 

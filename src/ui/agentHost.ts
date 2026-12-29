@@ -17,7 +17,6 @@
 
 import { Agent, type AgentHost } from "@/agent/agent";
 import type { AgentReply, AgentRequest } from "@/agent/protocol";
-import { defaultHex } from "@/core/colors";
 import { compositePlate, plateTheme } from "@/core/plate";
 import { isEmbeddedReference, referenceRect } from "@/core/reference";
 import { cellToView, splinePolyline } from "@/core/spline";
@@ -28,6 +27,7 @@ import { plateToPngBlob } from "@/render/png";
 import { backdropColor, type Canvas2D, CHROME, renderScene } from "@/render/renderer";
 import type { EditorStore } from "@/state/store";
 import type { Preferences } from "@/state/types";
+import { currentAppearance } from "@/ui/appearanceChange";
 import { drawableGlyphs } from "@/ui/drawableGlyphs";
 import { fontCoverage } from "@/ui/fonts";
 import { resolveSource } from "@/ui/reference";
@@ -130,7 +130,7 @@ async function renderEditorView(store: EditorStore, scale: number): Promise<HTML
       blinkLit: true,
       showGrid: true,
       showCanvasEdge: true,
-      backdrop: backdropColor(defaultHex(theme, "bg", plate.defaultColors), prefs.backdrop),
+      backdrop: backdropColor(currentAppearance(), prefs.backdrop),
       reference:
         image && plate.reference
           ? { image, rect: referenceRect(plate.reference), opacity: plate.reference.opacity }

@@ -174,28 +174,27 @@ export interface SceneReference {
 export type CursorStyle = "underline" | "blinking-underline" | "block" | "outline";
 
 /**
- * What the backdrop behind the canvas is: dark behind a dark canvas and
- * light behind a light one, or always the one or the other.
+ * What the backdrop behind the canvas is: dark in the dark appearance and
+ * light in the light one, or always the one or the other.
  */
-export type Backdrop = "canvas" | "dark" | "light";
+export type Backdrop = "appearance" | "dark" | "light";
 
-export const BACKDROPS: readonly Backdrop[] = ["canvas", "dark", "light"];
+export const BACKDROPS: readonly Backdrop[] = ["appearance", "dark", "light"];
 
 /**
- * The backdrop's colour, for a canvas of a given paper.
+ * The backdrop's colour, in the window's appearance.
  *
- * Two greys rather than a shade worked out from the paper: one worked out
- * comes to the middle grey for a middle paper, where the canvas and its
- * surround run together and the inverse marks have nothing to be the
- * inverse of. Dark is a step above black, so a black canvas still shows
- * where it ends. The split is checkerTone's: dark where white would stand
- * out from the paper more than black would.
+ * It follows the chrome, as Illustrator's canvas does under Match User
+ * Interface Brightness, rather than the canvas, as it did until 28
+ * December 2026: matching the paper put the light grey inside the dark
+ * chrome whenever the canvas was light, where it was the brightest thing
+ * in the window. Two fixed greys, neither the middle grey the inverse
+ * marks cannot be drawn against. Dark is a step above black, and the
+ * canvas's edge line marks where a black canvas ends on it.
  */
-export function backdropColor(paper: string, backdrop: Backdrop): string {
-  if (backdrop === "dark") return CHROME.backdropDark;
-  if (backdrop === "light") return CHROME.backdropLight;
-  const [r, g, b] = hexToRgb(grayOf(paper));
-  return r + g + b < 3 * 118 ? CHROME.backdropDark : CHROME.backdropLight;
+export function backdropColor(appearance: "light" | "dark", backdrop: Backdrop): string {
+  const dark = backdrop === "appearance" ? appearance === "dark" : backdrop === "dark";
+  return dark ? CHROME.backdropDark : CHROME.backdropLight;
 }
 
 export const CURSOR_STYLES: readonly CursorStyle[] = [

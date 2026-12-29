@@ -6,6 +6,28 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The backdrop follows the appearance.** _Match canvas_ drew the
+  backdrop dark behind a dark default background and light behind a
+  light one, which in the dark appearance put the light grey (#b8b8b8)
+  inside the near-black chrome whenever the canvas was light: the
+  brightest thing in the window. The default is now _Match appearance_:
+  dark (#2e2e2e) in the dark appearance and light in the light one,
+  whatever the canvas, with _Dark_ and _Light_ as before. It is what art
+  editors do, checked rather than remembered: Illustrator's _Match User
+  Interface Brightness_ and GIMP's _From theme_ follow the interface,
+  Figma gives a new file the theme's canvas colour, and none of the apps
+  checked matches the surround to the document. Photoshop's Default
+  pasteboard could not be confirmed either way. The cost is black art in
+  the light appearance, now on the light grey; _Dark_ is one setting
+  away. A middle light grey that suited both papers was weighed and the
+  shade kept: middle grey is the one the inverse marks cannot be seen
+  on. Backdrop moved to the top of the General tab, where the
+  appearance setting will go above it, and a line under its dropdown
+  says what the chosen value does, which the tooltip alone did before.
+  A saved _canvas_ reads as the new default. The canvas, the preview
+  window, the Font Browser and the Theme Editor draw again when the
+  appearance changes. Weighed in _Backdrop and appearance_
+  (https://claude.ai/artifact/JRyKkobJ3Eso5ts3bLqPeq).
 - **The selected character draws a built-in glyph.** The Characters
   panel's selected character was always set in the plate's font, so a
   character the app draws itself, such as a sextant, showed the font's

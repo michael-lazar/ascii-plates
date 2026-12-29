@@ -143,7 +143,7 @@ export function defaultPreferences(): Preferences {
     pasteMode: "transparent",
     cursorStyle: "blinking-underline",
     animateBlink: true,
-    backdrop: "canvas",
+    backdrop: "appearance",
     collapseSidebar: false,
     penOnly: null,
     panels: defaultPanelLayout(),
@@ -151,8 +151,9 @@ export function defaultPreferences(): Preferences {
   };
 }
 
+/** `canvas`, which matched the paper until the backdrop followed the appearance, reads as the default. */
 function asBackdrop(value: unknown): Backdrop {
-  return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "canvas";
+  return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "appearance";
 }
 
 function asCursorStyle(value: unknown): CursorStyle {

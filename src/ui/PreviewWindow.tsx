@@ -27,9 +27,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { defaultHex } from "@/core/colors";
 import { getCell } from "@/core/grid";
-import { plateCellCleared, plateTheme } from "@/core/plate";
+import { plateCellCleared } from "@/core/plate";
 import { clampViewport, measureCell, type Viewport } from "@/render/metrics";
 import { previewCells } from "@/render/preview";
 import { backdropColor } from "@/render/renderer";
@@ -48,6 +47,7 @@ import {
   zoomPreviewAt,
 } from "@/state/previewWindow";
 import { toolNib } from "@/state/types";
+import { useAppearance } from "@/ui/appearanceChange";
 import { focusAfterMenu } from "@/ui/dom";
 import { windowZ } from "@/ui/FloatingWindow";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
@@ -80,6 +80,7 @@ export function PreviewWindow(): React.ReactElement {
   const state = useEditor();
   const store = useStore();
   const { plate, prefs } = state;
+  const appearance = useAppearance();
   // In step with the canvas: both read the one clock.
   const lit = useBlinkLit(useBlinking() && prefs.showPreview);
 
@@ -225,10 +226,7 @@ export function PreviewWindow(): React.ReactElement {
         flipV: live.prefs.previewFlipV,
         blinkLit: lit,
         view: shown,
-        backdrop: backdropColor(
-          defaultHex(plateTheme(live.plate), "bg", live.plate.defaultColors),
-          live.prefs.backdrop,
-        ),
+        backdrop: backdropColor(appearance, live.prefs.backdrop),
         reuseSource,
         // What is on its way into the plate but not in it yet: the block a
         // move is holding, and the glyphs of a line or shape in flight.
@@ -260,6 +258,7 @@ export function PreviewWindow(): React.ReactElement {
     prefs.previewFlipH,
     prefs.previewFlipV,
     prefs.backdrop,
+    appearance,
     waiting,
     picture.width,
     picture.height,

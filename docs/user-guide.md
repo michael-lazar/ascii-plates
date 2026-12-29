@@ -1102,8 +1102,8 @@ own monospaced font, which a new document then follows to whatever face
 that is on another computer.
 
 **General** holds the app's own settings, which every window takes at
-once, in two columns as New Documents has them: the text cursor,
-whether blinking text blinks on screen, the backdrop and touch on the
+once, in two columns as New Documents has them: the backdrop, the text cursor,
+whether blinking text blinks on screen and touch on the
 left; on the right,
 whether a new window starts with the sidebar collapsed and, in the
 desktop app, whether to reopen the documents that were open when you
@@ -1111,11 +1111,14 @@ last quit and whether to allow control from other programs.
 
 _Backdrop_ is the gray around the canvas. A thin gray line runs round
 the canvas's edge, lighter than a dark backdrop and darker than a light
-one, and the canvas casts a soft shadow outside it. _Match canvas_, the default, draws it dark behind a dark
-canvas and light behind a light one, judged by the theme's default
-background; _Dark_ and _Light_ keep it one or the other whatever the
-canvas. The Font Browser's picture and the preview window's are drawn on
-the same backdrop, with the same line and shadow round the plate.
+one, and the canvas casts a soft shadow outside it. _Match appearance_, the default, draws it dark
+in the dark appearance and light in the light one, whatever the canvas;
+_Dark_ and _Light_ keep it one or the other. A line under the dropdown
+says what the chosen one does. A setting saved as the old _Match canvas_
+(dark behind a dark canvas, light behind a light one) reads as _Match
+appearance_. The Font Browser's picture, the Theme Editor's and the
+preview window's are drawn on the same backdrop, with the same line and
+shadow round the plate.
 
 _Allow control from other programs_ lets the `plates` command, and through
 it any program, such as Claude Code, read and change the documents you

@@ -13,7 +13,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type ColorRef, directFromHex, extendedHex, PALETTE_SIZE } from "@/core/colors";
 import { type Mark, marked, spoken } from "@/core/marks";
-import { plateTheme } from "@/core/plate";
 import { windowsTerminalScheme } from "@/core/themeFiles";
 import {
   findTheme,
@@ -26,8 +25,9 @@ import {
   userThemeId,
 } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell } from "@/render/metrics";
-import { backdropColor, paperColor } from "@/render/renderer";
+import { backdropColor } from "@/render/renderer";
 import { renderThumbnail } from "@/render/thumbnail";
+import { useAppearance } from "@/ui/appearanceChange";
 import { ColorDialog } from "@/ui/ColorDialog";
 import { isTextEntry } from "@/ui/dom";
 import { exportTheme } from "@/ui/files";
@@ -984,6 +984,7 @@ function JsonPreview({ name, colors }: { name: string; colors: ThemeColors }): R
 function CanvasPreview({ colors }: { colors: ThemeColors }): React.ReactElement {
   const store = useStore();
   const { plate, prefs } = useEditor();
+  const appearance = useAppearance();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
@@ -1012,12 +1013,9 @@ function CanvasPreview({ colors }: { colors: ThemeColors }): React.ReactElement 
       pixelRatio: ratio,
       smooth: true,
       view: centerViewport(plate.width, plate.height, metrics, zoom, width, height),
-      backdrop: backdropColor(
-        paperColor({ theme: plateTheme(shown), defaultColors: colors.defaultColors }),
-        prefs.backdrop,
-      ),
+      backdrop: backdropColor(appearance, prefs.backdrop),
     });
-  }, [store, plate, colors, prefs.backdrop]);
+  }, [store, plate, colors, prefs.backdrop, appearance]);
 
   return (
     <div className="themes-preview themes-canvas">

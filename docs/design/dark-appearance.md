@@ -32,7 +32,18 @@ different thing and keeps the word: the setting needs another name.
   inner lines made it read as wire. Depth comes from the surfaces
   instead, in tiers by lightness. Light is unchanged: every dark rule
   is keyed on the attribute.
-- Backdrop stays its own setting, following the canvas.
+- Done: the backdrop follows the appearance (_Match appearance_, the
+  default: #2e2e2e in dark, #b8b8b8 in light), with _Dark_ and _Light_ as
+  overrides and a line under the dropdown saying what the chosen one
+  does. It sits first on the General tab, where the appearance setting
+  goes above it. Matching the canvas, as it did, put the light grey
+  inside dark chrome behind any light canvas. Weighed in _Backdrop and
+  appearance_ (https://claude.ai/artifact/JRyKkobJ3Eso5ts3bLqPeq):
+  dark whenever either the appearance or the canvas is dark, a dimmer
+  light grey for dark, and a middle light grey (#777777, about even
+  against black and white paper, which would need the inverse marks
+  drawn in a fixed ink off the canvas) were the others; the light grey
+  was kept as it is.
 
 ## Tokens to add
 

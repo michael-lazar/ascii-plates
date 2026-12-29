@@ -31,11 +31,16 @@ doing work.
 
 The canvas is not drawn on the chrome. Behind it is the backdrop,
 `CHROME.backdropDark` (#2e2e2e) or `CHROME.backdropLight` (#b8b8b8) in
-`src/render/renderer.ts`, chosen by `backdropColor`: dark behind a dark
-default background and light behind a light one, or as the Backdrop
-setting fixes it. Art editors put a dark surround around the work, and
-text art has more reason to than most, since its ground is nearly always
-black and a surround brighter than the art makes it look dim. Neither
+`src/render/renderer.ts`, chosen by `backdropColor`: dark in the dark
+appearance and light in the light one, or as the Backdrop setting fixes
+it. Until 28 December 2026 it followed the plate's default background
+instead (_Match canvas_), which put the light grey inside the dark chrome
+behind any light canvas. Following the chrome is what art editors do:
+Illustrator's _Match User Interface Brightness_ and GIMP's _From theme_
+(both verified), and none checked matches the surround to the document.
+The cost is in the light appearance, where black art, the commonest
+ground, sits on the light grey and looks dimmer; _Dark_ is the setting
+for that. Neither
 is the middle grey: the inverse marks (the cursor, a drag's outline)
 are the difference against what is under them, and a middle grey has no
 opposite. The dark one stays a step above black so a black canvas still
