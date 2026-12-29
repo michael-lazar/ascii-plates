@@ -24,8 +24,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 
 ## Open Issues
 
-- A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).
-  - Appearance (Match system, Light, Dark) is in Settings ▸ General. Temporary preview in the app: Ctrl+Alt+Shift+D steps the character wells through with the chrome, black on white, and with the chrome with the hotkey keys in the brush's colours (src/ui/appearancePreview.ts); dark is direction B of https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf, with the soft blue latch on the flat tools and panel names and pressed-in wells on the options bar. The dark tokens are in styles.css, keyed on `data-appearance`; the Fluent icons are inverted in dark. What is left to fix or revisit is tracked in [DARK_MODE.md](DARK_MODE.md), kept the same way as these issues. Remove the key when the wells are picked.
+- Pick the character wells for the dark appearance (with the chrome, black on white, or the hotkey keys in the brush's colours, stepped by the temporary Ctrl+Alt+Shift+D in src/ui/appearancePreview.ts), then drop the others and the key.
 
 ## Parked Issues
 
@@ -43,4 +42,3 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 - Select Similar: select cells by character or colour, touching or layer-wide, then fill, delete, recolour or replace.
 - Layer thumbnails: a picture of each layer beside its name in the Layers panel, with a size menu (see https://claude.ai/artifact/EeSBUQoPa86V3jMBFup6Dz).
 - Pixel modes for the painting tools: half blocks, quadrants, sextants, octants and braille as more entries in Mode, the brush painting part of a cell and the app choosing the character and two colors (see https://claude.ai/artifact/VbNeAKPDfkFQMwS5AMPLaJ). Open: placement, what a third color in a cell does (merge, recolor or skip), and the wording.
-- A dark appearance for the chrome, following the system with an override in Settings (see [docs/design/dark-appearance.md](docs/design/dark-appearance.md), https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3 and, for the icons, https://claude.ai/artifact/QF3Z7cyp8Cpv1L1gyZCf1w).

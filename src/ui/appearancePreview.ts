@@ -1,6 +1,6 @@
 /**
  * TEMPORARY: a hidden switch for the character wells, to judge them live
- * until one is picked (see DARK_MODE.md).
+ * until one is picked (an open issue in CLAUDE.md).
  *
  * Ctrl+Alt+Shift+D steps the character wells (the character grid, the
  * selected character, the magnifier, the status bar's character, the

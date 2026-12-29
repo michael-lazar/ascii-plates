@@ -20,10 +20,6 @@ is in [CLAUDE.md](../CLAUDE.md).
   wanted is in the issues in CLAUDE.md.
 - [web-issues.md](web-issues.md) -- where the browser build differs from
   the desktop app, and what is left to make them match.
-- [DARK_MODE.md](../DARK_MODE.md) -- the dark appearance's running list
-  of what still needs fixing or revisiting, in open and parked issues as
-  CLAUDE.md keeps them. The plan is in
-  [design/dark-appearance.md](design/dark-appearance.md).
 - [done.md](done.md) -- what has been finished, newest first, and why it
   was done that way. Search it before changing a behavior that looks odd:
   the reason is usually here.
@@ -55,7 +51,8 @@ works the way it does.
   running app from a Claude Code terminal, through a local socket, a
   `plates` command and a skill. Built.
 - [design/dark-appearance.md](design/dark-appearance.md) -- a light and
-  dark appearance for the chrome, following the system. Not built yet.
+  dark appearance for the chrome, following the system. Built; the
+  character wells are still to be picked.
 - [design/stamp.md](design/stamp.md) -- the Stamp tool, which picks up
   cells off the canvas and lays them down, copying or cutting. Built.
 - [design/character-lookup.md](design/character-lookup.md) -- how

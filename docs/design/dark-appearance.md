@@ -1,12 +1,12 @@
 # Dark appearance
 
-Status: being built. The dark tokens (surfaces in tiers, one-pixel
+Status: built. The dark tokens (surfaces in tiers, one-pixel
 bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on
 `data-appearance`, and _Appearance_ on the General tab of Settings
 (_Match system_, _Light_, _Dark_) sets it (`src/ui/appearance.ts`). A
 temporary key, Ctrl+Alt+Shift+D, still steps the character wells
-(`src/ui/appearancePreview.ts`, below); what is left is in
-[DARK_MODE.md](../../DARK_MODE.md). Explored in an artifact (_Dark Chrome_,
+(`src/ui/appearancePreview.ts`, below) until one is picked, an open
+issue in CLAUDE.md. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
 
