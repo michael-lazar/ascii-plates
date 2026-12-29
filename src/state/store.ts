@@ -3060,7 +3060,7 @@ export class EditorStore {
     this.updatePrefs({ appearance });
   }
 
-  /** Canvas backdrop in Settings: the canvas's, dark or light. */
+  /** Backdrop in Settings: the canvas's, dark or light. */
   setBackdrop(backdrop: Backdrop): void {
     this.updatePrefs({ backdrop });
   }

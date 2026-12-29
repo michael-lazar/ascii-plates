@@ -102,7 +102,7 @@ describe("SettingsDialog", () => {
 
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.selectOptions(screen.getByLabelText("Appearance"), "Dark");
-    await user.selectOptions(screen.getByLabelText("Canvas backdrop"), "Light");
+    await user.selectOptions(screen.getByLabelText("Backdrop"), "Light");
     await user.click(screen.getByLabelText("Disable blinking text"));
     expect(store.getState().prefs).toMatchObject({
       appearance: "dark",
@@ -142,7 +142,7 @@ describe("SettingsDialog", () => {
 
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.selectOptions(screen.getByLabelText("Appearance"), "Dark");
-    await user.selectOptions(screen.getByLabelText("Canvas backdrop"), "Match canvas");
+    await user.selectOptions(screen.getByLabelText("Backdrop"), "Match canvas");
     await user.click(screen.getByRole("button", { name: "OK" }));
 
     expect(store.getState().prefs).toMatchObject({ appearance: "dark", backdrop: "paper" });

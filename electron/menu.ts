@@ -217,7 +217,7 @@ export function appearanceCommand(appearance: string): string {
 }
 
 /**
- * View > Canvas Backdrop, in order: each setting and the name it is
+ * View > Backdrop, in order: each setting and the name it is
  * listed under. The same three as BACKDROPS in src/render/renderer.ts,
  * named as Settings names them, in the menu's Title Case.
  */
@@ -640,7 +640,7 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       // The grey round the canvas, beside the chrome's appearance, as
       // Settings has the two.
       {
-        label: "Canvas Backdrop",
+        label: "Backdrop",
         submenu: BACKDROPS.map(({ backdrop, label }) =>
           radio(label, state.backdrop === backdrop, backdropCommand(backdrop)),
         ),

@@ -1144,14 +1144,14 @@ so under _Match system_ it always changes the window and leaves the
 setting _Light_ or _Dark_. The key goes by the key's place, so it works
 whatever letter Option and Shift make of D.
 
-_Canvas backdrop_ is the gray around the canvas. A thin gray line runs round
+_Backdrop_ is the gray around the canvas. A thin gray line runs round
 the canvas's edge, lighter than a dark backdrop and darker than a light
 one, and the canvas casts a soft shadow outside it. _Match canvas_, the
 default, draws it dark behind a dark canvas and light behind a light
 one, judged by the theme's default background, whatever the appearance;
 _Dark_ and _Light_ keep it one or the other. A saved _Match appearance_,
-an option that was dropped, reads as _Match canvas_. View ▸ Canvas
-Backdrop, beside View ▸ Appearance, sets it too: the same three as
+an option that was dropped, reads as _Match canvas_. View ▸ Backdrop,
+beside View ▸ Appearance, sets it too: the same three as
 radios, with no key. The Font Browser's picture, the Theme Editor's and the
 preview window's are drawn on the same backdrop, with the same line and
 shadow round the plate.

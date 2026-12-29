@@ -435,7 +435,7 @@ describe("menu state", () => {
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
       ["Show", "Composition Guides", "Display Mode"],
       ["Show Preview Window", "Show Character Lookup", "Hide Sidebar"],
-      ["Appearance", "Canvas Backdrop"],
+      ["Appearance", "Backdrop"],
     ]);
   });
 
@@ -518,7 +518,7 @@ describe("menu state", () => {
 
   it("lists the canvas backdrops as radios, the one set checked", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, backdrop: "dark" } });
-    const backdrops = find(template, "Canvas Backdrop")!.submenu!;
+    const backdrops = find(template, "Backdrop")!.submenu!;
     expect(backdrops.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
       ["Match Canvas", "radio", false, "backdropPaper"],
       ["Dark", "radio", true, "backdropDark"],
