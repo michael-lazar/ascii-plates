@@ -895,9 +895,18 @@ middle edge for an even one.
 A mark or span is taken hold of only on its ruler, never on the canvas,
 so drawing against one cannot move it. Drag a mark to move it, a span's
 end to resize it (Alt moves both ends about its middle), or inside a
-span to move it whole. A click inside a span adds a mark there. Drag a
+span to move it whole. A click anywhere on a mark or span selects it,
+and the one a drag has just made, moved or resized is left selected; a
+click inside a span adds nothing, so a mark inside a span is made on the
+bare ruler beside it and dragged in. The selected one is drawn navy on
+its ruler with its number on a tag, and a selected span's cells are
+washed on the canvas as a dragged one's are. Delete or Backspace deletes
+it, ahead of anything selected on the canvas, which stays selected. Esc
+lets it go, and so do a press on the canvas, picking up a tool, hiding
+the marks, and an undo. Drag a
 mark or span up off the top ruler, or left off the left one, and let go
-to delete it, or right-click it for _Delete Mark_ or _Delete Span_. The
+to delete it, or right-click it for _Delete Mark_ or _Delete Span_, which
+show _Delete_ as their key. The
 ruler's right-click menu also has _Show Marks_, ticked while they are shown, and
 below a separator _Clear All Marks_, which deletes every mark and span on
 both rulers;
@@ -905,7 +914,10 @@ it is the one place Clear is. A span's width is shown on the ruler when it
 fits, and the number of the one under the pointer is always shown, on a
 navy tag. The ruler has no tooltip, so as not to cover the ticks; while
 the pointer is on its bare part the status bar says _Click to add a ruler
-mark. Right-click to delete._
+mark._ On a mark it says where it is, _Ruler Mark at 24_, and on a span
+what it covers, _12 columns (8-19)_; on the selected one either is
+followed by _(Delete to delete)_. A mark dragged off to delete says
+_Release to delete the ruler mark_.
 
 Marks and spans are counted from the canvas's top-left corner and stay on
 the canvas. They are saved in the .plate and never exported. A crop moves

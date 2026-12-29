@@ -6,6 +6,27 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Select a ruler mark and press Delete.** A click anywhere on a mark
+  or span selects it, as a guide is clicked in Figma (from memory), and
+  whatever a drag makes, moves or resizes is left selected, so a wrong
+  one goes with one key. Delete and Backspace take it before the canvas;
+  the cell selection stays, since it may have taken a lasso to make and
+  the mark is cheap (Illustrator's one selection, guides included, from
+  memory, was turned down for that). Esc, a press on the canvas, a tool
+  change, hiding the marks and an undo let it go. It is kept with the
+  list it is a place in (`rulerSelection`), so anything that puts a new
+  list on the plate ends it without clearing by hand; a redo brings
+  back the list and the selection with it. A click inside a span used to
+  add a mark there and now selects the span: the add was confusing, and
+  a span reads as one thing, band and all. Drawn navy on its ruler, a
+  span washed on the canvas as while dragged; hover keeps the navy tag
+  only. The bare ruler's hint lost _Right-click to delete_, which was not
+  true of the bare ruler, and a mark is _Ruler Mark at 24_ in the status
+  bar, with _(Delete to delete)_ after the selected one. The right-click
+  menu's items can show a key (`shortcut` on `PopupItem`), and Delete
+  Mark shows _Delete_. Moving the selected one with the arrows was left
+  out: the arrows already move the cursor and a held block. Weighed in
+  https://claude.ai/artifact/HYXwpFUGwPxjK9ZGKMANzS.
 - **Fewer settings on the General tab.** The line under the Backdrop
   dropdown went: its choices say enough. Touch's _Pan with one finger_
   went too, leaving what it overrode: one finger draws until a pen first
