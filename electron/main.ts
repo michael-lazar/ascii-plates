@@ -24,6 +24,7 @@ import {
   ipcMain,
   Menu,
   type MenuItemConstructorOptions,
+  nativeTheme,
   shell,
   systemPreferences,
 } from "electron";
@@ -52,7 +53,7 @@ import {
   recoveryFolder,
 } from "./recovery";
 import { keepReference, readReference, referencesFolder, typeForName } from "./references";
-import { readSession, writeSession } from "./session";
+import { type AppearanceSetting, asAppearanceSetting, readSession, writeSession } from "./session";
 import { loadWindowState, trackWindowState } from "./windowState";
 
 const isMac = process.platform === "darwin";
@@ -203,6 +204,30 @@ let closingDocuments: string[] = [];
 
 /** Reopen documents from last session, as Settings has it. Read at launch. */
 let reopenDocuments = true;
+/** Appearance, as the page last said; read from the session at launch. */
+let appearance: AppearanceSetting = "system";
+
+/**
+ * The window's colour before its page draws: the chrome's frame in either
+ * appearance (`--chrome` in light, `--surface-frame` in dark), so a new
+ * window does not flash the other one.
+ */
+function windowBackground(): string {
+  return nativeTheme.shouldUseDarkColors ? "#171c23" : "#d4d4d4";
+}
+
+/**
+ * Put the native menus, title bars and context menus in the appearance.
+ * It also sets what the pages' prefers-color-scheme reports, which is
+ * what a page set to the system's appearance follows.
+ */
+function applyAppearance(setting: AppearanceSetting): void {
+  appearance = setting;
+  nativeTheme.themeSource = setting;
+  for (const window of BrowserWindow.getAllWindows()) {
+    window.setBackgroundColor(windowBackground());
+  }
+}
 
 /** A quit stopped by Cancel, in an alert or a save dialog. */
 function stopQuitting(): void {
@@ -297,7 +322,7 @@ function createDocumentWindow(
     show: !headless,
     minWidth: MIN_PAGE.width,
     minHeight: MIN_PAGE.height,
-    backgroundColor: "#d4d4d4",
+    backgroundColor: windowBackground(),
     title: name,
     // The canvas is sized in CSS pixels and drawn at the device ratio.
     webPreferences: {
@@ -847,6 +872,7 @@ ipcMain.on(CHANNELS.setReopenDocuments, (_event, on: unknown) => {
     reopen: reopenDocuments,
     documents: [],
     agent: agentBridge,
+    appearance,
   });
 });
 
@@ -1159,6 +1185,19 @@ function listenForAgent(): void {
   }
 }
 
+/** Appearance, sent by a page whenever its setting is applied. */
+ipcMain.on(CHANNELS.setAppearance, (_event, setting: unknown) => {
+  const next = asAppearanceSetting(setting);
+  if (next === appearance && nativeTheme.themeSource === next) return;
+  applyAppearance(next);
+  writeSession(app.getPath("userData"), {
+    reopen: reopenDocuments,
+    documents: [],
+    agent: agentBridge,
+    appearance,
+  });
+});
+
 ipcMain.handle(CHANNELS.getAgentBridge, () => agentWanted());
 
 ipcMain.on(CHANNELS.setAgentBridge, (_event, on: unknown) => {
@@ -1167,6 +1206,7 @@ ipcMain.on(CHANNELS.setAgentBridge, (_event, on: unknown) => {
     reopen: reopenDocuments,
     documents: [],
     agent: agentBridge,
+    appearance,
   });
   listenForAgent();
 });
@@ -1382,6 +1422,7 @@ if (!app.requestSingleInstanceLock()) {
       reopen: reopenDocuments,
       documents: closingDocuments,
       agent: agentBridge,
+      appearance,
     });
     agentServer?.close();
     agentServer = null;
@@ -1395,6 +1436,8 @@ if (!app.requestSingleInstanceLock()) {
     // focus from whatever the person running it was actually doing.
     if (headless) app.dock?.hide();
     app.setName(APP_NAME_PLAIN);
+    // Before any window, which takes its first colour from it.
+    applyAppearance(readSession(app.getPath("userData")).appearance);
 
     // AppKit ends the Edit menu with a Start Dictation of its own, and
     // there is nothing here to dictate into; this default is its one off
@@ -1424,7 +1467,12 @@ if (!app.requestSingleInstanceLock()) {
     const session = readSession(userData);
     reopenDocuments = session.reopen;
     agentBridge = session.agent;
-    writeSession(userData, { reopen: session.reopen, documents: [], agent: session.agent });
+    writeSession(userData, {
+      reopen: session.reopen,
+      documents: [],
+      agent: session.agent,
+      appearance,
+    });
     listenForAgent();
     if (session.reopen) {
       for (const file of session.documents) {

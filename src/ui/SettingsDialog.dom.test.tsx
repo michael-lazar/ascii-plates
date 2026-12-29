@@ -97,6 +97,23 @@ describe("SettingsDialog", () => {
     expect(store.getState().prefs).toMatchObject({ cursorStyle: "block", animateBlink: false });
   });
 
+  it("keeps the appearance and the backdrop on OK, saying under the backdrop what it does", async () => {
+    const { store, user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    expect(screen.getByLabelText("Backdrop")).toHaveAccessibleDescription(
+      "Dark in the dark appearance and light in the light one.",
+    );
+    await user.selectOptions(screen.getByLabelText("Appearance"), "Dark");
+    await user.selectOptions(screen.getByLabelText("Backdrop"), "Match canvas");
+    expect(screen.getByLabelText("Backdrop")).toHaveAccessibleDescription(
+      "Dark behind a dark canvas and light behind a light one.",
+    );
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    expect(store.getState().prefs).toMatchObject({ appearance: "dark", backdrop: "paper" });
+  });
+
   it("puts a tab back with Restore defaults, greyed out while it already is", async () => {
     const { user } = renderUI(<SettingsDialog onClose={vi.fn()} />);
     const restore = screen.getByRole("button", { name: "Restore defaults" });

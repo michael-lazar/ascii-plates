@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Appearance in Settings, and Match canvas back for the backdrop.**
+  _Appearance_ heads the General tab: _Match system_ (the default),
+  _Light_ or _Dark_, shared by every window, replacing the temporary
+  Ctrl+Alt+D switch (Ctrl+Alt+Shift+D stays for the character wells,
+  still undecided). The page puts it on the root before the first paint
+  and follows the system's mode under _Match system_; the desktop app
+  sets the native menus and title bar from it and opens each window in
+  its frame colour, from a copy kept beside the session. _Appearance_ is
+  macOS's word for the setting; _Match system_ pairs with the Backdrop's
+  _Match …_ choices. _Match canvas_, the backdrop's old default rule, is
+  a choice again, stored as `paper`, so the old stored `canvas` can still
+  mean the new default.
 - **The backdrop follows the appearance.** _Match canvas_ drew the
   backdrop dark behind a dark default background and light behind a
   light one, which in the dark appearance put the light grey (#b8b8b8)

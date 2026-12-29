@@ -40,6 +40,7 @@ import {
 } from "@/render/metrics";
 import type { Backdrop, CursorStyle } from "@/render/renderer";
 import { defaultPreferences } from "@/state/persistence";
+import type { AppearanceSetting } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { Modal } from "@/ui/Modal";
 import { NumberField } from "@/ui/NumberField";
@@ -94,8 +95,20 @@ const BACKDROP_CHOICES: readonly { id: Backdrop; label: string; hint: string }[]
     label: "Match appearance",
     hint: "Dark in the dark appearance and light in the light one.",
   },
+  {
+    id: "paper",
+    label: "Match canvas",
+    hint: "Dark behind a dark canvas and light behind a light one.",
+  },
   { id: "dark", label: "Dark", hint: "Always draws a dark backdrop." },
   { id: "light", label: "Light", hint: "Always draws a light backdrop." },
+];
+
+/** The window's light or dark chrome, or the system's. */
+const APPEARANCE_CHOICES: readonly { id: AppearanceSetting; label: string }[] = [
+  { id: "system", label: "Match system" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
 ];
 
 /** What the dialog holds until OK. */
@@ -103,6 +116,7 @@ interface Draft {
   newDocument: NewDocumentDefaults;
   cursorStyle: CursorStyle;
   animateBlink: boolean;
+  appearance: AppearanceSetting;
   backdrop: Backdrop;
   collapseSidebar: boolean;
   /** Null until a pen has touched the canvas, shown unticked. */
@@ -119,6 +133,7 @@ const BUILT_IN_GENERAL = (() => {
   return {
     cursorStyle: prefs.cursorStyle,
     animateBlink: prefs.animateBlink,
+    appearance: prefs.appearance,
     backdrop: prefs.backdrop,
     collapseSidebar: prefs.collapseSidebar,
     penOnly: prefs.penOnly,
@@ -164,6 +179,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       newDocument,
       cursorStyle: prefs.cursorStyle,
       animateBlink: prefs.animateBlink,
+      appearance: prefs.appearance,
       backdrop: prefs.backdrop,
       collapseSidebar: prefs.collapseSidebar,
       penOnly: prefs.penOnly,
@@ -215,6 +231,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       newDocument,
       cursorStyle,
       animateBlink,
+      appearance,
       backdrop,
       collapseSidebar,
       penOnly,
@@ -225,6 +242,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       newDocument,
       cursorStyle,
       animateBlink,
+      appearance,
       backdrop,
       collapseSidebar,
       penOnly,
@@ -239,6 +257,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       ? sameDefaults(draft.newDocument, BUILT_IN_DEFAULTS)
       : draft.cursorStyle === BUILT_IN_GENERAL.cursorStyle &&
         draft.animateBlink === BUILT_IN_GENERAL.animateBlink &&
+        draft.appearance === BUILT_IN_GENERAL.appearance &&
         draft.backdrop === BUILT_IN_GENERAL.backdrop &&
         draft.collapseSidebar === BUILT_IN_GENERAL.collapseSidebar &&
         draft.penOnly === BUILT_IN_GENERAL.penOnly &&
@@ -252,6 +271,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       update({
         cursorStyle: BUILT_IN_GENERAL.cursorStyle,
         animateBlink: BUILT_IN_GENERAL.animateBlink,
+        appearance: BUILT_IN_GENERAL.appearance,
         backdrop: BUILT_IN_GENERAL.backdrop,
         collapseSidebar: BUILT_IN_GENERAL.collapseSidebar,
         penOnly: BUILT_IN_GENERAL.penOnly,
@@ -594,8 +614,28 @@ function GeneralTab({
   const hintId = useId();
   return (
     <div className="settings-columns">
-      {/* Backdrop first: the window's appearance, when it has a setting, goes above it. */}
+      {/* Appearance first, then Backdrop, which can follow it. */}
       <div className="settings-column">
+        <fieldset>
+          <legend>Appearance</legend>
+          <div className="row">
+            <select
+              className="grow"
+              aria-label="Appearance"
+              value={draft.appearance}
+              onChange={(event) => {
+                update({ appearance: event.target.value as AppearanceSetting });
+              }}
+            >
+              {APPEARANCE_CHOICES.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </fieldset>
+
         <fieldset>
           <legend>Backdrop</legend>
           <div className="row">

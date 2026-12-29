@@ -59,6 +59,8 @@ export const CHANNELS = {
   /** Whether the agent bridge is listening, asked and set from Settings. */
   getAgentBridge: "settings:getAgentBridge",
   setAgentBridge: "settings:setAgentBridge",
+  /** Appearance (system, light or dark), from the page, for the native chrome. */
+  setAppearance: "settings:setAppearance",
 } as const;
 
 /**

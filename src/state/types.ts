@@ -31,6 +31,11 @@ import { MIN_SPLINE_POINTS, type Spline, type SplineGrip, type SplineId } from "
 import type { FontSpec, Viewport } from "@/render/metrics";
 import type { Backdrop, CursorStyle } from "@/render/renderer";
 
+/** The window's light or dark chrome, or the system's: Appearance, in Settings. */
+export type AppearanceSetting = "system" | "light" | "dark";
+
+export const APPEARANCE_SETTINGS: readonly AppearanceSetting[] = ["system", "light", "dark"];
+
 export type ToolId =
   | "type"
   | "brush"
@@ -834,7 +839,9 @@ export interface Preferences {
    * Off, both hold lit. Only what is seen: an export still animates.
    */
   animateBlink: boolean;
-  /** What the backdrop behind the canvas is, in every window: the appearance's, or fixed dark or light. */
+  /** The window's chrome, light or dark or the system's, in every window. */
+  appearance: AppearanceSetting;
+  /** What the backdrop behind the canvas is, in every window: the appearance's, the canvas's, or fixed dark or light. */
   backdrop: Backdrop;
   /** Whether a launch and every new window start with the sidebar collapsed. */
   collapseSidebar: boolean;

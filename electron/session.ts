@@ -30,12 +30,31 @@ export interface Session {
    * know before any page has loaded. Off unless turned on.
    */
   agent: boolean;
+  /**
+   * Appearance, in Settings: the system's, or fixed light or dark. The
+   * page keeps it with its other settings; this copy is for what the
+   * main process draws before a page has loaded, the window's first
+   * colour, and for the native menus and title bar.
+   */
+  appearance: AppearanceSetting;
+}
+
+/** The window's light or dark chrome, or the system's. */
+export type AppearanceSetting = "system" | "light" | "dark";
+
+export function asAppearanceSetting(value: unknown): AppearanceSetting {
+  return value === "light" || value === "dark" ? value : "system";
 }
 
 const FILE = "session.json";
 
 /** On unless turned off, as a Mac does with the windows an app had open. */
-export const DEFAULT_SESSION: Session = { reopen: true, documents: [], agent: false };
+export const DEFAULT_SESSION: Session = {
+  reopen: true,
+  documents: [],
+  agent: false,
+  appearance: "system",
+};
 
 function sessionPath(folder: string): string {
   return path.join(folder, FILE);
@@ -53,6 +72,7 @@ export function readSession(folder: string): Session {
         ? obj.documents.filter((entry): entry is string => typeof entry === "string")
         : [],
       agent: obj.agent === true,
+      appearance: asAppearanceSetting(obj.appearance),
     };
   } catch {
     return { ...DEFAULT_SESSION, documents: [] };

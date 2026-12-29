@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_PNG_SCALE } from "@/render/png";
 import { AboutDialog } from "@/ui/AboutDialog";
+import { setAppearanceSetting } from "@/ui/appearance";
 import { sayAppearanceWith } from "@/ui/appearancePreview";
 import { APP_NAME_PLAIN } from "@/ui/brand";
 import { useKeptCopy } from "@/ui/browserCopy";
@@ -223,6 +224,9 @@ export function App(): React.ReactElement {
   }, [store]);
 
   useKeyPressedButtons();
+
+  // Appearance, from Settings here or another window's.
+  useEffect(() => setAppearanceSetting(state.prefs.appearance), [state.prefs.appearance]);
 
   // TEMPORARY, see appearancePreview.ts.
   useEffect(() => sayAppearanceWith((message) => store.setMessage(message)), [store]);

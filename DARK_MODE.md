@@ -2,7 +2,7 @@
 
 What still needs fixing or revisiting in the dark appearance. The plan is in [docs/design/dark-appearance.md](docs/design/dark-appearance.md).
 
-Ctrl+Alt+D switches between light and dark, Ctrl+Alt+Shift+D steps dark's character wells through dark, black on white, and dark with the hotkey keys in the brush's colours. The keys are temporary (src/ui/appearancePreview.ts). Dark is direction B of https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf: surfaces in tiers, one-pixel bevels, flat tool buttons with a blue latch, and the options bar's latched controls pressed into the dark.
+Appearance in Settings ▸ General picks light, dark or the system's. Ctrl+Alt+Shift+D steps the character wells through with the chrome, black on white (dark only), and with the chrome with the hotkey keys in the brush's colours; the key is temporary (src/ui/appearancePreview.ts). Dark is direction B of https://claude.ai/artifact/J65YvtS83VV9QMmRjJnhqf: surfaces in tiers, one-pixel bevels, flat tool buttons with a blue latch, and the options bar's latched controls pressed into the dark.
 
 ## Open Issues
 

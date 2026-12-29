@@ -1,10 +1,12 @@
 # Dark appearance
 
 Status: being built. The dark tokens (surfaces in tiers, one-pixel
-bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on `data-appearance`, and a temporary key switches
-them (`src/ui/appearancePreview.ts`: Ctrl+Alt+D, Ctrl+Alt+Shift+D for
-the character wells, below); there is no setting yet, and the
-rest of this page is still to do. Explored in an artifact (_Dark Chrome_,
+bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on
+`data-appearance`, and _Appearance_ on the General tab of Settings
+(_Match system_, _Light_, _Dark_) sets it (`src/ui/appearance.ts`). A
+temporary key, Ctrl+Alt+Shift+D, still steps the character wells
+(`src/ui/appearancePreview.ts`, below); what is left is in
+[DARK_MODE.md](../../DARK_MODE.md). Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
 
@@ -18,14 +20,23 @@ different thing and keeps the word: the setting needs another name.
 
 ## How it would work
 
-- The app resolves the setting to `data-appearance="light"` or `"dark"`
-  on the root element, watching `prefers-color-scheme` under the system
-  choice. The dark tokens key off the attribute, not the media query, so
-  the web build's override needs nothing more.
-- The desktop app also sets `nativeTheme.themeSource`, so native menus,
-  the title bar and context menus match, and picks the window's first
-  `backgroundColor` from `nativeTheme.shouldUseDarkColors` rather than the
-  fixed #d4d4d4.
+- Done: the setting is `appearance` in the shared preferences
+  (`system`, `light`, `dark`; _Match system_ by default), so a change
+  reaches every window. `src/ui/appearance.ts` resolves it to
+  `data-appearance="light"` or `"dark"` on the root, reading storage when
+  it loads so the first paint is right, and watching
+  `prefers-color-scheme` under the system choice. The dark tokens key off
+  the attribute, not the media query, so the web build's override needs
+  nothing more. Named _Appearance_, macOS's word for the same setting
+  (verified), with _Match system_ to pair with the Backdrop's _Match
+  appearance_ and _Match canvas_.
+- Done: the desktop app sets `nativeTheme.themeSource` from it (the page
+  sends it on the `settings:setAppearance` channel), so native menus, the
+  title bar and context menus match, and that is also what the pages'
+  `prefers-color-scheme` reports. The main process keeps a copy in
+  `session.json`, read before the first window, whose `backgroundColor`
+  is the frame of the appearance it will open in (#d4d4d4 or #171c23,
+  `--surface-frame`) rather than the fixed #d4d4d4.
 - `color-scheme` on the root follows the appearance.
 - The bevels keep their roles and shapes, but not their widths: dark
   draws one line a side (a soft lit edge and a dark edge), since the
@@ -35,8 +46,9 @@ different thing and keeps the word: the setting needs another name.
 - Done: the backdrop follows the appearance (_Match appearance_, the
   default: #2e2e2e in dark, #b8b8b8 in light), with _Dark_ and _Light_ as
   overrides and a line under the dropdown saying what the chosen one
-  does. It sits first on the General tab, where the appearance setting
-  goes above it. Matching the canvas, as it did, put the light grey
+  does. It sits under Appearance at the top of the General tab. _Match
+  canvas_ (`paper`), the old rule, stays as a choice; a saved `canvas`,
+  the old default, reads as _Match appearance_. Matching the canvas, as it did, put the light grey
   inside dark chrome behind any light canvas. Weighed in _Backdrop and
   appearance_ (https://claude.ai/artifact/JRyKkobJ3Eso5ts3bLqPeq):
   dark whenever either the appearance or the canvas is dark, a dimmer

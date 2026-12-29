@@ -25,10 +25,21 @@ describe("the last session", () => {
   });
 
   it("reads back what was written", () => {
-    const session = { reopen: false, documents: ["/a.plate", "/b.plate"], agent: true };
+    const session = {
+      reopen: false,
+      documents: ["/a.plate", "/b.plate"],
+      agent: true,
+      appearance: "dark" as const,
+    };
     writeSession(folder, session);
 
     expect(readSession(folder)).toEqual(session);
+  });
+
+  it("reads an appearance it does not know as the system's", () => {
+    writeFileSync(path.join(folder, "session.json"), JSON.stringify({ appearance: "dim" }));
+
+    expect(readSession(folder).appearance).toBe("system");
   });
 
   it("falls back to the default for a file it cannot read", () => {
@@ -44,7 +55,12 @@ describe("the last session", () => {
     );
 
     // The agent bridge is on only for a plain true: anything else is off.
-    expect(readSession(folder)).toEqual({ reopen: true, documents: ["/a.plate"], agent: false });
+    expect(readSession(folder)).toEqual({
+      reopen: true,
+      documents: ["/a.plate"],
+      agent: false,
+      appearance: "system",
+    });
   });
 
   it("does not throw when the folder cannot be written", () => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { borderInterior } from "@/core/border";
+import { defaultHex } from "@/core/colors";
 import { cropCursor, cropGripAt, cropView } from "@/core/crop";
 import { cellWidth, getCell } from "@/core/grid";
 import { SINGLE_CELL } from "@/core/nib";
@@ -463,7 +464,11 @@ export function CanvasView(): React.ReactElement {
     const ghost = stampGhost();
     const held = state.floating ?? ghost;
 
-    const backdrop = backdropColor(appearance, prefs.backdrop);
+    const backdrop = backdropColor(
+      appearance,
+      prefs.backdrop,
+      defaultHex(theme, "bg", plate.defaultColors),
+    );
     const scene: RenderScene = {
       grid: composited,
       theme,

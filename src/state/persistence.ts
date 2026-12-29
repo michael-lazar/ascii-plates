@@ -33,7 +33,13 @@ import {
   clampPreviewWidth,
   DEFAULT_PREVIEW_WIDTH,
 } from "@/state/previewWindow";
-import { GUIDE_DIVISIONS, type GuideDivisions, type Preferences } from "@/state/types";
+import {
+  APPEARANCE_SETTINGS,
+  type AppearanceSetting,
+  GUIDE_DIVISIONS,
+  type GuideDivisions,
+  type Preferences,
+} from "@/state/types";
 
 /**
  * Preferences are kept in two parts, because a window is its own page and
@@ -61,6 +67,7 @@ export const LIBRARY_PREFS = [
   "hotkeyEdits",
   "cursorStyle",
   "animateBlink",
+  "appearance",
   "backdrop",
   "collapseSidebar",
   "penOnly",
@@ -143,6 +150,7 @@ export function defaultPreferences(): Preferences {
     pasteMode: "transparent",
     cursorStyle: "blinking-underline",
     animateBlink: true,
+    appearance: "system",
     backdrop: "appearance",
     collapseSidebar: false,
     penOnly: null,
@@ -151,7 +159,16 @@ export function defaultPreferences(): Preferences {
   };
 }
 
-/** `canvas`, which matched the paper until the backdrop followed the appearance, reads as the default. */
+function asAppearance(value: unknown): AppearanceSetting {
+  return (APPEARANCE_SETTINGS as readonly unknown[]).includes(value)
+    ? (value as AppearanceSetting)
+    : "system";
+}
+
+/**
+ * `canvas` was the default until the backdrop followed the appearance, and
+ * is read as the new one: matching the canvas came back as `paper`.
+ */
 function asBackdrop(value: unknown): Backdrop {
   return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "appearance";
 }
@@ -370,6 +387,7 @@ export function loadPreferences(storage: Storage | null): Preferences {
     themes: readThemes(obj.themes),
     cursorStyle: asCursorStyle(obj.cursorStyle),
     animateBlink: typeof obj.animateBlink === "boolean" ? obj.animateBlink : defaults.animateBlink,
+    appearance: asAppearance(obj.appearance),
     backdrop: asBackdrop(obj.backdrop),
     collapseSidebar:
       typeof obj.collapseSidebar === "boolean" ? obj.collapseSidebar : defaults.collapseSidebar,

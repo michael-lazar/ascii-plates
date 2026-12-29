@@ -17,6 +17,7 @@
 
 import { Agent, type AgentHost } from "@/agent/agent";
 import type { AgentReply, AgentRequest } from "@/agent/protocol";
+import { defaultHex } from "@/core/colors";
 import { compositePlate, plateTheme } from "@/core/plate";
 import { isEmbeddedReference, referenceRect } from "@/core/reference";
 import { cellToView, splinePolyline } from "@/core/spline";
@@ -130,7 +131,11 @@ async function renderEditorView(store: EditorStore, scale: number): Promise<HTML
       blinkLit: true,
       showGrid: true,
       showCanvasEdge: true,
-      backdrop: backdropColor(currentAppearance(), prefs.backdrop),
+      backdrop: backdropColor(
+        currentAppearance(),
+        prefs.backdrop,
+        defaultHex(theme, "bg", plate.defaultColors),
+      ),
       reference:
         image && plate.reference
           ? { image, rect: referenceRect(plate.reference), opacity: plate.reference.opacity }

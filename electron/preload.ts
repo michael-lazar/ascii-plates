@@ -213,6 +213,10 @@ const bridge = {
   setAgentBridge: (on: boolean) => {
     ipcRenderer.send(CHANNELS.setAgentBridge, on);
   },
+  /** Appearance, for the native menus and title bar and the window's first colour. */
+  setAppearance: (setting: "system" | "light" | "dark") => {
+    ipcRenderer.send(CHANNELS.setAppearance, setting);
+  },
   /** Files opened from Finder, the dock, or Open Recent. */
   onOpenFile: (handler: (file: { path: string; contents: string; asked?: boolean }) => void) =>
     subscribe(CHANNELS.openFile, handler),

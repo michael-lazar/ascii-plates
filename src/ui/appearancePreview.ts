@@ -1,78 +1,55 @@
 /**
- * TEMPORARY: a hidden switch between the light and dark appearance, to
- * judge the dark one live before it has a setting (see
- * docs/design/dark-appearance.md).
+ * TEMPORARY: a hidden switch for the character wells, to judge them live
+ * until one is picked (see DARK_MODE.md).
  *
- * Ctrl+Alt+D switches light and dark. Ctrl+Alt+Shift+D steps dark's
- * character wells (the character grid, the selected character, the
- * magnifier, the status bar's character, the hotkey keys) through
- * following the chrome, black on white as the canvas draws them, and
- * following the chrome with the hotkey keys in the brush's foreground and
- * background (in light too), until one is picked. The status bar names
+ * Ctrl+Alt+Shift+D steps the character wells (the character grid, the
+ * selected character, the magnifier, the status bar's character, the
+ * hotkey keys) through following the chrome, black on white as the
+ * canvas draws them, and following the chrome with the hotkey keys in the
+ * brush's foreground and background (in light too). The status bar names
  * the result, and it is remembered. All it does is set
- * `data-appearance` and `data-character-wells` on the root, which is what the rules in styles.css key off.
+ * `data-character-wells` on the root, which is what the rules in
+ * styles.css key off. Light and dark are Appearance in Settings now
+ * (appearance.ts), which is where Ctrl+Alt+D's switch went.
  *
  * Installed when the module loads rather than in an effect, so the stored
- * appearance is on before the first paint and the keys are heard before
- * the editor's: on Windows and Linux, Accel+D is Ctrl+D.
+ * choice is on before the first paint and the key is heard before the
+ * editor's.
  */
 
-import { announceAppearanceChange } from "@/ui/appearanceChange";
-
-type Appearance = "light" | "dark";
 /**
- * Dark's character wells, in the order Ctrl+Alt+Shift+D steps: dark with
- * the chrome, black on white, or with the chrome but the hotkey keys in
- * the brush's colours.
+ * The character wells, in the order Ctrl+Alt+Shift+D steps: with the
+ * chrome, black on white, or with the chrome but the hotkey keys in the
+ * brush's colours.
  */
 const WELLS = ["chrome", "paper", "brush"] as const;
 type Wells = (typeof WELLS)[number];
 const WELLS_NAMES: Record<Wells, string> = {
-  chrome: "dark",
+  chrome: "with the chrome",
   paper: "black on white",
-  brush: "dark, hotkeys in the brush's colours",
+  brush: "with the chrome, hotkeys in the brush's colours",
 };
 const STORAGE_KEY = "appearancePreview";
 
-interface Stored {
-  appearance: Appearance;
-  wells: Wells;
-}
-
-function load(): Stored {
+function load(): Wells {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Stored>;
-    return {
-      appearance: stored.appearance === "dark" ? "dark" : "light",
-      wells: WELLS.includes(stored.wells as Wells) ? (stored.wells as Wells) : "chrome",
-    };
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { wells?: unknown };
+    return WELLS.includes(stored.wells as Wells) ? (stored.wells as Wells) : "chrome";
   } catch {
-    return { appearance: "light", wells: "chrome" };
+    return "chrome";
   }
 }
 
-let state = load();
+let wells = load();
 let say: (message: string) => void = () => {};
 
 function apply(): void {
-  document.documentElement.dataset.appearance = state.appearance;
-  document.documentElement.dataset.characterWells = state.wells;
+  document.documentElement.dataset.characterWells = wells;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ wells }));
   } catch {
     // Not remembered, which is fine for a preview.
   }
-}
-
-function describe(): string {
-  const wells = WELLS_NAMES[state.wells];
-  const now =
-    state.appearance === "dark"
-      ? `Dark, character wells ${wells}`
-      : state.wells === "brush"
-        ? "Light, hotkeys in the brush's colours"
-        : "Light";
-  return `Appearance: ${now}. Ctrl+Alt+D for light or dark and Ctrl+Alt+Shift+D for the wells`;
 }
 
 /** Where the status bar's message goes, once the store is there. */
@@ -81,19 +58,13 @@ export function sayAppearanceWith(setMessage: (message: string) => void): void {
 }
 
 function onKey(event: KeyboardEvent): void {
-  if (!event.ctrlKey || !event.altKey || event.metaKey) return;
+  if (!event.ctrlKey || !event.altKey || !event.shiftKey || event.metaKey) return;
   if (event.code !== "KeyD") return;
-  if (event.shiftKey) {
-    const next = WELLS[(WELLS.indexOf(state.wells) + 1) % WELLS.length] ?? "chrome";
-    state = { ...state, appearance: "dark", wells: next };
-  } else {
-    state = { ...state, appearance: state.appearance === "dark" ? "light" : "dark" };
-  }
+  wells = WELLS[(WELLS.indexOf(wells) + 1) % WELLS.length] ?? "chrome";
   event.preventDefault();
   event.stopImmediatePropagation();
   apply();
-  announceAppearanceChange();
-  say(describe());
+  say(`Character wells: ${WELLS_NAMES[wells]}. Ctrl+Alt+Shift+D for the next`);
 }
 
 if (typeof window !== "undefined") {

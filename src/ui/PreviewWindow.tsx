@@ -27,8 +27,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { defaultHex } from "@/core/colors";
 import { getCell } from "@/core/grid";
-import { plateCellCleared } from "@/core/plate";
+import { plateCellCleared, plateTheme } from "@/core/plate";
 import { clampViewport, measureCell, type Viewport } from "@/render/metrics";
 import { previewCells } from "@/render/preview";
 import { backdropColor } from "@/render/renderer";
@@ -226,7 +227,11 @@ export function PreviewWindow(): React.ReactElement {
         flipV: live.prefs.previewFlipV,
         blinkLit: lit,
         view: shown,
-        backdrop: backdropColor(appearance, live.prefs.backdrop),
+        backdrop: backdropColor(
+          appearance,
+          live.prefs.backdrop,
+          defaultHex(plateTheme(live.plate), "bg", live.plate.defaultColors),
+        ),
         reuseSource,
         // What is on its way into the plate but not in it yet: the block a
         // move is holding, and the glyphs of a line or shape in flight.

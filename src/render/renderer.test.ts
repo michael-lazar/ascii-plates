@@ -558,13 +558,20 @@ describe("renderScene reverse and blink", () => {
 
 describe("backdropColor", () => {
   it("is dark in the dark appearance and light in the light one", () => {
-    expect(backdropColor("dark", "appearance")).toBe(CHROME.backdropDark);
-    expect(backdropColor("light", "appearance")).toBe(CHROME.backdropLight);
+    expect(backdropColor("dark", "appearance", "#ffffff")).toBe(CHROME.backdropDark);
+    expect(backdropColor("light", "appearance", "#000000")).toBe(CHROME.backdropLight);
   });
 
-  it("is the one asked for whatever the appearance", () => {
-    expect(backdropColor("light", "dark")).toBe(CHROME.backdropDark);
-    expect(backdropColor("dark", "light")).toBe(CHROME.backdropLight);
+  it("is dark behind a dark canvas and light behind a light one, matching the canvas", () => {
+    expect(backdropColor("light", "paper", "#000000")).toBe(CHROME.backdropDark);
+    expect(backdropColor("light", "paper", "#0000aa")).toBe(CHROME.backdropDark);
+    expect(backdropColor("dark", "paper", "#ffffff")).toBe(CHROME.backdropLight);
+    expect(backdropColor("dark", "paper", "#aaaaaa")).toBe(CHROME.backdropLight);
+  });
+
+  it("is the one asked for whatever the appearance and canvas", () => {
+    expect(backdropColor("light", "dark", "#ffffff")).toBe(CHROME.backdropDark);
+    expect(backdropColor("dark", "light", "#000000")).toBe(CHROME.backdropLight);
   });
 });
 

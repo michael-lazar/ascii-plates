@@ -25,7 +25,7 @@ import {
   describeCharacter,
   loadCatalog,
 } from "@/core/characters";
-import { directFromHex } from "@/core/colors";
+import { defaultHex, directFromHex } from "@/core/colors";
 import { type Faces, faceNames } from "@/core/faces";
 import { FONT_STRIP, previewGrid, sampleGrid } from "@/core/fontSample";
 import { ATTR_BOLD, ATTR_ITALIC, type CellAttrs, type Grid } from "@/core/grid";
@@ -570,7 +570,7 @@ function Picture({
         cursor: null,
         showGrid: cellGrid,
         showCanvasEdge: true,
-        backdrop: backdropColor(appearance, backdrop),
+        backdrop: backdropColor(appearance, backdrop, defaultHex(theme, "bg", plate.defaultColors)),
         pixelRatio: ratio,
       },
       width,

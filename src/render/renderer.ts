@@ -175,11 +175,12 @@ export type CursorStyle = "underline" | "blinking-underline" | "block" | "outlin
 
 /**
  * What the backdrop behind the canvas is: dark in the dark appearance and
- * light in the light one, or always the one or the other.
+ * light in the light one, dark behind a dark canvas and light behind a
+ * light one (`paper`), or always the one or the other.
  */
-export type Backdrop = "appearance" | "dark" | "light";
+export type Backdrop = "appearance" | "paper" | "dark" | "light";
 
-export const BACKDROPS: readonly Backdrop[] = ["appearance", "dark", "light"];
+export const BACKDROPS: readonly Backdrop[] = ["appearance", "paper", "dark", "light"];
 
 /**
  * The backdrop's colour, in the window's appearance.
@@ -188,13 +189,34 @@ export const BACKDROPS: readonly Backdrop[] = ["appearance", "dark", "light"];
  * Interface Brightness, rather than the canvas, as it did until 28
  * December 2026: matching the paper put the light grey inside the dark
  * chrome whenever the canvas was light, where it was the brightest thing
- * in the window. Two fixed greys, neither the middle grey the inverse
+ * in the window. That rule stays as Match canvas (`paper`), for art judged
+against a surround that suits it. Two fixed greys, neither the middle grey the inverse
  * marks cannot be drawn against. Dark is a step above black, and the
  * canvas's edge line marks where a black canvas ends on it.
  */
-export function backdropColor(appearance: "light" | "dark", backdrop: Backdrop): string {
-  const dark = backdrop === "appearance" ? appearance === "dark" : backdrop === "dark";
+export function backdropColor(
+  appearance: "light" | "dark",
+  backdrop: Backdrop,
+  paper: string,
+): string {
+  const dark =
+    backdrop === "appearance"
+      ? appearance === "dark"
+      : backdrop === "paper"
+        ? darkPaper(paper)
+        : backdrop === "dark";
   return dark ? CHROME.backdropDark : CHROME.backdropLight;
+}
+
+/**
+ * Whether a paper takes the dark backdrop under Match canvas, the one rule
+ * there was until the backdrop followed the appearance. The split is
+ * checkerTone's: dark where white would stand out from the paper more
+ * than black would.
+ */
+function darkPaper(paper: string): boolean {
+  const [r, g, b] = hexToRgb(grayOf(paper));
+  return r + g + b < 3 * 118;
 }
 
 export const CURSOR_STYLES: readonly CursorStyle[] = [

@@ -99,10 +99,27 @@ describe("the backdrop", () => {
     expect(loadPreferences(storage).backdrop).toBe("dark");
   });
 
-  it("reads the old Match canvas as following the appearance", () => {
+  it("keeps Match canvas", () => {
+    const storage = fakeStorage();
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "paper" }));
+    expect(loadPreferences(storage).backdrop).toBe("paper");
+  });
+
+  it("reads the old default, Match canvas, as following the appearance", () => {
     const storage = fakeStorage();
     storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "canvas" }));
     expect(loadPreferences(storage).backdrop).toBe("appearance");
+  });
+});
+
+describe("the appearance", () => {
+  it("follows the system unless it is fixed, and is shared by every window", () => {
+    expect(defaultPreferences().appearance).toBe("system");
+    const storage = fakeStorage();
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ appearance: "dark" }));
+    expect(loadPreferences(storage).appearance).toBe("dark");
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ appearance: "dim" }));
+    expect(loadPreferences(storage).appearance).toBe("system");
   });
 });
 

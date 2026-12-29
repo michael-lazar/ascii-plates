@@ -521,7 +521,13 @@ export class EditorStore {
   applySettings(
     settings: Pick<
       Preferences,
-      "newDocument" | "cursorStyle" | "animateBlink" | "backdrop" | "collapseSidebar" | "penOnly"
+      | "newDocument"
+      | "cursorStyle"
+      | "animateBlink"
+      | "appearance"
+      | "backdrop"
+      | "collapseSidebar"
+      | "penOnly"
     >,
   ): void {
     this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });

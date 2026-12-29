@@ -13,6 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type ColorRef, directFromHex, extendedHex, PALETTE_SIZE } from "@/core/colors";
 import { type Mark, marked, spoken } from "@/core/marks";
+import { plateTheme } from "@/core/plate";
 import { windowsTerminalScheme } from "@/core/themeFiles";
 import {
   findTheme,
@@ -25,7 +26,7 @@ import {
   userThemeId,
 } from "@/core/themes";
 import { centerViewport, fitZoom, measureCell } from "@/render/metrics";
-import { backdropColor } from "@/render/renderer";
+import { backdropColor, paperColor } from "@/render/renderer";
 import { renderThumbnail } from "@/render/thumbnail";
 import { useAppearance } from "@/ui/appearanceChange";
 import { ColorDialog } from "@/ui/ColorDialog";
@@ -1013,7 +1014,11 @@ function CanvasPreview({ colors }: { colors: ThemeColors }): React.ReactElement 
       pixelRatio: ratio,
       smooth: true,
       view: centerViewport(plate.width, plate.height, metrics, zoom, width, height),
-      backdrop: backdropColor(appearance, prefs.backdrop),
+      backdrop: backdropColor(
+        appearance,
+        prefs.backdrop,
+        paperColor({ theme: plateTheme(shown), defaultColors: colors.defaultColors }),
+      ),
     });
   }, [store, plate, colors, prefs.backdrop, appearance]);
 
