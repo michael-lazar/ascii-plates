@@ -387,6 +387,49 @@ describe("useKeyboard", () => {
     });
   });
 
+  describe("a selected ruler mark", () => {
+    it("is deleted by Delete and Backspace before the cells selected", () => {
+      const { store } = setup();
+      store.setCursor(1, 1);
+      store.typeText("AB");
+      store.selectAll();
+      store.setRulerMarks(
+        "Add mark",
+        [
+          { kind: "mark", axis: "x", at: 3 },
+          { kind: "span", axis: "y", start: 1, end: 4 },
+        ],
+        1,
+      );
+
+      press("Delete");
+      expect(store.getState().plate.rulerMarks).toEqual([{ kind: "mark", axis: "x", at: 3 }]);
+      expect(store.undoLabel).toBe("Delete span");
+      expect(layerCharAt(1, 1)).toBe("A");
+      expect(store.getState().selection).not.toBeNull();
+
+      store.selectRulerMark(0);
+      press("Backspace");
+      expect(store.getState().plate.rulerMarks).toEqual([]);
+      expect(layerCharAt(1, 1)).toBe("A");
+
+      // With none selected, the key is the cells' again.
+      press("Delete");
+      expect(layerCharAt(1, 1)).toBe("");
+    });
+
+    it("is let go on Escape, and the cells stay selected", () => {
+      const { store } = setup();
+      store.selectAll();
+      store.setRulerMarks("Add mark", [{ kind: "mark", axis: "x", at: 3 }], 0);
+
+      press("Escape");
+      expect(store.selectedRulerMark()).toBeNull();
+      expect(store.getState().selection).not.toBeNull();
+      expect(store.getState().plate.rulerMarks).toHaveLength(1);
+    });
+  });
+
   describe("selection", () => {
     it("selects everything and deselects again", () => {
       const { store } = setup();

@@ -1335,6 +1335,8 @@ export interface RulerMarkChrome {
   marks: readonly RulerMark[];
   /** The one a drag on a ruler has in hand, by its place in `marks`, or null. */
   active: number | null;
+  /** The one selected for Delete, by its place in `marks`, or null. Washed as one in hand is. */
+  selected?: number | null;
   /** Whether letting go now deletes the one in hand. */
   deleting: boolean;
   /** The plate's size in cells, which a span's wash stays inside. */
@@ -1351,8 +1353,9 @@ export interface RulerMarkChrome {
  * Each line runs the whole height or width of the view, out over the
  * backdrop and up to the ruler it came from, so it reads as the ruler's.
  * They are hairlines on the cell edges, where the grid's own lines go.
- * A span is its two edges; while it is dragged its cells are washed and
- * its middle is dotted in, so what it covers shows as it is set.
+ * A span is its two edges; while it is dragged or selected its cells are
+ * washed and its middle is dotted in, so what it covers shows as it is
+ * set, and which one Delete would take.
  */
 export function drawRulerMarks(
   ctx: Canvas2D,
@@ -1375,7 +1378,8 @@ export function drawRulerMarks(
 
   ctx.save();
   ctx.lineWidth = 1;
-  const held = chrome.active === null ? null : (chrome.marks[chrome.active] ?? null);
+  const shown = chrome.active ?? chrome.selected ?? null;
+  const held = shown === null ? null : (chrome.marks[shown] ?? null);
   if (held?.kind === "span" && !chrome.deleting) {
     ctx.fillStyle = CHROME.rulerSpanWash;
     if (held.axis === "x") {

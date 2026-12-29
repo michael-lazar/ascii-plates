@@ -29,4 +29,13 @@ describe("RulerMenu", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Clear All Marks" }));
     expect(store.getState().plate.rulerMarks).toHaveLength(0);
   });
+
+  it("deletes the mark it was opened on, and gives the key that does the same", async () => {
+    const { store, user } = renderUI(<RulerMenu index={0} at={at} onClose={vi.fn()} />);
+    store.setRulerMarks("Add mark", [{ axis: "x", kind: "mark", at: 4 }]);
+    const item = await screen.findByRole("menuitem", { name: /^Delete Mark/ });
+    expect(item.querySelector(".menu-shortcut")?.textContent).toBe("Delete");
+    await user.click(item);
+    expect(store.getState().plate.rulerMarks).toHaveLength(0);
+  });
 });

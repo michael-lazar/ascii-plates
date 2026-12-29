@@ -13,6 +13,8 @@ export interface PopupItem {
   checked?: boolean;
   /** A switch of its own rather than one of a set of choices. */
   checkbox?: boolean;
+  /** The key that does the same, written at the right as the menu bar's shortcuts are. */
+  shortcut?: string;
   onSelect: () => void;
 }
 
@@ -104,6 +106,7 @@ export function PopupMenu({ label, items, at, onClose }: PopupMenuProps): React.
             }}
           >
             <span>{item.label}</span>
+            {item.shortcut ? <span className="menu-shortcut">{item.shortcut}</span> : null}
           </button>
         ),
       )}

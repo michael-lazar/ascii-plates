@@ -30,6 +30,8 @@ export function RulerMenu({ index, at, onClose }: RulerMenuProps): React.ReactEl
       ? [
           {
             label: mark.kind === "mark" ? "Delete Mark" : "Delete Span",
+            // Where the key is learned: a click on a mark selects it for Delete.
+            shortcut: "Delete",
             onSelect: () => store.deleteRulerMark(index),
           },
           "separator" as const,

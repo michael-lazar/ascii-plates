@@ -132,6 +132,8 @@ const ANT_SPEED = 16;
 const RULER_HINT = "Click to add a ruler mark.";
 /** After a selected mark's description, in the status bar. */
 const DELETE_HINT = " (Delete to delete)";
+/** A mark or span as the status bar names one mid-sentence. */
+const RULER_NOUN = { mark: "ruler mark", span: "span" } as const;
 
 /** The ruler that counts along an axis: the top one columns, the left one rows. */
 const RULER_AXIS: Record<MarkAxis, RulerAxis> = { x: "horizontal", y: "vertical" };
@@ -774,11 +776,11 @@ export function CanvasView(): React.ReactElement {
       const edit = moveRulerDrag(drag, along, across, event.altKey, view);
       store.previewRulerMarks(edit);
       const held = edit && edit.active !== null ? edit.marks[edit.active] : null;
-      if (edit?.deleting) sayOnRuler(drag.hit && held ? `Release to delete the ${held.kind}` : "");
+      if (edit?.deleting)
+        sayOnRuler(drag.hit && held ? `Release to delete the ${RULER_NOUN[held.kind]}` : "");
       else if (held) sayOnRuler(describeRulerMark(held));
       return;
     }
-    sayOnRuler(rulerHoverMessage(axis, along, view));
     const live = store.getState();
     const hit = live.prefs.showRulerMarks
       ? rulerMarkAt(live.plate.rulerMarks, axis, along, view)
@@ -786,6 +788,9 @@ export function CanvasView(): React.ReactElement {
     const was = rulerHoverRef.current;
     rulerHoverRef.current = hit ? { axis, index: hit.index } : null;
     event.currentTarget.style.cursor = rulerCursor(axis, hit?.part ?? null, false);
+    const mark: RulerMark | undefined = hit ? live.plate.rulerMarks[hit.index] : undefined;
+    const chosen = hit !== null && hit.index === store.selectedRulerMark();
+    sayOnRuler(mark ? describeRulerMark(mark) + (chosen ? DELETE_HINT : "") : RULER_HINT);
     if (was?.index !== rulerHoverRef.current?.index || was?.axis !== axis) drawRulersRef.current();
   };
 
@@ -798,7 +803,8 @@ export function CanvasView(): React.ReactElement {
     }
     const { view } = rulerPoint(event, axis);
     const result = endRulerDrag(drag, store.getState().rulerEdit, view);
-    if (result?.change) store.setRulerMarks(result.change.label, result.change.marks, result.selected);
+    if (result?.change)
+      store.setRulerMarks(result.change.label, result.change.marks, result.selected);
     else {
       store.previewRulerMarks(null);
       if (result) store.selectRulerMark(result.selected);

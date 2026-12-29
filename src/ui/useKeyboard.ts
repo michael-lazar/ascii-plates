@@ -426,6 +426,9 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // not been applied, so there is nothing to undo there either.
           if (state.floating) store.cancelFloating();
           else if (state.drag) cancelDrag(store);
+          // A selected ruler mark is let go before anything on the canvas:
+          // it was the last thing pressed, and the canvas clears it.
+          else if (store.selectedRulerMark() !== null) store.selectRulerMark(null);
           // A path in hand is abandoned, because that is what this key
           // means everywhere else here: it cancels the gesture in flight.
           // Enter and a double-click are how one is finished instead.
@@ -468,10 +471,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         case "Backspace":
           event.preventDefault();
           // This is the delete key, because on a Mac it is the one so
-          // labelled: under the Spline tool it removes what is selected
+          // labelled: it deletes a selected ruler mark first, as Delete
+          // does; under the Spline tool it removes what is selected
           // there, and with cells selected it clears them, as Delete does.
           // Otherwise, in the Text tool, it is still the key that erases a
           // cell and steps back.
+          if (store.deleteSelectedRulerMark()) return;
           if (state.tool === "spline") removeFromSpline(store);
           else if (state.selection || state.floating) store.deleteSelection();
           else if (typesText(state.tool)) store.backspace();
@@ -479,9 +484,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
 
         case "Delete":
           event.preventDefault();
-          // Under the Spline tool this is about the spline in hand. Under
-          // every other tool it clears the selection, and in the Text tool
-          // the cell at the cursor when nothing is selected.
+          // A selected ruler mark goes first: it was the last thing
+          // pressed, since a press on the canvas lets it go. Under the
+          // Spline tool this is about the spline in hand. Under every other
+          // tool it clears the selection, and in the Text tool the cell at
+          // the cursor when nothing is selected.
+          if (store.deleteSelectedRulerMark()) return;
           if (state.tool === "spline") {
             removeFromSpline(store);
             return;

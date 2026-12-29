@@ -2227,6 +2227,48 @@ describe("ruler marks", () => {
     expect(store.getState().plate.rulerMarks).toEqual([]);
   });
 
+  it("selects the one asked for, until the marks change under it", () => {
+    const store = setup(20, 10);
+    const mark = { kind: "mark", axis: "x", at: 3 } as const;
+    store.setRulerMarks("Add mark", [mark], 0);
+    expect(store.selectedRulerMark()).toBe(0);
+    // Hidden, it cannot be deleted by a key; shown again, it is still selected.
+    store.toggleRulerMarks();
+    expect(store.selectedRulerMark()).toBeNull();
+    store.toggleRulerMarks();
+    expect(store.selectedRulerMark()).toBe(0);
+    // An undo puts another list on the plate, and the selection lapses.
+    store.undo();
+    expect(store.selectedRulerMark()).toBeNull();
+    // A redo puts back the very list it was selected in, and it with it.
+    store.redo();
+    expect(store.selectedRulerMark()).toBe(0);
+  });
+
+  it("finds the one selected by what it is when a repeat is taken out", () => {
+    const store = setup(20, 10);
+    const mark = { kind: "mark", axis: "x", at: 3 } as const;
+    store.setRulerMarks("Add mark", [mark, { kind: "mark", axis: "y", at: 2 }, mark], 2);
+    expect(store.getState().plate.rulerMarks).toHaveLength(2);
+    expect(store.selectedRulerMark()).toBe(0);
+  });
+
+  it("deletes the selected one, and lets it go on a tool change", () => {
+    const store = setup(20, 10);
+    store.setRulerMarks("Add mark", [
+      { kind: "mark", axis: "x", at: 3 },
+      { kind: "mark", axis: "y", at: 4 },
+    ]);
+    expect(store.deleteSelectedRulerMark()).toBe(false);
+    store.selectRulerMark(1);
+    expect(store.deleteSelectedRulerMark()).toBe(true);
+    expect(store.getState().plate.rulerMarks).toEqual([{ kind: "mark", axis: "x", at: 3 }]);
+    expect(store.selectedRulerMark()).toBeNull();
+    store.selectRulerMark(0);
+    store.setTool("brush");
+    expect(store.selectedRulerMark()).toBeNull();
+  });
+
   it("keeps them on the canvas", () => {
     const store = setup(20, 10);
     store.setRulerMarks("Add span", [{ kind: "span", axis: "y", start: 6, end: 30 }]);

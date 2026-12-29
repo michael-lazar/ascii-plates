@@ -137,6 +137,7 @@ describe("drawRuler", () => {
         label: "12",
         middle: { kind: "edge", at: 100 },
         hot: false,
+        selected: false,
         faded: false,
       },
       {
@@ -146,6 +147,7 @@ describe("drawRuler", () => {
         label: "1",
         middle: { kind: "cell", from: 200, to: 210 },
         hot: false,
+        selected: false,
         faded: false,
       },
     ]);
@@ -158,10 +160,19 @@ describe("drawRuler", () => {
   it("puts the number of the one in hand on a navy tag", () => {
     const { ctx, rects, texts } = recorder();
     drawRuler(ctx, "horizontal", [], 400, null, RULER_CHROME, [
-      { kind: "mark", at: 80, label: "6", hot: true, faded: false },
+      { kind: "mark", at: 80, label: "6", hot: true, selected: false, faded: false },
     ]);
     expect(texts).toEqual(["6"]);
     expect(rects.some((r) => r.fill === RULER_CHROME.marker)).toBe(true);
+  });
+
+  it("draws the selected one in navy, with its number on a tag", () => {
+    const { ctx, rects, texts } = recorder();
+    drawRuler(ctx, "horizontal", [], 400, null, RULER_CHROME, [
+      { kind: "mark", at: 80, label: "6", hot: false, selected: true, faded: false },
+    ]);
+    expect(texts).toEqual(["6"]);
+    expect(rects).toContainEqual({ fill: RULER_CHROME.marker, x: 80, y: 0, w: 1, h: 13 });
   });
 
   it("draws no marker without a pointer", () => {

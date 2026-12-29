@@ -19,7 +19,8 @@
  * `core/rulerMarks.ts`): a span as a pale band with an edge at each end
  * and its width in cells written in it, a mark as a hairline with a
  * pointer at its foot. The one in hand, or under the pointer, has its
- * number on a navy tag, the chrome's highlight.
+ * number on a navy tag, the chrome's highlight; the selected one is drawn
+ * in that navy as well, line, edges and all.
  */
 
 /** Thickness of a ruler, in CSS pixels. The corner square is this on a side. */
@@ -185,10 +186,11 @@ export interface RulerContext {
  * A mark or span as a ruler draws it, in CSS pixels along the ruler.
  *
  * `hot` is the one in hand or under the pointer, whose number is always
- * shown, on a tag; `faded` the one a drag is about to delete.
+ * shown, on a tag; `selected` the one Delete would delete, drawn in the
+ * chrome's navy with its tag; `faded` the one a drag is about to delete.
  */
 export type RulerMarkView =
-  | { kind: "mark"; at: number; label: string; hot: boolean; faded: boolean }
+  | { kind: "mark"; at: number; label: string; hot: boolean; selected: boolean; faded: boolean }
   | {
       kind: "span";
       start: number;
@@ -198,6 +200,7 @@ export type RulerMarkView =
       /** Its middle: a line for an even span, a cell for an odd one. */
       middle: { kind: "edge"; at: number } | { kind: "cell"; from: number; to: number };
       hot: boolean;
+      selected: boolean;
       faded: boolean;
     };
 
@@ -294,7 +297,7 @@ function drawMarks(
 ): void {
   const inner = RULER_SIZE;
   for (const view of marks) {
-    ctx.fillStyle = view.faded ? chrome.faded : chrome.mark;
+    ctx.fillStyle = view.faded ? chrome.faded : view.selected ? chrome.marker : chrome.mark;
     if (view.kind === "span") {
       rect(Math.round(view.start), 0, 1, inner);
       rect(Math.round(view.end), 0, 1, inner);
@@ -315,9 +318,10 @@ function drawMarks(
   // The numbers last, over the ruler's own.
   ctx.font = chrome.font;
   for (const view of marks) {
+    const lit = view.hot || view.selected;
     if (view.kind === "span") {
-      tag(ctx, horizontal, length, view.start, view.end, view.label, view.hot, false, chrome);
-    } else if (view.hot) {
+      tag(ctx, horizontal, length, view.start, view.end, view.label, lit, false, chrome);
+    } else if (lit) {
       tag(ctx, horizontal, length, view.at, view.at, view.label, true, true, chrome);
     }
   }
