@@ -12,7 +12,8 @@ import { layerIndex } from "@/core/plate";
 import { isEmbeddedReference } from "@/core/reference";
 import { THEMES, themeLabel, themeStatus } from "@/core/themes";
 import type { EditorStore } from "@/state/store";
-import { CANVAS_VIEWS, GUIDE_DIVISIONS, typesText } from "@/state/types";
+import { APPEARANCE_SETTINGS, CANVAS_VIEWS, GUIDE_DIVISIONS, typesText } from "@/state/types";
+import { currentAppearance } from "@/ui/appearanceChange";
 import { keepCopies } from "@/ui/autosave";
 import { newIssueUrl, openLink, RELEASES_URL } from "@/ui/brand";
 import { clearCachedData } from "@/ui/caches";
@@ -21,6 +22,7 @@ import { hasSavedFile, openHostFile, restoreRecovered } from "@/ui/files";
 import { chordOfAccelerator, flashShortcut } from "@/ui/keyPress";
 import type { MenuActions } from "@/ui/MenuBar";
 import {
+  appearanceCommand,
   canvasViewCommand,
   guideDivisionsCommand,
   type MenuState,
@@ -101,6 +103,7 @@ export function menuStateOf(store: EditorStore): MenuState {
     showRulerMarks: prefs.showRulerMarks,
     showMask: prefs.showMask,
     canvasView: prefs.canvasView,
+    appearance: prefs.appearance,
     showReference: prefs.showReference,
     showPreview: prefs.showPreview,
     showLookup: prefs.showLookup,
@@ -408,6 +411,13 @@ export function commandMap(store: EditorStore, actions: MenuActions): Record<str
     toggleLookup: () => store.toggleLookup(),
     showTextStyles: () => store.showTextStyles(),
     toggleSidebar: () => store.toggleSidebar(),
+    nextAppearance: () => store.nextAppearance(currentAppearance()),
+    ...Object.fromEntries(
+      APPEARANCE_SETTINGS.map((appearance) => [
+        appearanceCommand(appearance),
+        () => store.setAppearance(appearance),
+      ]),
+    ),
 
     settings: actions.showSettings,
 

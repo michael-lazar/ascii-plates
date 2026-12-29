@@ -49,6 +49,8 @@ export interface MenuState {
   showMask: boolean;
   /** Which of CANVAS_VIEWS the canvas is shown in. */
   canvasView: string;
+  /** Which of APPEARANCES Settings has: the system's, light or dark. */
+  appearance: string;
   showReference: boolean;
   showPreview: boolean;
   showLookup: boolean;
@@ -117,6 +119,7 @@ export const DEFAULT_MENU_STATE: MenuState = {
   showRulerMarks: true,
   showMask: false,
   canvasView: "color",
+  appearance: "system",
   showReference: true,
   showPreview: false,
   showLookup: false,
@@ -192,6 +195,22 @@ export const CANVAS_VIEWS: readonly { view: string; label: string }[] = [
 /** The command a canvas view's item sends: `view` and the view, as `viewPlaintext`. */
 export function canvasViewCommand(view: string): string {
   return `view${view.charAt(0).toUpperCase()}${view.slice(1)}`;
+}
+
+/**
+ * View > Appearance, in order: each setting and the name it is listed
+ * under. The same three as APPEARANCE_SETTINGS in src/state/types.ts,
+ * named as Settings names them, in the menu's Title Case.
+ */
+export const APPEARANCES: readonly { appearance: string; label: string }[] = [
+  { appearance: "system", label: "Match System" },
+  { appearance: "light", label: "Light" },
+  { appearance: "dark", label: "Dark" },
+];
+
+/** The command an appearance's item sends: `appearance` and the setting, as `appearanceDark`. */
+export function appearanceCommand(appearance: string): string {
+  return `appearance${appearance.charAt(0).toUpperCase()}${appearance.slice(1)}`;
 }
 
 /**
@@ -578,6 +597,27 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       showHide("Preview Window", state.showPreview, "togglePreview", "CmdOrCtrl+Shift+P"),
       showHide("Character Lookup", state.showLookup, "toggleLookup"),
       showHide("Sidebar", state.showSidebar, "toggleSidebar", "CmdOrCtrl+."),
+      separator,
+      // The window's light or dark chrome. A setting, which View otherwise
+      // leaves to Settings, but one reached for often enough to want a
+      // key, laid out as Display Mode is. Next Appearance turns to the
+      // other of light and dark from the one showing, Match System
+      // included, rather than stepping the three settings, where a press
+      // could change nothing on screen.
+      {
+        label: "Appearance",
+        submenu: [
+          ...APPEARANCES.map(({ appearance, label }) =>
+            radio(label, state.appearance === appearance, appearanceCommand(appearance)),
+          ),
+          separator,
+          {
+            label: "Next Appearance",
+            accelerator: "CmdOrCtrl+Alt+Shift+D",
+            command: "nextAppearance",
+          },
+        ],
+      },
       // Full screen, from whoever is going to supply it anyway.
       //
       // AppKit puts an "Enter Full Screen" of its own into whichever menu

@@ -424,7 +424,7 @@ describe("menu state", () => {
     expect(edit[at + 2]?.label).toBe("Select All");
   });
 
-  it("sorts View into zoom, what is on the sheet, and the windows", () => {
+  it("sorts View into zoom, what is on the sheet, the windows and the appearance", () => {
     const view = menuTemplate(ctx).find((m) => m.label === "View")!;
     const groups: string[][] = [[]];
     for (const item of view.submenu!) {
@@ -435,6 +435,7 @@ describe("menu state", () => {
       ["Zoom In", "Zoom Out", "Actual Size", "Fit to Window", "Zoom Level"],
       ["Show", "Composition Guides", "Display Mode"],
       ["Show Preview Window", "Show Character Lookup", "Hide Sidebar"],
+      ["Appearance"],
     ]);
   });
 
@@ -500,6 +501,19 @@ describe("menu state", () => {
       ["Next Display Mode", undefined, undefined, "nextCanvasView"],
     ]);
     expect(views.at(-1)!.accelerator).toBe("CmdOrCtrl+Shift+G");
+  });
+
+  it("lists the appearances as radios, the one set checked, then Next Appearance", () => {
+    const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, appearance: "dark" } });
+    const appearances = find(template, "Appearance")!.submenu!;
+    expect(appearances.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
+      ["Match System", "radio", false, "appearanceSystem"],
+      ["Light", "radio", false, "appearanceLight"],
+      ["Dark", "radio", true, "appearanceDark"],
+      [undefined, "separator", undefined, undefined],
+      ["Next Appearance", undefined, undefined, "nextAppearance"],
+    ]);
+    expect(appearances.at(-1)!.accelerator).toBe("CmdOrCtrl+Alt+Shift+D");
   });
 
   it("keeps the settings out of View", () => {

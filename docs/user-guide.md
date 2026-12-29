@@ -1136,7 +1136,13 @@ system_, the default, follows the light or dark mode set in the system
 and changes when it does; _Light_ and _Dark_ keep it one or the other.
 In the desktop app the
 menus and title bar follow it too. It is not the document's theme, which
-is the art's sixteen colors.
+is the art's sixteen colors. View ▸ Appearance sets it too, outside
+Settings: the same three as radios, then _Next Appearance_,
+`Cmd+Alt+Shift+D` (`Ctrl+Alt+Shift+D` off a Mac), which turns the window
+to the other of light and dark from the one showing and fixes it there,
+so under _Match system_ it always changes the window and leaves the
+setting _Light_ or _Dark_. The key goes by the key's place, so it works
+whatever letter Option and Shift make of D.
 
 _Canvas backdrop_ is the gray around the canvas. A thin gray line runs round
 the canvas's edge, lighter than a dark backdrop and darker than a light

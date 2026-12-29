@@ -31,6 +31,7 @@ import {
   typesText,
   usesNib,
 } from "@/state/types";
+import { currentAppearance } from "@/ui/appearanceChange";
 import {
   CLICK_FOCUS_ATTR,
   controlTakesKey,
@@ -209,6 +210,15 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         if (web === "browser") return;
         const key = web ? web.key : event.key.toLowerCase();
         const alt = web ? false : event.altKey;
+
+        // The other of light and dark. By the key's place, since on a Mac
+        // Option and Shift turn D into another letter. Before Cmd+D, which
+        // a Ctrl+Alt+Shift+D would otherwise reach as d.
+        if (alt && event.shiftKey && event.code === "KeyD") {
+          event.preventDefault();
+          store.nextAppearance(currentAppearance());
+          return;
+        }
 
         // Tools are always reachable by number, because in the Type tool
         // every bare letter is a character rather than a shortcut.

@@ -356,6 +356,19 @@ describe("commandMap", () => {
       run("nextCanvasView");
       expect(store.getState().prefs.canvasView).toBe("grayscale");
     });
+
+    it("sets the appearance, and turns to the other of the one showing", () => {
+      run("appearanceDark");
+      expect(store.getState().prefs.appearance).toBe("dark");
+
+      run("appearanceSystem");
+      expect(store.getState().prefs.appearance).toBe("system");
+
+      document.documentElement.dataset.appearance = "dark";
+      run("nextAppearance");
+      expect(store.getState().prefs.appearance).toBe("light");
+      delete document.documentElement.dataset.appearance;
+    });
   });
 
   it("forwards the help command", () => {

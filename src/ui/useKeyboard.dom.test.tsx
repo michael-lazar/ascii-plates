@@ -700,6 +700,21 @@ describe("useKeyboard", () => {
       expect(store.getState().prefs.canvasView).toBe("color");
     });
 
+    it("turns to the other of light and dark on Alt+Shift+D, by the key's place", () => {
+      const { store } = setup();
+      document.documentElement.dataset.appearance = "light";
+
+      // Option and Shift on a Mac make D another letter.
+      expect(press("Î", { code: "KeyD", metaKey: true, altKey: true, shiftKey: true })).toBe(false);
+      expect(store.getState().prefs.appearance).toBe("dark");
+      expect(store.getState().selection).toBeNull();
+
+      document.documentElement.dataset.appearance = "dark";
+      press("D", { code: "KeyD", ctrlKey: true, altKey: true, shiftKey: true });
+      expect(store.getState().prefs.appearance).toBe("light");
+      delete document.documentElement.dataset.appearance;
+    });
+
     it("leaves Cmd+P without Shift alone", () => {
       const { store } = setup();
 

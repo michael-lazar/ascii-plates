@@ -184,6 +184,7 @@ import { loadLibrary, loadPreferences, savePreferences } from "@/state/persisten
 import { clampPreviewHeight, clampPreviewWidth } from "@/state/previewWindow";
 import type { TabSession } from "@/state/tabSession";
 import {
+  type AppearanceSetting,
   type ApplyFlags,
   type AttrDef,
   CANVAS_VIEWS,
@@ -3052,6 +3053,19 @@ export class EditorStore {
 
   setCanvasView(canvasView: CanvasView): void {
     this.updatePrefs({ canvasView });
+  }
+
+  /** Appearance in Settings: the system's, light or dark. */
+  setAppearance(appearance: AppearanceSetting): void {
+    this.updatePrefs({ appearance });
+  }
+
+  /**
+   * The other of light and dark from the one `shown`, fixed, so a press
+   * always changes the window, under the system's setting too.
+   */
+  nextAppearance(shown: "light" | "dark"): void {
+    this.setAppearance(shown === "dark" ? "light" : "dark");
   }
 
   /** The view after the one shown, round from Plaintext to Color. */
