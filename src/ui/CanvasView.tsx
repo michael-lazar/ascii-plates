@@ -129,7 +129,9 @@ const ANT_SPEED = 16;
  * mark and drags along it to sweep a span, and a tooltip would pop up
  * mid-aim and cover the very ticks being read.
  */
-const RULER_HINT = "Click to add a ruler mark. Right-click to delete.";
+const RULER_HINT = "Click to add a ruler mark.";
+/** After a selected mark's description, in the status bar. */
+const DELETE_HINT = " (Delete to delete)";
 
 /** The ruler that counts along an axis: the top one columns, the left one rows. */
 const RULER_AXIS: Record<MarkAxis, RulerAxis> = { x: "horizontal", y: "vertical" };
@@ -572,6 +574,7 @@ export function CanvasView(): React.ReactElement {
         {
           marks: store.shownRulerMarks(),
           active: state.rulerEdit?.active ?? null,
+          selected: state.rulerEdit ? null : store.selectedRulerMark(),
           deleting: state.rulerEdit?.deleting ?? false,
           width: plate.width,
           height: plate.height,
@@ -625,6 +628,8 @@ export function CanvasView(): React.ReactElement {
     const shown = live.prefs.showRulerMarks || live.rulerEdit !== null;
     const marks = shown ? store.shownRulerMarks() : [];
     const held = live.rulerEdit?.active ?? null;
+    // The selection is shown when no drag is: a drag has its own in hand.
+    const selected = live.rulerEdit ? null : store.selectedRulerMark();
 
     for (const axis of ["x", "y"] as const) {
       const ruler = axis === "x" ? topRulerRef.current : leftRulerRef.current;
@@ -655,9 +660,17 @@ export function CanvasView(): React.ReactElement {
       for (const [index, mark] of marks.entries()) {
         if (mark.axis !== axis) continue;
         const faded = index === held && live.rulerEdit?.deleting === true;
+        const chosen = index === selected;
         if (mark.kind === "mark") {
           const at = edgePx(mark.at, view);
-          views.push({ kind: "mark", at, label: String(mark.at), hot: hot(index), faded });
+          views.push({
+            kind: "mark",
+            at,
+            label: String(mark.at),
+            hot: hot(index),
+            selected: chosen,
+            faded,
+          });
           continue;
         }
         const middle = spanMiddle(mark);
@@ -671,6 +684,7 @@ export function CanvasView(): React.ReactElement {
               ? { kind: "edge", at: edgePx(middle.at, view) }
               : { kind: "cell", from: edgePx(middle.at, view), to: edgePx(middle.at + 1, view) },
           hot: hot(index),
+          selected: chosen,
           faded,
         });
       }
@@ -764,6 +778,7 @@ export function CanvasView(): React.ReactElement {
       else if (held) sayOnRuler(describeRulerMark(held));
       return;
     }
+    sayOnRuler(rulerHoverMessage(axis, along, view));
     const live = store.getState();
     const hit = live.prefs.showRulerMarks
       ? rulerMarkAt(live.plate.rulerMarks, axis, along, view)
@@ -771,8 +786,6 @@ export function CanvasView(): React.ReactElement {
     const was = rulerHoverRef.current;
     rulerHoverRef.current = hit ? { axis, index: hit.index } : null;
     event.currentTarget.style.cursor = rulerCursor(axis, hit?.part ?? null, false);
-    const mark: RulerMark | undefined = hit ? live.plate.rulerMarks[hit.index] : undefined;
-    sayOnRuler(mark ? describeRulerMark(mark) : RULER_HINT);
     if (was?.index !== rulerHoverRef.current?.index || was?.axis !== axis) drawRulersRef.current();
   };
 
@@ -785,8 +798,11 @@ export function CanvasView(): React.ReactElement {
     }
     const { view } = rulerPoint(event, axis);
     const result = endRulerDrag(drag, store.getState().rulerEdit, view);
-    if (result) store.setRulerMarks(result.label, result.marks);
-    else store.previewRulerMarks(null);
+    if (result?.change) store.setRulerMarks(result.change.label, result.change.marks, result.selected);
+    else {
+      store.previewRulerMarks(null);
+      if (result) store.selectRulerMark(result.selected);
+    }
     handleRulerMove(event, axis);
   };
 
@@ -1250,7 +1266,7 @@ export function CanvasView(): React.ReactElement {
           store.redo();
         },
         holdPicks: () => PICKS_WITH_ALT.has(store.getState().tool),
-        fingersPan: () => store.getState().prefs.penOnly === true,
+        fingersPan: () => store.getState().prefs.penSeen,
       }),
   );
   useEffect(() => () => gestures.reset(), [gestures]);
@@ -1262,6 +1278,8 @@ export function CanvasView(): React.ReactElement {
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (event.button === 2 && event.ctrlKey) return; // leave the context menu alone
+    // A selected ruler mark holds Delete only until the canvas is used.
+    store.selectRulerMark(null);
     event.currentTarget.setPointerCapture(event.pointerId);
     // The entry field, not the container: it is what the system character
     // palette inserts into, and it has to hold the focus to receive that.

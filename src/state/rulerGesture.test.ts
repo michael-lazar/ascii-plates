@@ -22,13 +22,13 @@ function gesture(
 describe("a ruler gesture", () => {
   it("adds a mark at the nearest edge on a click", () => {
     expect(gesture([], 84, [])).toEqual({
-      label: "Add mark",
-      marks: [{ kind: "mark", axis: "x", at: 6 }],
+      change: { label: "Add mark", marks: [{ kind: "mark", axis: "x", at: 6 }] },
+      selected: 0,
     });
   });
 
   it("treats a small wobble as a click", () => {
-    expect(gesture([], 84, [[85, 9]])?.label).toBe("Add mark");
+    expect(gesture([], 84, [[85, 9]])?.change?.label).toBe("Add mark");
   });
 
   it("sweeps a span along the ruler", () => {
@@ -38,13 +38,13 @@ describe("a ruler gesture", () => {
         [220, 9],
       ]),
     ).toEqual({
-      label: "Add span",
-      marks: [{ kind: "span", axis: "x", start: 8, end: 20 }],
+      change: { label: "Add span", marks: [{ kind: "span", axis: "x", start: 8, end: 20 }] },
+      selected: 0,
     });
   });
 
   it("grows a span from its centre with Alt", () => {
-    expect(gesture([], 120, [[150, 8, true]])?.marks).toEqual([
+    expect(gesture([], 120, [[150, 8, true]])?.change?.marks).toEqual([
       { kind: "span", axis: "x", start: 7, end: 13 },
     ]);
   });
@@ -56,8 +56,8 @@ describe("a ruler gesture", () => {
         [131, 120],
       ]),
     ).toEqual({
-      label: "Add mark",
-      marks: [{ kind: "mark", axis: "x", at: 11 }],
+      change: { label: "Add mark", marks: [{ kind: "mark", axis: "x", at: 11 }] },
+      selected: 0,
     });
   });
 
@@ -66,7 +66,7 @@ describe("a ruler gesture", () => {
       gesture([], 100, [
         [140, 10],
         [160, 80],
-      ])?.label,
+      ])?.change?.label,
     ).toBe("Add span");
   });
 
@@ -82,30 +82,42 @@ describe("a ruler gesture", () => {
   it("moves a mark", () => {
     const marks: RulerMark[] = [{ kind: "mark", axis: "x", at: 6 }];
     expect(gesture(marks, 80, [[150, 8]])).toEqual({
-      label: "Move mark",
-      marks: [{ kind: "mark", axis: "x", at: 13 }],
+      change: { label: "Move mark", marks: [{ kind: "mark", axis: "x", at: 13 }] },
+      selected: 0,
     });
   });
 
   it("resizes a span by an end and moves it by its middle", () => {
     const marks: RulerMark[] = [{ kind: "span", axis: "x", start: 2, end: 10 }];
-    expect(gesture(marks, 120, [[160, 8]])).toEqual({
+    expect(gesture(marks, 120, [[160, 8]])?.change).toEqual({
       label: "Resize span",
       marks: [{ kind: "span", axis: "x", start: 2, end: 14 }],
     });
-    expect(gesture(marks, 60, [[90, 8]])).toEqual({
+    expect(gesture(marks, 60, [[90, 8]])?.change).toEqual({
       label: "Move span",
       marks: [{ kind: "span", axis: "x", start: 5, end: 13 }],
     });
   });
 
-  it("adds a mark on a click inside a span", () => {
-    const marks: RulerMark[] = [{ kind: "span", axis: "x", start: 2, end: 10 }];
-    expect(gesture(marks, 60, [])?.marks.at(-1)).toEqual({ kind: "mark", axis: "x", at: 4 });
+  it("selects a span on a click inside it or on an end, and adds nothing", () => {
+    const marks: RulerMark[] = [
+      { kind: "mark", axis: "x", at: 30 },
+      { kind: "span", axis: "x", start: 2, end: 10 },
+    ];
+    expect(gesture(marks, 60, [])).toEqual({ change: null, selected: 1 });
+    expect(gesture(marks, 120, [])).toEqual({ change: null, selected: 1 });
   });
 
-  it("does nothing on a click on a mark", () => {
-    expect(gesture([{ kind: "mark", axis: "x", at: 6 }], 80, [])).toBeNull();
+  it("selects a mark on a click on it", () => {
+    expect(gesture([{ kind: "mark", axis: "x", at: 6 }], 80, [])).toEqual({
+      change: null,
+      selected: 0,
+    });
+  });
+
+  it("leaves a mark made beside others selected", () => {
+    const marks: RulerMark[] = [{ kind: "mark", axis: "x", at: 30 }];
+    expect(gesture(marks, 84, [])?.selected).toBe(1);
   });
 
   it("deletes what is dragged off the ruler's outer side", () => {
@@ -114,8 +126,8 @@ describe("a ruler gesture", () => {
       { kind: "span", axis: "x", start: 20, end: 30 },
     ];
     expect(gesture(marks, 80, [[80, -20]])).toEqual({
-      label: "Delete mark",
-      marks: [{ kind: "span", axis: "x", start: 20, end: 30 }],
+      change: { label: "Delete mark", marks: [{ kind: "span", axis: "x", start: 20, end: 30 }] },
+      selected: null,
     });
   });
 

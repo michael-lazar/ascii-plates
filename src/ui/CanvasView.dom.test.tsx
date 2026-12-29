@@ -1278,11 +1278,11 @@ describe("CanvasView", () => {
       const { store } = setup();
       store.setTool("brush");
       store.setBrushChar("#");
-      expect(store.getState().prefs.penOnly).toBeNull();
+      expect(store.getState().prefs.penSeen).toBe(false);
 
       fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 5, pointerType: "pen" });
       fireEvent.pointerUp(canvas(), { ...at(1, 1), button: 0, pointerId: 5, pointerType: "pen" });
-      expect(store.getState().prefs.penOnly).toBe(true);
+      expect(store.getState().prefs.penSeen).toBe(true);
       expect(layerCharAt(1, 1)).toBe("#");
 
       const { offsetX } = store.getState().viewport;

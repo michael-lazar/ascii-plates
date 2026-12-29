@@ -45,8 +45,8 @@ different thing and keeps the word: the setting needs another name.
   is keyed on the attribute.
 - Done: the backdrop follows the appearance (_Match appearance_, the
   default: #2e2e2e in dark, #b8b8b8 in light), with _Dark_ and _Light_ as
-  overrides and a line under the dropdown saying what the chosen one
-  does. It sits under Appearance at the top of the General tab. _Match
+  overrides. A line under the dropdown saying what the chosen one did
+  was tried and taken out. It sits under Appearance at the top of the General tab. _Match
   canvas_ (`paper`), the old rule, stays as a choice; a saved `canvas`,
   the old default, reads as _Match appearance_. Matching the canvas, as it did, put the light grey
   inside dark chrome behind any light canvas. Weighed in _Backdrop and

@@ -11,6 +11,12 @@
  *   as a guide is pulled out of an image editor's ruler.
  * - A drag on a mark moves it; on a span's end, resizes it (Alt for both
  *   ends); inside a span, carries it whole.
+ * - A click on a mark or anywhere on a span selects it, for Delete, as a
+ *   guide is clicked in Figma. A span is the band, not only its ends, so
+ *   a click inside one adds nothing: a mark inside a span is made on the
+ *   bare ruler and dragged in.
+ * - Whatever a gesture makes, moves or resizes is left selected, so a
+ *   wrong one goes with one key.
  * - Let go past the ruler's outer side, away from the canvas, and the
  *   mark or span in hand is deleted; a new one is not made.
  *
@@ -125,37 +131,46 @@ export function moveRulerDrag(
   return { marks, active: hit.index, deleting };
 }
 
+/** What letting go of a press on a ruler leaves. */
+export interface RulerDragEnd {
+  /** The marks to keep, with the undo step's label, or null for no change to them. */
+  change: { label: string; marks: readonly RulerMark[] } | null;
+  /** The one selected afterwards, by its place in the marks kept, or null for none. */
+  selected: number | null;
+}
+
 /**
- * What letting go leaves: the marks to keep, with the undo step's label,
- * or null for nothing to record.
+ * What letting go leaves, or null when the gesture came to nothing and
+ * the marks and their selection stay as they were.
  */
 export function endRulerDrag(
   drag: RulerDrag,
   edit: RulerEdit | null,
   view: RulerView,
-): { label: string; marks: readonly RulerMark[] } | null {
+): RulerDragEnd | null {
   const { before, hit } = drag;
   if (!drag.moved) {
-    // A click on the bare ruler, or inside a span, adds a mark there. One
-    // on a mark or a span's end is a press that let go of it.
-    if (hit && hit.part !== "body") return null;
+    // A click on a mark or a span selects it; on the bare ruler, adds a
+    // mark there.
+    if (hit) return { change: null, selected: hit.index };
     const mark: RulerMark = { kind: "mark", axis: drag.axis, at: edgeAt(drag.along, view) };
-    return { label: "Add mark", marks: [...before, mark] };
+    return { change: { label: "Add mark", marks: [...before, mark] }, selected: before.length };
   }
   if (!edit || edit.active === null) return null;
   const made = edit.marks[edit.active]!;
   if (edit.deleting) {
     if (!hit) return null;
     return {
-      label: `Delete ${made.kind}`,
-      marks: before.filter((_, i) => i !== hit.index),
+      change: { label: `Delete ${made.kind}`, marks: before.filter((_, i) => i !== hit.index) },
+      selected: null,
     };
   }
-  if (!hit) return { label: `Add ${made.kind}`, marks: edit.marks };
+  const kept = (label: string): RulerDragEnd => ({
+    change: { label, marks: edit.marks },
+    selected: edit.active,
+  });
+  if (!hit) return kept(`Add ${made.kind}`);
   const held = before[hit.index]!;
-  if (held.kind === "mark") return { label: "Move mark", marks: edit.marks };
-  return {
-    label: hit.part === "body" ? "Move span" : "Resize span",
-    marks: edit.marks,
-  };
+  if (held.kind === "mark") return kept("Move mark");
+  return kept(hit.part === "body" ? "Move span" : "Resize span");
 }

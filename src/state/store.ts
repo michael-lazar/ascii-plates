@@ -129,6 +129,7 @@ import {
   fitRulerMarks,
   type RulerMark,
   rulerMarkNoun,
+  sameRulerMark,
   sameRulerMarks,
   withoutRepeats,
 } from "@/core/rulerMarks";
@@ -298,6 +299,7 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     activeSpline: null,
     splinePointer: null,
     rulerEdit: null,
+    rulerSelection: null,
     clipboard: null,
     viewport: { zoom: 1, offsetX: 0, offsetY: 0 },
     viewRequest: { kind: "fit", id: 0 },
@@ -521,13 +523,7 @@ export class EditorStore {
   applySettings(
     settings: Pick<
       Preferences,
-      | "newDocument"
-      | "cursorStyle"
-      | "animateBlink"
-      | "appearance"
-      | "backdrop"
-      | "collapseSidebar"
-      | "penOnly"
+      "newDocument" | "cursorStyle" | "animateBlink" | "appearance" | "backdrop" | "collapseSidebar"
     >,
   ): void {
     this.updatePrefs({ ...settings, newDocument: cloneDefaults(settings.newDocument) });
@@ -1251,6 +1247,7 @@ export class EditorStore {
       crop: armedCrop(tool, this.state.plate),
       ...(tool === "spline" ? {} : { activeSpline: null, splinePointer: null }),
       ...(keepsSelection(tool) ? {} : { selection: null }),
+      rulerSelection: null,
     });
   }
 
@@ -3047,9 +3044,9 @@ export class EditorStore {
     this.updatePrefs({ lookupPosition: { x: Math.round(x), y: Math.round(y) } });
   }
 
-  /** A pen has touched the canvas: from now on it draws and fingers pan, unless already settled. */
+  /** A pen has touched the canvas: from now on it draws and fingers pan. */
   noticePen(): void {
-    if (this.state.prefs.penOnly === null) this.updatePrefs({ penOnly: true });
+    if (!this.state.prefs.penSeen) this.updatePrefs({ penSeen: true });
   }
 
   toggleBlinkAnimation(): void {
@@ -3264,7 +3261,7 @@ export class EditorStore {
    * drag. Shows them if they were hidden and some were added: a mark you
    * just made, gone at once, would look like a press that did nothing.
    */
-  setRulerMarks(label: string, marks: readonly RulerMark[]): boolean {
+  setRulerMarks(label: string, marks: readonly RulerMark[], select: number | null = null): boolean {
     const before = this.state.plate.rulerMarks;
     const after = withoutRepeats(
       fitRulerMarks(marks, this.state.plate.width, this.state.plate.height),
@@ -3274,7 +3271,40 @@ export class EditorStore {
     if (after.length > before.length && !this.state.prefs.showRulerMarks) {
       this.updatePrefs({ showRulerMarks: true });
     }
-    this.touch({ plate: { ...this.state.plate, rulerMarks: after } });
+    // Found again by what it is: taking out a repeat moves the ones after it.
+    const chosen = select === null ? undefined : marks[select];
+    const index = chosen ? after.findIndex((mark) => sameRulerMark(mark, chosen)) : -1;
+    this.touch({
+      plate: { ...this.state.plate, rulerMarks: after },
+      rulerSelection: index < 0 ? null : { index, marks: after },
+    });
+    return true;
+  }
+
+  /**
+   * The ruler mark or span selected for Delete, by its place in the
+   * plate's list, or null. None while the marks are hidden, since what
+   * cannot be seen should not be deleted by a key.
+   */
+  selectedRulerMark(): number | null {
+    const { rulerSelection, plate, prefs } = this.state;
+    if (!rulerSelection || !prefs.showRulerMarks) return null;
+    return rulerSelection.marks === plate.rulerMarks ? rulerSelection.index : null;
+  }
+
+  /** Select a ruler mark or span by its place in the plate's list, or none. */
+  selectRulerMark(index: number | null): void {
+    const marks = this.state.plate.rulerMarks;
+    const next = index === null || !marks[index] ? null : { index, marks };
+    if (next === null && this.state.rulerSelection === null) return;
+    this.set({ rulerSelection: next });
+  }
+
+  /** Delete the selected ruler mark or span. False when none is selected. */
+  deleteSelectedRulerMark(): boolean {
+    const index = this.selectedRulerMark();
+    if (index === null) return false;
+    this.deleteRulerMark(index);
     return true;
   }
 

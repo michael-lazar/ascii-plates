@@ -69,7 +69,7 @@ export function useCanvasHasKeys(): boolean {
 }
 
 /**
- * Whether anything on screen may blink: View > Animate Blinking is on and
+ * Whether anything on screen may blink: Disable blinking text is off in Settings and
  * the system has not asked for less motion. Covers the cursor as well as
  * the cells.
  */

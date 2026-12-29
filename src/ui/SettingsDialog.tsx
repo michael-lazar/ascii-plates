@@ -84,24 +84,12 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
   },
 ];
 
-/**
- * What can be behind the canvas, each with the line said under the
- * dropdown while it is chosen: closed, a dropdown shows only its value,
- * and Match appearance does not say which grey that comes to.
- */
-const BACKDROP_CHOICES: readonly { id: Backdrop; label: string; hint: string }[] = [
-  {
-    id: "appearance",
-    label: "Match appearance",
-    hint: "Dark in the dark appearance and light in the light one.",
-  },
-  {
-    id: "paper",
-    label: "Match canvas",
-    hint: "Dark behind a dark canvas and light behind a light one.",
-  },
-  { id: "dark", label: "Dark", hint: "Always draws a dark backdrop." },
-  { id: "light", label: "Light", hint: "Always draws a light backdrop." },
+/** What can be behind the canvas. */
+const BACKDROP_CHOICES: readonly { id: Backdrop; label: string }[] = [
+  { id: "appearance", label: "Match appearance" },
+  { id: "paper", label: "Match canvas" },
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
 ];
 
 /** The window's light or dark chrome, or the system's. */
@@ -119,8 +107,6 @@ interface Draft {
   appearance: AppearanceSetting;
   backdrop: Backdrop;
   collapseSidebar: boolean;
-  /** Null until a pen has touched the canvas, shown unticked. */
-  penOnly: boolean | null;
   /** Null in the browser, which has no session to reopen, and until the host has said. */
   reopen: boolean | null;
   /** Allow control from other programs. Null in the browser, and until the host has said. */
@@ -136,7 +122,6 @@ const BUILT_IN_GENERAL = (() => {
     appearance: prefs.appearance,
     backdrop: prefs.backdrop,
     collapseSidebar: prefs.collapseSidebar,
-    penOnly: prefs.penOnly,
     reopen: true,
     agent: false,
   };
@@ -182,7 +167,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       appearance: prefs.appearance,
       backdrop: prefs.backdrop,
       collapseSidebar: prefs.collapseSidebar,
-      penOnly: prefs.penOnly,
       reopen: null,
       agent: null,
     };
@@ -234,7 +218,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       appearance,
       backdrop,
       collapseSidebar,
-      penOnly,
       reopen,
       agent,
     } = latest.current;
@@ -245,7 +228,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
       appearance,
       backdrop,
       collapseSidebar,
-      penOnly,
     });
     if (reopen !== null) setHostReopenDocuments(reopen);
     if (agent !== null) setHostAgentBridge(agent);
@@ -260,7 +242,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
         draft.appearance === BUILT_IN_GENERAL.appearance &&
         draft.backdrop === BUILT_IN_GENERAL.backdrop &&
         draft.collapseSidebar === BUILT_IN_GENERAL.collapseSidebar &&
-        draft.penOnly === BUILT_IN_GENERAL.penOnly &&
         (draft.reopen === null || draft.reopen === BUILT_IN_GENERAL.reopen) &&
         (draft.agent === null || draft.agent === BUILT_IN_GENERAL.agent);
 
@@ -274,7 +255,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.Reac
         appearance: BUILT_IN_GENERAL.appearance,
         backdrop: BUILT_IN_GENERAL.backdrop,
         collapseSidebar: BUILT_IN_GENERAL.collapseSidebar,
-        penOnly: BUILT_IN_GENERAL.penOnly,
         reopen: latest.current.reopen === null ? null : BUILT_IN_GENERAL.reopen,
         agent: latest.current.agent === null ? null : BUILT_IN_GENERAL.agent,
       });
@@ -611,7 +591,6 @@ function GeneralTab({
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
 }): React.ReactElement {
-  const hintId = useId();
   return (
     <div className="settings-columns">
       {/* Appearance first, then Backdrop, which can follow it. */}
@@ -642,7 +621,6 @@ function GeneralTab({
             <select
               className="grow"
               aria-label="Backdrop"
-              aria-describedby={`${hintId}-backdrop`}
               value={draft.backdrop}
               onChange={(event) => {
                 update({ backdrop: event.target.value as Backdrop });
@@ -654,9 +632,6 @@ function GeneralTab({
                 </option>
               ))}
             </select>
-          </div>
-          <div id={`${hintId}-backdrop`} className="hint settings-hint">
-            {BACKDROP_CHOICES.find((choice) => choice.id === draft.backdrop)?.hint}
           </div>
         </fieldset>
 
@@ -684,31 +659,15 @@ function GeneralTab({
         <fieldset>
           <legend>Blinking</legend>
           <div className="row">
-            <label title="Make blinking text blink on the canvas and in the preview">
+            <label>
               <input
                 type="checkbox"
-                checked={draft.animateBlink}
+                checked={!draft.animateBlink}
                 onChange={(event) => {
-                  update({ animateBlink: event.target.checked });
+                  update({ animateBlink: !event.target.checked });
                 }}
               />
-              Animate blinking
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Touch</legend>
-          <div className="row">
-            <label title="Draw with a stylus and use fingers for panning">
-              <input
-                type="checkbox"
-                checked={draft.penOnly === true}
-                onChange={(event) => {
-                  update({ penOnly: event.target.checked });
-                }}
-              />
-              Pan with one finger
+              Disable blinking text
             </label>
           </div>
         </fieldset>

@@ -70,7 +70,7 @@ export const LIBRARY_PREFS = [
   "appearance",
   "backdrop",
   "collapseSidebar",
-  "penOnly",
+  "penSeen",
   "newDocument",
 ] as const satisfies readonly (keyof Preferences)[];
 
@@ -153,7 +153,7 @@ export function defaultPreferences(): Preferences {
     appearance: "system",
     backdrop: "appearance",
     collapseSidebar: false,
-    penOnly: null,
+    penSeen: false,
     panels: defaultPanelLayout(),
     newDocument: cloneDefaults(BUILT_IN_DEFAULTS),
   };
@@ -362,6 +362,8 @@ export function loadPreferences(storage: Storage | null): Preferences {
   // The two parts name different keys, so one object can be read as before.
   const shared: Record<string, unknown> = {};
   for (const key of LIBRARY_PREFS) shared[key] = library?.[key];
+  // Read once, for penSeen, which took its place.
+  shared.penOnly = library?.penOnly;
   const obj: Record<string, unknown> = { ...own, ...shared };
 
   const hotkeys = readHotkeys(obj);
@@ -391,7 +393,8 @@ export function loadPreferences(storage: Storage | null): Preferences {
     backdrop: asBackdrop(obj.backdrop),
     collapseSidebar:
       typeof obj.collapseSidebar === "boolean" ? obj.collapseSidebar : defaults.collapseSidebar,
-    penOnly: typeof obj.penOnly === "boolean" ? obj.penOnly : defaults.penOnly,
+    // Was penOnly, a setting: on once a pen had touched the canvas.
+    penSeen: typeof obj.penSeen === "boolean" ? obj.penSeen : obj.penOnly === true,
     newDocument: readNewDocument(obj.newDocument),
   };
 }

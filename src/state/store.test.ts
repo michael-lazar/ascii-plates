@@ -94,7 +94,6 @@ describe("the defaults in Settings", () => {
       appearance: "dark",
       backdrop: "dark",
       collapseSidebar: false,
-      penOnly: null,
     });
     return store;
   }
@@ -135,7 +134,6 @@ describe("the defaults in Settings", () => {
       appearance: "dark",
       backdrop: "dark",
       collapseSidebar: false,
-      penOnly: null,
     });
 
     expect(store.getState().plate).toBe(before);

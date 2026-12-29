@@ -112,6 +112,17 @@ describe("the backdrop", () => {
   });
 });
 
+describe("whether a pen has been seen", () => {
+  it("starts unseen, and reads the old Pan with one finger as seen only when it was on", () => {
+    expect(defaultPreferences().penSeen).toBe(false);
+    const storage = fakeStorage();
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ penOnly: true }));
+    expect(loadPreferences(storage).penSeen).toBe(true);
+    storage.setItem("ascii-plates.library.v1", JSON.stringify({ penOnly: false }));
+    expect(loadPreferences(storage).penSeen).toBe(false);
+  });
+});
+
 describe("the appearance", () => {
   it("follows the system unless it is fixed, and is shared by every window", () => {
     expect(defaultPreferences().appearance).toBe("system");

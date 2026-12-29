@@ -846,12 +846,11 @@ export interface Preferences {
   /** Whether a launch and every new window start with the sidebar collapsed. */
   collapseSidebar: boolean;
   /**
-   * Whether only a pen draws on the canvas, and one finger pans.
-   *
-   * Null until a pen first touches the canvas, which turns it on; after
-   * that it is what Settings says, so turning it off there stays off.
+   * Whether a pen has touched the canvas: from then on only a pen (or a
+   * mouse) draws, and one finger pans. Until then a finger draws, so a
+   * touch screen without a pen can draw at all. There is no setting.
    */
-  penOnly: boolean | null;
+  penSeen: boolean;
   /** Which panels are docked, and where the loose ones are. */
   panels: PanelLayout;
   /** What a new document starts with, from the New Documents tab of Settings. */
@@ -995,6 +994,17 @@ export interface EditorState {
    * drag that is let go off the ruler, or abandoned, leaves nothing.
    */
   rulerEdit: RulerEdit | null;
+
+  /**
+   * The ruler mark or span selected for Delete, or null. Read it through
+   * `store.selectedRulerMark()`.
+   *
+   * Kept with the list it is a place in, and good only while the plate
+   * still has that list: an undo, a crop or another tab puts a new one
+   * there, and the selection lapses with nothing to clear by hand.
+   * Session state, never saved.
+   */
+  rulerSelection: { index: number; marks: readonly RulerMark[] } | null;
 
   clipboard: Grid | null;
   viewport: Viewport;

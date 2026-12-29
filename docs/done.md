@@ -6,6 +6,14 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Fewer settings on the General tab.** The line under the Backdrop
+  dropdown went: its choices say enough. Touch's _Pan with one finger_
+  went too, leaving what it overrode: one finger draws until a pen first
+  touches the canvas and pans from then on, kept as `penSeen` (read from
+  the old `penOnly` when that was on). Always panning was weighed and set
+  aside, since a touch screen without a pen could then not draw at all.
+  _Animate blinking_ became _Disable blinking text_, ticked to stop it,
+  since blinking is what happens unless asked otherwise.
 - **Appearance in Settings, and Match canvas back for the backdrop.**
   _Appearance_ heads the General tab: _Match system_ (the default),
   _Light_ or _Dark_, shared by every window, replacing the temporary

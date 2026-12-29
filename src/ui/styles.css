@@ -4216,15 +4216,6 @@ fieldset:disabled .muted {
   min-width: 0;
 }
 
-/*
- * What the chosen value of a dropdown does, under it. Two lines tall
- * whatever it says, so the fieldsets under it hold still as it changes.
- */
-.settings-hint {
-  margin-top: 4px;
-  min-height: 2lh;
-}
-
 /* Tall enough for either tab, so OK and Cancel do not move. */
 .settings .tab-body {
   min-height: 340px;

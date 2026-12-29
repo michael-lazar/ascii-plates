@@ -41,7 +41,7 @@ describe("describeRulerMark", () => {
   });
 
   it("gives a mark's place", () => {
-    expect(describeRulerMark(mark(24))).toBe("Mark at 24");
+    expect(describeRulerMark(mark(24))).toBe("Ruler Mark at 24");
   });
 });
 

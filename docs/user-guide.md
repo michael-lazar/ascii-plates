@@ -143,7 +143,7 @@ While typing would go somewhere else -- a field, a dialog, another
 window -- it is a still, dotted outline of its cell instead, whichever
 style is chosen, as a terminal's cursor is hollow when its window is not
 the one in front.
-_Animate blinking_ on the General tab of Settings stops both on screen,
+_Disable blinking text_ on the General tab of Settings stops both on screen,
 and so does the system's reduce-motion setting; blinking cells then hold
 lit.
 
@@ -1103,8 +1103,8 @@ that is on another computer.
 
 **General** holds the app's own settings, which every window takes at
 once, in two columns as New Documents has them: the appearance, the
-backdrop, the text cursor, whether blinking text blinks on screen and
-touch on the left; on the right,
+backdrop, the text cursor and whether blinking text blinks on screen on
+the left; on the right,
 whether a new window starts with the sidebar collapsed and, in the
 desktop app, whether to reopen the documents that were open when you
 last quit and whether to allow control from other programs.
@@ -1122,8 +1122,7 @@ one, and the canvas casts a soft shadow outside it. _Match appearance_, the defa
 in the dark appearance and light in the light one, whatever the canvas;
 _Match canvas_ draws it dark behind a dark canvas and light behind a
 light one, judged by the theme's default background; _Dark_ and _Light_
-keep it one or the other. A line under the dropdown says what the chosen
-one does. A setting saved before _Match appearance_ came, when _Match
+keep it one or the other. A setting saved before _Match appearance_ came, when _Match
 canvas_ was the default, reads as _Match appearance_. The Font Browser's picture, the Theme Editor's and the
 preview window's are drawn on the same backdrop, with the same line and
 shadow round the plate.
@@ -1344,8 +1343,8 @@ version or the desktop app on a touch screen.
   swatch sets the background, and with a hotkey binds it.
 - **A pen** draws, and once one has touched the canvas a finger no longer
   does: one finger pans and two pinch, so a hand can rest on the screen.
-  _Pan with one finger_, under Touch on the General tab of Settings,
-  turns this off or back on.
+  There is no setting for it: until a pen has touched the canvas, a
+  finger draws, so a screen without a pen can still draw.
 - **Hold a finger** on the character in the status bar, or on the
   Characters panel's chosen glyph, to see it magnified, as hovering does.
 - The on-screen keyboard comes up only for the Text tool, and lies over
