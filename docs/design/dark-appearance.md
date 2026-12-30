@@ -189,7 +189,8 @@ would be wrong in dark:
   and so turned grey in dark. The other marks listed under Tokens to add
   still use the chrome's.
 - Done: `--keyline`, the edge round a chip of the user's colour (the
-  Colors panel's chips, the status bar's, the options bar's, Replace's),
+  Colors panel's chips, the status bar's, the options bar's, Replace's,
+  the Theme Editor's),
   is the darkest line in light and grey (#8a8a8a) in dark. Black, as the
   design above had it (`--mark-dark`), did nothing for the dark colours
   that vanish into the dark chrome; white was tried beside grey and was
