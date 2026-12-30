@@ -12,7 +12,7 @@
  * focus goes back to where it came from when it closes.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { focusCanvas, isComposing } from "@/ui/dom";
 import { CLOSE_ICON } from "@/ui/icons";
@@ -43,6 +43,41 @@ function inertBehind(dialog: Element): () => void {
   };
 }
 
+/**
+ * Keep a dialog on whole device pixels. The backdrop centres it, which
+ * puts it half a pixel off whenever the window and the dialog differ by
+ * an odd number of pixels, and on a 1x screen that blurs every one-pixel
+ * bevel and line in it (the close button's was where it showed). The
+ * nudge is a translate, so the layout is untouched; it is worked out
+ * again whenever the dialog or the window changes size.
+ */
+function useWholePixels(ref: React.RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    let applied = { x: 0, y: 0 };
+    const snap = (): void => {
+      const box = element.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      const left = box.left - applied.x;
+      const top = box.top - applied.y;
+      const x = Math.round(left * ratio) / ratio - left;
+      const y = Math.round(top * ratio) / ratio - top;
+      if (Math.abs(x - applied.x) < 0.001 && Math.abs(y - applied.y) < 0.001) return;
+      applied = { x, y };
+      element.style.translate = x || y ? `${x}px ${y}px` : "";
+    };
+    snap();
+    const observer = new ResizeObserver(snap);
+    observer.observe(element);
+    window.addEventListener("resize", snap);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", snap);
+    };
+  }, [ref]);
+}
+
 interface ModalProps {
   title: string;
   /** What a screen reader calls it, when that is not the title as written. */
@@ -68,6 +103,7 @@ export function Modal({
   const formRef = useRef<HTMLFormElement>(null);
   // Taken while rendering, before a field marked autoFocus can move it.
   const [opener] = useState(() => document.activeElement);
+  useWholePixels(formRef);
 
   useEffect(() => {
     const backdrop = backdropRef.current;

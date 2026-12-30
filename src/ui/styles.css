@@ -4000,6 +4000,18 @@ fieldset:disabled .muted {
   box-shadow: var(--bevel-raised-inner);
 }
 
+/*
+ * In dark the lit edge is brighter on a dialog's close button: the bevel's
+ * own (0.41) is hardly lighter than the slate bar (0.37), so the button's
+ * top and left edges went into the bar and it looked a pixel smaller
+ * than light's, white on navy. The lighter edge an options bar switch
+ * takes under the pointer.
+ */
+:root[data-appearance="dark"] .modal .panel-dock:not(:active) {
+  border-color: oklch(0.5 var(--tint-c) var(--tint-h)) var(--line-dark) var(--line-dark)
+    oklch(0.5 var(--tint-c) var(--tint-h));
+}
+
 .modal .panel-dock:active:not(:disabled) {
   border-color: var(--bevel-sunken-border);
   box-shadow: var(--bevel-sunken-inner);

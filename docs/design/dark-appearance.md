@@ -333,6 +333,13 @@ would be wrong in dark:
   told apart, so they stay. A chip of the user's colour is neither and
   takes `--keyline`: the Theme Editor's chips, on `--chrome-shadow`,
   were the one exception, and dark chips vanished into it.
+- Done: a dialog's close button has a brighter lit edge in dark,
+  oklch(0.5), the edge an options bar switch takes under the pointer.
+  The bevel's own (0.41) was hardly lighter than the slate bar (0.37),
+  so its top and left went into the bar and it looked a pixel smaller
+  than light's, white on navy. A face lighter than the bar was the
+  other choice, and would have made it the one button in dark whose
+  face is lighter than what it sits on.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

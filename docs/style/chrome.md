@@ -57,6 +57,11 @@ both go round the crop area instead,
 and what the crop cuts away is washed in the backdrop's colour
 (`CHROME.cropShade`), so it fades into the surround.
 
+A dialog is centred over the window and then nudged onto whole device
+pixels (`useWholePixels` in `src/ui/Modal.tsx`), since centring puts it
+half a pixel off whenever the window and the dialog differ by an odd
+number of pixels, which on a 1x screen blurs every bevel in it.
+
 Title bars are grey, except a dialog's. A floating window's is told from
 a docked panel's by depth and a grip rather than by colour; a dialog's is
 navy (`--title-bar`), since it is alone over a dimmed window; see Windows.
