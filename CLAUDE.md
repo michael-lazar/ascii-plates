@@ -25,6 +25,7 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 ## Open Issues
 
 - Pick the character wells for the dark appearance (with the chrome, black on white, or the hotkey keys in the brush's colours, stepped by the temporary Ctrl+Alt+Shift+D in src/ui/appearancePreview.ts), then drop the others and the key.
+- Pick the hairlines: today's, or fewer (no seams round the canvas, no rule after the tool's name, no line under the sidebar's switch), stepped by the temporary Ctrl+Alt+Shift+L in src/ui/linesPreview.ts, then drop the other and the key.
 
 ## Parked Issues
 

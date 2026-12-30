@@ -6,7 +6,9 @@ bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on
 (_Match system_, _Light_, _Dark_) sets it (`src/ui/appearance.ts`). A
 temporary key, Ctrl+Alt+Shift+D, still steps the character wells
 (`src/ui/appearancePreview.ts`, below) until one is picked, an open
-issue in CLAUDE.md. Explored in an artifact (_Dark Chrome_,
+issue in CLAUDE.md. Another, Ctrl+Alt+Shift+L, switches fewer
+hairlines on and off in both appearances (`src/ui/linesPreview.ts`,
+below), also an open issue. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
 
@@ -205,7 +207,8 @@ would be wrong in dark:
   (`.menu`, `.modal`), `--surface-raised` 0.315 (button faces); lines
   `--line-lit` 0.41, `--line-lit-sunken` 0.33, `--line-dark` 0.135,
   `--line-separator` 0.165. Bevels are one line a side. The seams between
-  regions and the separators are one dark line, not an etched pair; the
+  regions and the separators are one line, not an etched pair (lit
+  since 30 December, below); the
   panel title bars lose the grip's lines. The tool column's buttons are flat at rest, as Office 97's and Windows
   2000's toolbars were (from memory), with a thin raised bevel under the
   pointer, and a latched one is filled with `--latch-fill`, the
@@ -277,6 +280,32 @@ would be wrong in dark:
   button's outline became `--default-outline`, dialogs' title bars now
   show `--title-bar`, and the focus ring, the rulers' colours, the
   pointer and the icon blues were kept as they are.
+- Done: lit hairlines. The seams, the rules (`.panel-rule`, the menu's
+  and tool column's separators, the options bar's grooves), the title
+  bars' grooves and underline, the character list's heading, the
+  sidebar switch's foot and group boxes are one line of `--line-rule`
+  (white at 8.5%), and a panel's edge is a hairline all round
+  (`--line-rule-strong`, 13%, along the top) in place of the bevel's
+  black lower and right edges. They had been `--line-separator` and
+  `--line-dark`, 0.06 to 0.12 of OKLCH lightness under the grey around
+  them, against light's 0.24: the dark half of light's etched groove
+  with the light half made transparent, darker than the surface on both
+  sides, which read as a crack rather than an edge. Translucent, the
+  line is as strong on every tier. Buttons keep their dark lower edge,
+  which on the raised face reads as a shadow. Weighed against surfaces
+  alone, 3px dark gutters (Photoshop's way, from memory) and the etched
+  pair restored, in _Dark mode lines_
+  (https://claude.ai/artifact/BjDArPns1n7Z7JQA4yZCGF, A). macOS's
+  `separatorColor`, Windows 11's control strokes and Material's
+  dividers are light on dark too (all from memory).
+- In trial: fewer hairlines, in both appearances. `data-lines="fewer"`
+  on the root, set by the temporary Ctrl+Alt+Shift+L
+  (`src/ui/linesPreview.ts`, remembered), drops the seams round the
+  canvas (the tool options' foot, the tool column's right, the
+  sidebar's left, the hotkey bar's top), the rule after the tool's name
+  and the line under the sidebar's switch. The borders stay,
+  transparent, so nothing moves. The menu bar's and status bar's seams
+  stay. The rules are the last block of `styles.css`.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

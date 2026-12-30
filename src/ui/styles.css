@@ -210,6 +210,14 @@
   --line-lit-sunken: oklch(0.33 var(--tint-c) var(--tint-h));
   --line-dark: oklch(0.135 var(--tint-c) var(--tint-h));
   --line-separator: oklch(0.165 var(--tint-c) var(--tint-h));
+  /*
+   * A rule, a groove or a seam: white, faint, so it is lighter than any
+   * surface it crosses and as strong on each. A line darker than the grey
+   * on both its sides read as a crack, not an edge. `-strong` is a
+   * panel's top edge and a group box.
+   */
+  --line-rule: oklch(1 0 0 / 0.085);
+  --line-rule-strong: oklch(1 0 0 / 0.13);
 
   --chrome: var(--surface-frame);
   --chrome-light: var(--line-lit);
@@ -5344,29 +5352,55 @@ fieldset:disabled .muted {
   --chrome: var(--surface-popover);
 }
 
-/* The seams between the window's regions: one dark line, not an etched pair. */
+/*
+ * The seams between the window's regions, the rules and the grooves: one
+ * lit hairline (--line-rule), not an etched pair. A near-black line was
+ * half of light's groove with the light half taken away, and read as a
+ * crack. From https://claude.ai/artifact/BjDArPns1n7Z7JQA4yZCGF (A).
+ */
 :root[data-appearance="dark"] :is(.menubar, .tool-options) {
-  border-bottom: 1px solid var(--line-separator);
+  border-bottom: 1px solid var(--line-rule);
   box-shadow: none;
 }
 :root[data-appearance="dark"] .toolbar {
-  border-right: 1px solid var(--line-separator);
+  border-right: 1px solid var(--line-rule);
   box-shadow: none;
 }
 :root[data-appearance="dark"] .sidebar-column {
-  border-left: 1px solid var(--line-separator);
+  border-left: 1px solid var(--line-rule);
   box-shadow: none;
 }
 :root[data-appearance="dark"] :is(.statusbar, .hotkeybar) {
-  border-top: 1px solid var(--line-separator);
+  border-top: 1px solid var(--line-rule);
   box-shadow: none;
 }
 :root[data-appearance="dark"]
   :is(.toolbar-separator, .menu-separator, .panel-rule, .layer-divider) {
+  border-top-color: var(--line-rule);
   border-bottom-color: transparent;
 }
 :root[data-appearance="dark"] .tool-options-rule {
+  border-left-color: var(--line-rule);
   border-right-color: transparent;
+}
+:root[data-appearance="dark"] :is(.panel-grip::after, .panel-dock + .panel-dock::before) {
+  border-left-color: var(--line-rule);
+  border-right-color: transparent;
+}
+:root[data-appearance="dark"] :is(.panel-title, .char-line-head, .sidebar-switch) {
+  border-bottom-color: var(--line-rule);
+}
+:root[data-appearance="dark"] fieldset {
+  border-color: var(--line-rule-strong);
+  box-shadow: none;
+}
+/*
+ * A panel's edge: a hairline all round, stronger along the top, in place
+ * of the bevel's black lower and right edges, which against the frame
+ * read as a stripe where panels stack.
+ */
+:root[data-appearance="dark"] .panel {
+  border-color: var(--line-rule-strong) var(--line-rule) var(--line-rule);
 }
 
 /*
@@ -5492,4 +5526,35 @@ fieldset:disabled .muted {
 /* The cursor's x, held to its widest so the y after it stays put. */
 .status-coord {
   display: inline-block;
+}
+
+/* --- TEMPORARY: fewer hairlines (linesPreview.ts) ------------------------- */
+
+/*
+ * Ctrl+Alt+Shift+L sets data-lines="fewer": no seams round the canvas,
+ * no rule after the tool's name, no line under the sidebar's switch, in
+ * both appearances. The borders stay, transparent, so nothing moves when
+ * it is switched. The menu bar's and status bar's seams stay.
+ */
+:root[data-lines="fewer"] .tool-options {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+:root[data-lines="fewer"] .toolbar {
+  border-right-color: transparent;
+  box-shadow: none;
+}
+:root[data-lines="fewer"] .sidebar-column {
+  border-left-color: transparent;
+  box-shadow: none;
+}
+:root[data-lines="fewer"] .hotkeybar {
+  border-top-color: transparent;
+  box-shadow: none;
+}
+:root[data-lines="fewer"] .tool-options-name + .tool-options-rule {
+  border-color: transparent;
+}
+:root[data-lines="fewer"] .sidebar-switch {
+  border-bottom-color: transparent;
 }
