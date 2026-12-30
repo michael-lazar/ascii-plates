@@ -6,9 +6,9 @@ bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on
 (_Match system_, _Light_, _Dark_) sets it (`src/ui/appearance.ts`). A
 temporary key, Ctrl+Alt+Shift+D, still steps the character wells
 (`src/ui/appearancePreview.ts`, below) until one is picked, an open
-issue in CLAUDE.md. Two more, Ctrl+Alt+Shift+L (the expanded sidebar
-switch's look) and Ctrl+Alt+Shift+G (the title bars' grooves), are in
-`src/ui/chromePreview.ts`, below, also open issues. Explored in an artifact (_Dark Chrome_,
+issue in CLAUDE.md. Another, Ctrl+Alt+Shift+G, takes the title bars'
+grooves out in light (`src/ui/chromePreview.ts`, below), also an open
+issue. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
 
@@ -305,18 +305,22 @@ would be wrong in dark:
   the sidebar's switch are left out, their borders transparent so
   nothing moves. Tried in both appearances behind a temporary key; light
   keeps every etched line.
-- In trial: the expanded sidebar switch, which with its line gone ran
-  into the options bar above. Ctrl+Alt+Shift+L (`src/ui/chromePreview.ts`,
-  remembered) sets `data-sidebar-switch`: a hairline under it (`line`,
-  the default), a band in `--surface-head` as a panel title bar
-  (`band`), a raised button inset in the column (`button`), or `flat`.
-  Dark only; collapsed, the switch is as it was.
-- In trial: no grooves in the title bars, in both appearances.
-  Ctrl+Alt+Shift+G sets `data-title-grooves="off"`, taking out the
-  groove between the grip and the buttons and the one between two
-  buttons. Chrome.md's reason for the first, that flat buttons straight
-  after the grip's ridges read as more of the grip, holds in light only:
-  dark draws no ridges.
+- Done: the expanded sidebar switch is a band in `--surface-head`, as a
+  panel title bar, the head of the sidebar: with its line gone it ran
+  into the options bar above. It is set in to the panels' edges and as
+  tall as the ruler and level with it (17px, 2px under the options
+  bar), so the gap under it is the panels' own 2px; at first it filled
+  the column a control high and stood 2px proud of the ruler and the
+  panels on every side. A hairline under it, a raised button inset in
+  the column and flat were tried beside it behind a temporary key.
+  Collapsed, the switch is as it was.
+- Done: no grooves in dark's title bars, between the grip and the
+  buttons or between two buttons. Chrome.md's reason for the first, that
+  flat buttons straight after the grip's ridges read as more of the
+  grip, does not hold there: dark draws no ridges.
+- In trial: the same in light. Ctrl+Alt+Shift+G
+  (`src/ui/chromePreview.ts`, remembered) sets
+  `data-title-grooves="off"`.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

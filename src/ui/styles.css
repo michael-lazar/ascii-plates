@@ -5402,12 +5402,6 @@ fieldset:disabled .muted {
 :root[data-appearance="dark"] .tool-options-name + .tool-options-rule {
   border-color: transparent;
 }
-/* No pseudo-element can stand in :is(), so these two are written out. */
-:root[data-appearance="dark"] .panel-grip::after,
-:root[data-appearance="dark"] .panel-dock + .panel-dock::before {
-  border-left-color: var(--line-rule);
-  border-right-color: transparent;
-}
 :root[data-appearance="dark"] :is(.panel-title, .char-line-head) {
   border-bottom-color: var(--line-rule);
 }
@@ -5552,40 +5546,38 @@ fieldset:disabled .muted {
   display: inline-block;
 }
 
+/*
+ * The expanded sidebar's switch, in dark: a band in the panel title
+ * bars' grey, as the head of the sidebar, since with no seam round the
+ * canvas it ran on into the options bar above. Set in to the panels'
+ * edges, and as tall as the ruler and level with it (51 to 68 in a
+ * window whose options bar ends at 49), so that the gap under it is the
+ * panels' own two pixels. A hairline under it, a raised button and flat
+ * were tried beside it behind a temporary key.
+ */
+:root[data-appearance="dark"] .sidebar-column:not(.sidebar-collapsed-column) > .sidebar-switch {
+  height: 17px;
+  margin: 2px 4px 0 2px;
+  border: 0;
+  background: var(--surface-head);
+}
+
+/*
+ * No grooves in the title bars in dark, between the grip and the
+ * buttons or between two buttons: the grip draws no ridges there for
+ * the buttons to be taken as more of.
+ */
+:root[data-appearance="dark"] .panel-grip::after,
+:root[data-appearance="dark"] .panel-dock + .panel-dock::before {
+  border-color: transparent;
+}
+
 /* --- TEMPORARY: chrome trials (chromePreview.ts) ------------------------ */
 
 /*
- * Ctrl+Alt+Shift+L steps the expanded sidebar switch's look in dark
- * (`data-sidebar-switch`): a hairline under it, a band in the panel
- * title bars' grey, a raised button, or flat. Ctrl+Alt+Shift+G takes
- * the grooves out of the title bars (`data-title-grooves="off"`), in
- * both appearances.
+ * Ctrl+Alt+Shift+G takes the grooves out of the title bars in light
+ * (`data-title-grooves="off"`), as dark has them.
  */
-:root[data-appearance="dark"][data-sidebar-switch="line"]
-  .sidebar-column:not(.sidebar-collapsed-column)
-  > .sidebar-switch {
-  border-bottom-color: var(--line-rule);
-}
-:root[data-appearance="dark"][data-sidebar-switch="band"]
-  .sidebar-column:not(.sidebar-collapsed-column)
-  > .sidebar-switch {
-  margin-left: 0;
-  background: var(--surface-head);
-}
-:root[data-appearance="dark"][data-sidebar-switch="button"]
-  .sidebar-column:not(.sidebar-collapsed-column)
-  > .sidebar-switch {
-  margin: 3px 2px 2px 3px;
-  background: var(--button-face);
-  border: 1px solid;
-  border-color: var(--bevel-raised-border);
-}
-:root[data-appearance="dark"][data-sidebar-switch="button"]
-  .sidebar-column:not(.sidebar-collapsed-column)
-  > .sidebar-switch:is(:active:not(:disabled), [data-key-pressed]) {
-  border-color: var(--bevel-sunken-border);
-  box-shadow: none;
-}
 :root[data-title-grooves="off"] .panel-grip::after,
 :root[data-title-grooves="off"] .panel-dock + .panel-dock::before {
   border-color: transparent;
