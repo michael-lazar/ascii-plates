@@ -138,9 +138,10 @@ A button for a tight spot is `.button-compact`: `--control-compact` tall,
 in `--ui-size-small`. The Colors panel's Swap and Reset, the Theme
 Browser's Copy and Character Lookup's Undo and Clear are drawn with it.
 
-The buttons at the end of a title bar are flat at rest, ruled off from the
-grip by an upright etched groove, and from each other by another, and take
-a thin sunken bevel while pressed, drawn as shadows so they keep their
+The buttons at the end of a title bar are flat at rest, with no groove
+between them and the grip or between each other (both were taken out as
+more lines than the bar needed; two buttons side by side are set 3px
+apart instead), and take a thin sunken bevel while pressed, drawn as shadows so they keep their
 size. A button that opens a menu stays sunk while the menu is open.
 
 The web menu bar's titles hot-track, as Windows 98's did: a thin raised

@@ -25,7 +25,6 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 ## Open Issues
 
 - Pick the character wells for the dark appearance (with the chrome, black on white, or the hotkey keys in the brush's colours, stepped by the temporary Ctrl+Alt+Shift+D in src/ui/appearancePreview.ts), then drop the others and the key.
-- Decide whether light's title bars keep their grooves (between the grip and the buttons, and between two buttons; dark has none now), switched by the temporary Ctrl+Alt+Shift+G in src/ui/chromePreview.ts, then drop the key.
 
 ## Parked Issues
 

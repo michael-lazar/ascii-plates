@@ -10,7 +10,6 @@ import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
 import { useCutDialog } from "@/ui/CutDialog";
 import { followCacheClears } from "@/ui/caches";
-import { sayChromeWith } from "@/ui/chromePreview";
 import { FontsWindow } from "@/ui/FontsWindow";
 import {
   copyToSystem,
@@ -231,8 +230,6 @@ export function App(): React.ReactElement {
 
   // TEMPORARY, see appearancePreview.ts.
   useEffect(() => sayAppearanceWith((message) => store.setMessage(message)), [store]);
-  // TEMPORARY, see chromePreview.ts.
-  useEffect(() => sayChromeWith((message) => store.setMessage(message)), [store]);
 
   // Cached data another window clears is cleared here too.
   useEffect(() => followCacheClears(), []);

@@ -6,9 +6,7 @@ bevels, a blue tint of 0.015 chroma) are in `styles.css`, keyed on
 (_Match system_, _Light_, _Dark_) sets it (`src/ui/appearance.ts`). A
 temporary key, Ctrl+Alt+Shift+D, still steps the character wells
 (`src/ui/appearancePreview.ts`, below) until one is picked, an open
-issue in CLAUDE.md. Another, Ctrl+Alt+Shift+G, takes the title bars'
-grooves out in light (`src/ui/chromePreview.ts`, below), also an open
-issue. Explored in an artifact (_Dark Chrome_,
+issue in CLAUDE.md. Explored in an artifact (_Dark Chrome_,
 https://claude.ai/artifact/9rEkUHyWf4pWi9Q57gaTk3), which re-colours a
 capture of the web build live.
 
@@ -317,13 +315,11 @@ would be wrong in dark:
   panels on every side. A hairline under it, a raised button inset in
   the column and flat were tried beside it behind a temporary key.
   Collapsed, the switch is as it was.
-- Done: no grooves in dark's title bars, between the grip and the
-  buttons or between two buttons. Chrome.md's reason for the first, that
-  flat buttons straight after the grip's ridges read as more of the
-  grip, does not hold there: dark draws no ridges.
-- In trial: the same in light. Ctrl+Alt+Shift+G
-  (`src/ui/chromePreview.ts`, remembered) sets
-  `data-title-grooves="off"`.
+- Done: no grooves in the title bars, between the grip and the buttons
+  or between two buttons, in either appearance. Taken out of dark first,
+  where the grip draws no ridges, then out of light after a trial
+  behind a temporary key, though there the ridges now run on to the
+  buttons, which chrome.md had given as the reason for the first.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

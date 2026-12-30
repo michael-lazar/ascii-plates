@@ -1705,22 +1705,6 @@ fieldset:disabled {
   overflow: hidden;
 }
 
-/*
- * The chrome's etched groove, upright, closing the grip: where the part
- * to take hold of ends and the buttons begin. Flat buttons straight after
- * the ridges read as more of the grip. A dialog has no grip, and its
- * close is raised instead.
- */
-.panel-grip::after {
-  content: "";
-  flex: none;
-  align-self: stretch;
-  width: 0;
-  margin: 3px 0;
-  border-left: 1px solid var(--chrome-shadow);
-  border-right: 1px solid var(--chrome-light);
-}
-
 .panel-grip > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1741,23 +1725,13 @@ fieldset:disabled {
 }
 
 /*
- * Two buttons side by side -- the preview's menu and Hide -- are ruled
- * apart by the same groove that closes the grip. Flat, with nothing
- * between them, the two glyphs read as one mark.
+ * Two buttons side by side are set a little apart, so their glyphs do
+ * not read as one mark. No groove rules them off, nor the grip from
+ * them: the grooves were taken out of every title bar, in both
+ * appearances, as more lines than the bar needed.
  */
 .panel-dock + .panel-dock {
-  position: relative;
   margin-left: 3px;
-}
-
-.panel-dock + .panel-dock::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: -3px;
-  border-left: 1px solid var(--chrome-shadow);
-  border-right: 1px solid var(--chrome-light);
 }
 
 .panel-body {
@@ -5563,25 +5537,4 @@ fieldset:disabled .muted {
   margin: 2px 3px 0 2px;
   border: 0;
   background: var(--surface-head);
-}
-
-/*
- * No grooves in the title bars in dark, between the grip and the
- * buttons or between two buttons: the grip draws no ridges there for
- * the buttons to be taken as more of.
- */
-:root[data-appearance="dark"] .panel-grip::after,
-:root[data-appearance="dark"] .panel-dock + .panel-dock::before {
-  border-color: transparent;
-}
-
-/* --- TEMPORARY: chrome trials (chromePreview.ts) ------------------------ */
-
-/*
- * Ctrl+Alt+Shift+G takes the grooves out of the title bars in light
- * (`data-title-grooves="off"`), as dark has them.
- */
-:root[data-title-grooves="off"] .panel-grip::after,
-:root[data-title-grooves="off"] .panel-dock + .panel-dock::before {
-  border-color: transparent;
 }
