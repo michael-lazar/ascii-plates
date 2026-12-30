@@ -1,38 +1,43 @@
 /**
- * TEMPORARY: a hidden switch for a lit top edge on dark's sidebar band,
- * to judge live until it is decided (an open issue in CLAUDE.md).
+ * TEMPORARY: a hidden switch for how dark parts the top bars from the
+ * sidebar, to judge live until it is decided (an open issue in
+ * CLAUDE.md).
  *
- * Ctrl+Alt+Shift+L draws a line of `--line-rule-strong` along the top of
- * the expanded sidebar switch in dark, as a panel's top edge is, and
- * takes it away again. The status bar names the result, and it is
- * remembered. All it does is set `data-band-edge` on the root, which the
- * last block of styles.css keys off.
+ * Ctrl+Alt+Shift+L switches between the sidebar's switch as a band in
+ * the title bars' grey, and the options bar's seam drawn again (a lit
+ * hairline across the window) with the switch flat. The status bar names
+ * the result, and it is remembered. All it does is set `data-dark-head`
+ * on the root, which the last block of styles.css keys off.
  *
  * Installed when the module loads, as appearancePreview.ts is, so the
  * stored choice is on before the first paint and the key is heard before
  * the editor's.
  */
 
-const EDGES = ["none", "lit"] as const;
-type BandEdge = (typeof EDGES)[number];
+const HEADS = ["band", "rule"] as const;
+type DarkHead = (typeof HEADS)[number];
+const HEAD_NAMES: Record<DarkHead, string> = {
+  band: "the sidebar's switch as a band",
+  rule: "a hairline under the options bar, the switch flat",
+};
 const STORAGE_KEY = "chromePreview";
 
-function load(): BandEdge {
+function load(): DarkHead {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { bandEdge?: unknown };
-    return EDGES.includes(stored.bandEdge as BandEdge) ? (stored.bandEdge as BandEdge) : "lit";
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { darkHead?: unknown };
+    return HEADS.includes(stored.darkHead as DarkHead) ? (stored.darkHead as DarkHead) : "rule";
   } catch {
-    return "lit";
+    return "rule";
   }
 }
 
-let bandEdge = load();
+let darkHead = load();
 let say: (message: string) => void = () => {};
 
 function apply(): void {
-  document.documentElement.dataset.bandEdge = bandEdge;
+  document.documentElement.dataset.darkHead = darkHead;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ bandEdge }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ darkHead }));
   } catch {
     // Not remembered, which is fine for a preview.
   }
@@ -46,13 +51,11 @@ export function sayChromeWith(setMessage: (message: string) => void): void {
 function onKey(event: KeyboardEvent): void {
   if (!event.ctrlKey || !event.altKey || !event.shiftKey || event.metaKey) return;
   if (event.code !== "KeyL") return;
-  bandEdge = bandEdge === "lit" ? "none" : "lit";
+  darkHead = darkHead === "band" ? "rule" : "band";
   event.preventDefault();
   event.stopImmediatePropagation();
   apply();
-  say(
-    `Sidebar band (dark): ${bandEdge === "lit" ? "lit top edge" : "no edge"}. Ctrl+Alt+Shift+L for the other`,
-  );
+  say(`Dark: ${HEAD_NAMES[darkHead]}. Ctrl+Alt+Shift+L for the other`);
 }
 
 if (typeof window !== "undefined") {

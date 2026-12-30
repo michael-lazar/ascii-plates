@@ -5530,7 +5530,9 @@ fieldset:disabled .muted {
  * panels' own two pixels. A hairline under it, a raised button and flat
  * were tried beside it behind a temporary key.
  */
-:root[data-appearance="dark"] .sidebar-column:not(.sidebar-collapsed-column) > .sidebar-switch {
+:root[data-appearance="dark"]:not([data-dark-head="rule"])
+  .sidebar-column:not(.sidebar-collapsed-column)
+  > .sidebar-switch {
   height: 17px;
   margin: 2px 3px 0 2px;
   border: 0;
@@ -5540,12 +5542,10 @@ fieldset:disabled .muted {
 /* --- TEMPORARY: chrome trial (chromePreview.ts) ------------------------- */
 
 /*
- * Ctrl+Alt+Shift+L (`data-band-edge="lit"`) draws a lit line along the
- * band's top, as a panel's top edge is, drawn inside so the band keeps
- * its size. Pressed, the switch's own sunken shadows stand in for it.
+ * Ctrl+Alt+Shift+L (`data-dark-head="rule"`) puts the options bar's seam
+ * back in dark, a lit hairline across the window, and the sidebar's
+ * switch back to flat, in place of the band above.
  */
-:root[data-appearance="dark"][data-band-edge="lit"]
-  .sidebar-column:not(.sidebar-collapsed-column)
-  > .sidebar-switch:not(:active):not([data-key-pressed]) {
-  box-shadow: inset 0 1px 0 var(--line-rule-strong);
+:root[data-appearance="dark"][data-dark-head="rule"] .tool-options {
+  border-bottom-color: var(--line-rule);
 }

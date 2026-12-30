@@ -320,11 +320,14 @@ would be wrong in dark:
   where the grip draws no ridges, then out of light after a trial
   behind a temporary key, though there the ridges now run on to the
   buttons, which chrome.md had given as the reason for the first.
-- In trial: a lit top edge on the sidebar band, a line of
-  `--line-rule-strong` drawn inside it as a panel's top edge is, so it
-  reads as the same raised surface. Ctrl+Alt+Shift+L
-  (`src/ui/chromePreview.ts`, remembered; on by default) sets
-  `data-band-edge`.
+- Tried and dropped: a lit top edge on the sidebar band
+  (`--line-rule-strong`, as a panel's top edge is).
+- In trial: the options bar's seam drawn again in dark, a lit hairline
+  across the window, with the sidebar's switch flat, in place of the
+  band: one line parts the top bars from the tool column, the ruler and
+  the sidebar at once, rather than styling the switch alone.
+  Ctrl+Alt+Shift+L (`src/ui/chromePreview.ts`, remembered; the line by
+  default) sets `data-dark-head` to `rule` or `band`.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,
