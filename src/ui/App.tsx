@@ -10,6 +10,7 @@ import { CanvasView } from "@/ui/CanvasView";
 import { CharacterLookup } from "@/ui/CharacterLookup";
 import { useCutDialog } from "@/ui/CutDialog";
 import { followCacheClears } from "@/ui/caches";
+import { sayChromeWith } from "@/ui/chromePreview";
 import { FontsWindow } from "@/ui/FontsWindow";
 import {
   copyToSystem,
@@ -34,7 +35,6 @@ import { HotkeysWindow } from "@/ui/HotkeysWindow";
 import { useEditor, useSharedLibrary, useStore } from "@/ui/hooks";
 import { DROP_ICON } from "@/ui/icons";
 import { useKeyPressedButtons } from "@/ui/keyPress";
-import { sayLinesWith } from "@/ui/linesPreview";
 import { type MenuActions, MenuBar } from "@/ui/MenuBar";
 import { NameDialog } from "@/ui/NameDialog";
 import { Sidebar } from "@/ui/panels/Sidebar";
@@ -231,8 +231,8 @@ export function App(): React.ReactElement {
 
   // TEMPORARY, see appearancePreview.ts.
   useEffect(() => sayAppearanceWith((message) => store.setMessage(message)), [store]);
-  // TEMPORARY, see linesPreview.ts.
-  useEffect(() => sayLinesWith((message) => store.setMessage(message)), [store]);
+  // TEMPORARY, see chromePreview.ts.
+  useEffect(() => sayChromeWith((message) => store.setMessage(message)), [store]);
 
   // Cached data another window clears is cleared here too.
   useEffect(() => followCacheClears(), []);

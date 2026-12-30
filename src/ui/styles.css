@@ -5357,21 +5357,37 @@ fieldset:disabled .muted {
  * lit hairline (--line-rule), not an etched pair. A near-black line was
  * half of light's groove with the light half taken away, and read as a
  * crack. From https://claude.ai/artifact/BjDArPns1n7Z7JQA4yZCGF (A).
+ *
+ * Only the menu bar's and the status bar's seams are drawn. The ones
+ * round the canvas (the tool options' foot, the tool column's right, the
+ * sidebar's left, the hotkey bar's top) are left out, as are the rule
+ * after the tool's name and the line under the sidebar's switch: the
+ * canvas well's own edge and the surfaces already part them. Light keeps
+ * every one, etched. The borders stay, transparent, so nothing moves
+ * between the appearances.
  */
-:root[data-appearance="dark"] :is(.menubar, .tool-options) {
+:root[data-appearance="dark"] .menubar {
   border-bottom: 1px solid var(--line-rule);
   box-shadow: none;
 }
+:root[data-appearance="dark"] .statusbar {
+  border-top: 1px solid var(--line-rule);
+  box-shadow: none;
+}
+:root[data-appearance="dark"] .tool-options {
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
 :root[data-appearance="dark"] .toolbar {
-  border-right: 1px solid var(--line-rule);
+  border-right: 1px solid transparent;
   box-shadow: none;
 }
 :root[data-appearance="dark"] .sidebar-column {
-  border-left: 1px solid var(--line-rule);
+  border-left: 1px solid transparent;
   box-shadow: none;
 }
-:root[data-appearance="dark"] :is(.statusbar, .hotkeybar) {
-  border-top: 1px solid var(--line-rule);
+:root[data-appearance="dark"] .hotkeybar {
+  border-top: 1px solid transparent;
   box-shadow: none;
 }
 :root[data-appearance="dark"]
@@ -5383,12 +5399,20 @@ fieldset:disabled .muted {
   border-left-color: var(--line-rule);
   border-right-color: transparent;
 }
-:root[data-appearance="dark"] :is(.panel-grip::after, .panel-dock + .panel-dock::before) {
+:root[data-appearance="dark"] .tool-options-name + .tool-options-rule {
+  border-color: transparent;
+}
+/* No pseudo-element can stand in :is(), so these two are written out. */
+:root[data-appearance="dark"] .panel-grip::after,
+:root[data-appearance="dark"] .panel-dock + .panel-dock::before {
   border-left-color: var(--line-rule);
   border-right-color: transparent;
 }
-:root[data-appearance="dark"] :is(.panel-title, .char-line-head, .sidebar-switch) {
+:root[data-appearance="dark"] :is(.panel-title, .char-line-head) {
   border-bottom-color: var(--line-rule);
+}
+:root[data-appearance="dark"] .sidebar-switch {
+  border-bottom-color: transparent;
 }
 :root[data-appearance="dark"] fieldset {
   border-color: var(--line-rule-strong);
@@ -5528,33 +5552,41 @@ fieldset:disabled .muted {
   display: inline-block;
 }
 
-/* --- TEMPORARY: fewer hairlines (linesPreview.ts) ------------------------- */
+/* --- TEMPORARY: chrome trials (chromePreview.ts) ------------------------ */
 
 /*
- * Ctrl+Alt+Shift+L sets data-lines="fewer": no seams round the canvas,
- * no rule after the tool's name, no line under the sidebar's switch, in
- * both appearances. The borders stay, transparent, so nothing moves when
- * it is switched. The menu bar's and status bar's seams stay.
+ * Ctrl+Alt+Shift+L steps the expanded sidebar switch's look in dark
+ * (`data-sidebar-switch`): a hairline under it, a band in the panel
+ * title bars' grey, a raised button, or flat. Ctrl+Alt+Shift+G takes
+ * the grooves out of the title bars (`data-title-grooves="off"`), in
+ * both appearances.
  */
-:root[data-lines="fewer"] .tool-options {
-  border-bottom-color: transparent;
+:root[data-appearance="dark"][data-sidebar-switch="line"]
+  .sidebar-column:not(.sidebar-collapsed-column)
+  > .sidebar-switch {
+  border-bottom-color: var(--line-rule);
+}
+:root[data-appearance="dark"][data-sidebar-switch="band"]
+  .sidebar-column:not(.sidebar-collapsed-column)
+  > .sidebar-switch {
+  margin-left: 0;
+  background: var(--surface-head);
+}
+:root[data-appearance="dark"][data-sidebar-switch="button"]
+  .sidebar-column:not(.sidebar-collapsed-column)
+  > .sidebar-switch {
+  margin: 3px 2px 2px 3px;
+  background: var(--button-face);
+  border: 1px solid;
+  border-color: var(--bevel-raised-border);
+}
+:root[data-appearance="dark"][data-sidebar-switch="button"]
+  .sidebar-column:not(.sidebar-collapsed-column)
+  > .sidebar-switch:is(:active:not(:disabled), [data-key-pressed]) {
+  border-color: var(--bevel-sunken-border);
   box-shadow: none;
 }
-:root[data-lines="fewer"] .toolbar {
-  border-right-color: transparent;
-  box-shadow: none;
-}
-:root[data-lines="fewer"] .sidebar-column {
-  border-left-color: transparent;
-  box-shadow: none;
-}
-:root[data-lines="fewer"] .hotkeybar {
-  border-top-color: transparent;
-  box-shadow: none;
-}
-:root[data-lines="fewer"] .tool-options-name + .tool-options-rule {
+:root[data-title-grooves="off"] .panel-grip::after,
+:root[data-title-grooves="off"] .panel-dock + .panel-dock::before {
   border-color: transparent;
-}
-:root[data-lines="fewer"] .sidebar-switch {
-  border-bottom-color: transparent;
 }
