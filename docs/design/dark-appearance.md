@@ -308,8 +308,9 @@ would be wrong in dark:
 - Done: the expanded sidebar switch is a band in `--surface-head`, as a
   panel title bar, the head of the sidebar: with its line gone it ran
   into the options bar above. It is set in to the box that scrolls (the
-  panels' left edge and the scrollbar's right, two pixels off the
-  window's edge, not the panels' right), and as
+  panels' left edge and the scrollbar's right as it shows, three pixels
+  off the window's edge: the bevel's dark right edge, a pixel further
+  out, hardly shows on the frame), and as
   tall as the ruler and level with it (17px, 2px under the options
   bar), so the gap under it is the panels' own 2px; at first it filled
   the column a control high and stood 2px proud of the ruler and the
