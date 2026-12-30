@@ -297,37 +297,26 @@ would be wrong in dark:
   `separatorColor`, Windows 11's control strokes and Material's
   dividers are light on dark too (all from memory).
 - Done: fewer hairlines, in dark only. Of the seams only the menu
-  bar's and the status bar's are drawn; the ones round the canvas (the
-  tool options' foot, the tool column's right, the sidebar's left, the
-  hotkey bar's top), the rule after the tool's name and the line under
+  bar's, the options bar's (below) and the status bar's are drawn; the
+  ones round the canvas (the tool column's right, the sidebar's left,
+  the hotkey bar's top), the rule after the tool's name and the line under
   the sidebar's switch are left out, their borders transparent so
   nothing moves. Tried in both appearances behind a temporary key; light
   keeps every etched line.
-- Done: the expanded sidebar switch is a band in `--surface-head`, as a
-  panel title bar, the head of the sidebar: with its line gone it ran
-  into the options bar above. It is set in to the box that scrolls (the
-  panels' left edge and the scrollbar's right as it shows, three pixels
-  off the window's edge: the bevel's dark right edge, a pixel further
-  out, hardly shows on the frame), and as
-  tall as the ruler and level with it (17px, 2px under the options
-  bar), so the gap under it is the panels' own 2px; at first it filled
-  the column a control high and stood 2px proud of the ruler and the
-  panels on every side. A hairline under it, a raised button inset in
-  the column and flat were tried beside it behind a temporary key.
-  Collapsed, the switch is as it was.
+- Done: the options bar's seam is drawn again in dark, a lit hairline
+  across the window, with the sidebar's switch flat: with its line gone
+  the switch ran into the options bar above, and one line parts the top
+  bars from the tool column, the ruler and the sidebar at once. Tried
+  first: a band in `--surface-head` under the switch, set in to the box
+  that scrolls and level with the ruler (17px, its right edge a pixel
+  inside the scrollbar's box, whose dark bevel edge hardly shows), with
+  and without a lit top edge; a hairline under the switch alone, a
+  raised button and flat.
 - Done: no grooves in the title bars, between the grip and the buttons
   or between two buttons, in either appearance. Taken out of dark first,
   where the grip draws no ridges, then out of light after a trial
   behind a temporary key, though there the ridges now run on to the
   buttons, which chrome.md had given as the reason for the first.
-- Tried and dropped: a lit top edge on the sidebar band
-  (`--line-rule-strong`, as a panel's top edge is).
-- In trial: the options bar's seam drawn again in dark, a lit hairline
-  across the window, with the sidebar's switch flat, in place of the
-  band: one line parts the top bars from the tool column, the ruler and
-  the sidebar at once, rather than styling the switch alone.
-  Ctrl+Alt+Shift+L (`src/ui/chromePreview.ts`, remembered; the line by
-  default) sets `data-dark-head` to `rule` or `band`.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,

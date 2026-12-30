@@ -5330,24 +5330,24 @@ fieldset:disabled .muted {
  * half of light's groove with the light half taken away, and read as a
  * crack. From https://claude.ai/artifact/BjDArPns1n7Z7JQA4yZCGF (A).
  *
- * Only the menu bar's and the status bar's seams are drawn. The ones
- * round the canvas (the tool options' foot, the tool column's right, the
- * sidebar's left, the hotkey bar's top) are left out, as are the rule
- * after the tool's name and the line under the sidebar's switch: the
- * canvas well's own edge and the surfaces already part them. Light keeps
+ * Only the seams between a bar and the workspace are drawn: the menu
+ * bar's, the options bar's and the status bar's. The options bar's parts
+ * the top bars from the tool column, the ruler and the sidebar's switch
+ * at once; without it the switch ran on into the bar, and a band in the
+ * title bars' grey under the switch was tried in its place. The ones
+ * round the canvas (the tool column's right, the sidebar's left, the
+ * hotkey bar's top) are left out, as are the rule after the tool's name
+ * and the line under the sidebar's switch: the canvas well's own edge
+ * and the surfaces already part them. Light keeps
  * every one, etched. The borders stay, transparent, so nothing moves
  * between the appearances.
  */
-:root[data-appearance="dark"] .menubar {
+:root[data-appearance="dark"] :is(.menubar, .tool-options) {
   border-bottom: 1px solid var(--line-rule);
   box-shadow: none;
 }
 :root[data-appearance="dark"] .statusbar {
   border-top: 1px solid var(--line-rule);
-  box-shadow: none;
-}
-:root[data-appearance="dark"] .tool-options {
-  border-bottom: 1px solid transparent;
   box-shadow: none;
 }
 :root[data-appearance="dark"] .toolbar {
@@ -5516,36 +5516,4 @@ fieldset:disabled .muted {
 /* The cursor's x, held to its widest so the y after it stays put. */
 .status-coord {
   display: inline-block;
-}
-
-/*
- * The expanded sidebar's switch, in dark: a band in the panel title
- * bars' grey, as the head of the sidebar, since with no seam round the
- * canvas it ran on into the options bar above. Set in to the box that
- * scrolls, the panels' left edge and the scrollbar's right (a pixel
- * short of the box, since the bevel's dark right edge hardly shows on
- * the frame and the band read as running past it), and as tall
- * as the ruler and level with it (51 to 68 in a
- * window whose options bar ends at 49), so that the gap under it is the
- * panels' own two pixels. A hairline under it, a raised button and flat
- * were tried beside it behind a temporary key.
- */
-:root[data-appearance="dark"]:not([data-dark-head="rule"])
-  .sidebar-column:not(.sidebar-collapsed-column)
-  > .sidebar-switch {
-  height: 17px;
-  margin: 2px 3px 0 2px;
-  border: 0;
-  background: var(--surface-head);
-}
-
-/* --- TEMPORARY: chrome trial (chromePreview.ts) ------------------------- */
-
-/*
- * Ctrl+Alt+Shift+L (`data-dark-head="rule"`) puts the options bar's seam
- * back in dark, a lit hairline across the window, and the sidebar's
- * switch back to flat, in place of the band above.
- */
-:root[data-appearance="dark"][data-dark-head="rule"] .tool-options {
-  border-bottom-color: var(--line-rule);
 }
