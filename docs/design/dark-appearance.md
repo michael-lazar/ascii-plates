@@ -320,6 +320,11 @@ would be wrong in dark:
   where the grip draws no ridges, then out of light after a trial
   behind a temporary key, though there the ridges now run on to the
   buttons, which chrome.md had given as the reason for the first.
+- In trial: a lit top edge on the sidebar band, a line of
+  `--line-rule-strong` drawn inside it as a panel's top edge is, so it
+  reads as the same raised surface. Ctrl+Alt+Shift+L
+  (`src/ui/chromePreview.ts`, remembered; on by default) sets
+  `data-band-edge`.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,
