@@ -4342,11 +4342,12 @@ fieldset:disabled .muted {
 }
 
 /* The default pair: an A in the default foreground on the default background. */
+/* Edged in --keyline, as every chip of the user's colours is. */
 .themes-chip {
   flex: none;
   padding: 1px 5px;
   font: 700 var(--ui-size-small) / 1.2 var(--mono-font);
-  border: 1px solid var(--chrome-shadow);
+  border: 1px solid var(--keyline);
 }
 
 .themes-strip {

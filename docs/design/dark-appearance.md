@@ -317,6 +317,21 @@ would be wrong in dark:
   where the grip draws no ridges, then out of light after a trial
   behind a temporary key, though there the ridges now run on to the
   buttons, which chrome.md had given as the reason for the first.
+- Done: the rule for a line in dark, which the passes above settled
+  on. Structure takes a lit hairline or nothing: the seams between
+  regions, the rules in a panel, a docked panel's edge, a title bar's
+  underline. A near-black line there lies between two flat surfaces and
+  reads as a crack. What stands up keeps its dark lower edge, which
+  reads as its shadow: buttons, the scrollbar's thumb and arrows, the
+  thin raised edge under the pointer (menu bar titles, status cells), a
+  pressed control's dark top and left, and what floats with a drop
+  shadow (menus, floating panels, the preview window), whose dark edge
+  runs into the shadow beside it. A lit version of each of those was
+  drawn beside today's in _Dark mode leftover lines_
+  (https://claude.ai/artifact/AkhnDzEoReNpr3sfKBCPZ4) and was hardly
+  told apart, so they stay. A chip of the user's colour is neither and
+  takes `--keyline`: the Theme Editor's chips, on `--chrome-shadow`,
+  were the one exception, and dark chips vanished into it.
 
 Already right: the transparent checker, the Color dialog's rings, text
 on colour in Character Lookup, the magnifier, every `currentColor` icon,
