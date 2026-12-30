@@ -238,7 +238,11 @@ One line, 26px wells in a 31px bar. A _Hotkeys_ label in the title bars'
 type, the set list beside it, as wide as its longest name up to 120px, then the twelve keys past a
 16px gap, the set and the keys centred together under the canvas area,
 so the row moves as the sidebar opens and closes, and held 8px off
-either end of the bar when the canvas is too narrow to centre on. No ridges on the label:
+either end of the bar when the canvas is too narrow to centre on. When
+the whole row fits beside the sidebar it is also held 8px clear of the
+sidebar's edge rather than the window's, so in a narrow window with the
+sidebar collapsed it does not run under the slots with room to spare at
+the left. No ridges on the label:
 those are a grip, and this bar does not move. No rule after the set.
 
 A key is its name, then its character in a well: the field's full sunken

@@ -54,7 +54,13 @@ function KeyChar({ char }: { char: string }): React.ReactElement {
  * Where the row starts in the bar, so that the middle of the set and the
  * keys together is the canvas area's middle, the canvas being what the
  * keys draw on: it moves as the sidebar opens and closes. Held inside the
- * bar's padding when the canvas is too narrow for the row to centre on.
+ * bar's padding when the canvas is too narrow for the row to centre on,
+ * and out from under the sidebar when the whole row fits beside it, the
+ * bar's padding clear of the sidebar's edge: in a narrow window with the
+ * sidebar collapsed it was pushed against the window's edge, under the
+ * slots, with room to spare at the other end. When it does not fit (the
+ * sidebar open in a narrow window) it is placed as before, not shoved to
+ * the window's other edge.
  */
 function useRowCentredOnCanvas(): {
   bar: React.RefObject<HTMLElement | null>;
@@ -67,15 +73,22 @@ function useRowCentredOnCanvas(): {
 
   useLayoutEffect(() => {
     const canvas = document.querySelector(".canvas-area");
+    const sidebar = document.querySelector(".sidebar-column");
     if (!bar.current || !row.current || !canvas) return;
     const measure = (): void => {
       if (!bar.current || !row.current) return;
       const barBox = bar.current.getBoundingClientRect();
       const style = getComputedStyle(bar.current);
       const start = barBox.left + parseFloat(style.paddingLeft);
-      const end = barBox.right - parseFloat(style.paddingRight);
-      const canvasBox = canvas.getBoundingClientRect();
       const width = row.current.getBoundingClientRect().width;
+      const padRight = parseFloat(style.paddingRight);
+      const sidebarLeft = sidebar?.getBoundingClientRect().left ?? barBox.right;
+      const besideSidebar = sidebarLeft - padRight;
+      const end =
+        start + width <= besideSidebar
+          ? Math.min(besideSidebar, barBox.right - padRight)
+          : barBox.right - padRight;
+      const canvasBox = canvas.getBoundingClientRect();
       const centred = canvasBox.left + canvasBox.width / 2 - width / 2;
       setOffset(Math.round(Math.max(start, Math.min(centred, end - width)) - start));
     };
@@ -84,6 +97,7 @@ function useRowCentredOnCanvas(): {
     observer.observe(bar.current);
     observer.observe(row.current);
     observer.observe(canvas);
+    if (sidebar) observer.observe(sidebar);
     return () => {
       observer.disconnect();
     };
