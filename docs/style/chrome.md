@@ -140,8 +140,9 @@ Browser's Copy and Character Lookup's Undo and Clear are drawn with it.
 
 The buttons at the end of a title bar are flat at rest, with no groove
 between them and the grip or between each other (both were taken out as
-more lines than the bar needed; two buttons side by side are set 3px
-apart instead), and take a thin sunken bevel while pressed, drawn as shadows so they keep their
+more lines than the bar needed, and the 3px gap that held the second
+went with it, the buttons' own width keeping the glyphs about 7px
+apart), and take a thin sunken bevel while pressed, drawn as shadows so they keep their
 size. A button that opens a menu stays sunk while the menu is open.
 
 The web menu bar's titles hot-track, as Windows 98's did: a thin raised

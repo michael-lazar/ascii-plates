@@ -1725,14 +1725,12 @@ fieldset:disabled {
 }
 
 /*
- * Two buttons side by side are set a little apart, so their glyphs do
- * not read as one mark. No groove rules them off, nor the grip from
- * them: the grooves were taken out of every title bar, in both
- * appearances, as more lines than the bar needed.
+ * Buttons side by side touch: a 19px button round a glyph of 11 or 12
+ * leaves about 7px between glyphs, which keeps them apart. No groove
+ * rules them off, nor the grip from them: the grooves were taken out of
+ * every title bar, in both appearances, as more lines than the bar
+ * needed, and the 3px gap that held one went with it.
  */
-.panel-dock + .panel-dock {
-  margin-left: 3px;
-}
 
 .panel-body {
   padding: 4px;
