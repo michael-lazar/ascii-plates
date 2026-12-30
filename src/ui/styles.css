@@ -5549,15 +5549,16 @@ fieldset:disabled .muted {
 /*
  * The expanded sidebar's switch, in dark: a band in the panel title
  * bars' grey, as the head of the sidebar, since with no seam round the
- * canvas it ran on into the options bar above. Set in to the panels'
- * edges, and as tall as the ruler and level with it (51 to 68 in a
+ * canvas it ran on into the options bar above. Set in to the box that
+ * scrolls, the panels' left edge and the scrollbar's right, and as tall
+ * as the ruler and level with it (51 to 68 in a
  * window whose options bar ends at 49), so that the gap under it is the
  * panels' own two pixels. A hairline under it, a raised button and flat
  * were tried beside it behind a temporary key.
  */
 :root[data-appearance="dark"] .sidebar-column:not(.sidebar-collapsed-column) > .sidebar-switch {
   height: 17px;
-  margin: 2px 4px 0 2px;
+  margin: 2px 2px 0;
   border: 0;
   background: var(--surface-head);
 }
