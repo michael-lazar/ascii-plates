@@ -520,7 +520,7 @@ describe("menu state", () => {
     const template = menuTemplate({ ...ctx, state: { ...DEFAULT_MENU_STATE, backdrop: "dark" } });
     const backdrops = find(template, "Backdrop")!.submenu!;
     expect(backdrops.map((item) => [item.label, item.type, item.checked, item.command])).toEqual([
-      ["Match Canvas", "radio", false, "backdropPaper"],
+      ["Adapt to Color Theme", "radio", false, "backdropPaper"],
       ["Dark", "radio", true, "backdropDark"],
       ["Light", "radio", false, "backdropLight"],
     ]);

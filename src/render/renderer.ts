@@ -199,7 +199,7 @@ export function backdropColor(backdrop: Backdrop, paper: string): string {
 }
 
 /**
- * Whether a paper takes the dark backdrop under Match canvas. The split is
+ * Whether a paper takes the dark backdrop under Adapt to color theme. The split is
  * checkerTone's: dark where white would stand out from the paper more
  * than black would.
  */

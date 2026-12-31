@@ -86,7 +86,7 @@ const CURSORS: readonly { id: CursorStyle; label: string; title: string }[] = [
 
 /** What can be behind the canvas. */
 const BACKDROP_CHOICES: readonly { id: Backdrop; label: string }[] = [
-  { id: "paper", label: "Match canvas" },
+  { id: "paper", label: "Adapt to color theme" },
   { id: "dark", label: "Dark" },
   { id: "light", label: "Light" },
 ];

@@ -166,8 +166,9 @@ function asAppearance(value: unknown): AppearanceSetting {
 }
 
 /**
- * Anything else is read as Match canvas, the default: `canvas`, its old
- * name, and `appearance`, the Match appearance that was dropped.
+ * Anything else is read as Adapt to color theme (`paper`), the default:
+ * `canvas`, its old name, and `appearance`, the Match appearance that was
+ * dropped.
  */
 function asBackdrop(value: unknown): Backdrop {
   return (BACKDROPS as readonly unknown[]).includes(value) ? (value as Backdrop) : "paper";

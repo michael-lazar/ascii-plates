@@ -29,7 +29,7 @@ different thing and keeps the word: the setting needs another name.
   the attribute, not the media query, so the web build's override needs
   nothing more. Named _Appearance_, macOS's word for the same setting
   (verified), with _Match system_ to pair with the Backdrop's
-  _Match canvas_. View ▸ Appearance has the three as radios and _Next
+  _Match canvas_ (since renamed _Adapt to color theme_). View ▸ Appearance has the three as radios and _Next
   Appearance_ (`Cmd+Alt+Shift+D`), which fixes the other of light and
   dark from the one showing; View ▸ Backdrop sits beside it.
 - Done: the desktop app sets `nativeTheme.themeSource` from it (the page

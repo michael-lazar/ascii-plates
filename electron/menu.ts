@@ -222,7 +222,7 @@ export function appearanceCommand(appearance: string): string {
  * named as Settings names them, in the menu's Title Case.
  */
 export const BACKDROPS: readonly { backdrop: string; label: string }[] = [
-  { backdrop: "paper", label: "Match Canvas" },
+  { backdrop: "paper", label: "Adapt to Color Theme" },
   { backdrop: "dark", label: "Dark" },
   { backdrop: "light", label: "Light" },
 ];

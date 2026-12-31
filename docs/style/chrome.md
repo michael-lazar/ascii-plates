@@ -33,7 +33,7 @@ The canvas is not drawn on the chrome. Behind it is the backdrop,
 `CHROME.backdropDark` (#2e2e2e) or `CHROME.backdropLight` (#b8b8b8) in
 `src/render/renderer.ts`, chosen by `backdropColor`: by default dark
 behind a dark canvas and light behind a light one, judged by the plate's
-default background (_Match canvas_), or as the Backdrop setting
+default background (_Adapt to color theme_), or as the Backdrop setting
 fixes it. From 28 December 2026 it followed the chrome by default
 (_Match appearance_), as Illustrator's _Match User Interface Brightness_
 and GIMP's _From theme_ do (both verified), and matching the canvas was

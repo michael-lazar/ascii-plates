@@ -99,13 +99,13 @@ describe("the backdrop", () => {
     expect(loadPreferences(storage).backdrop).toBe("dark");
   });
 
-  it("keeps Match canvas", () => {
+  it("keeps Adapt to color theme", () => {
     const storage = fakeStorage();
     storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "paper" }));
     expect(loadPreferences(storage).backdrop).toBe("paper");
   });
 
-  it("reads Match canvas's old name, and the dropped Match appearance, as Match canvas", () => {
+  it("reads the old name of Adapt to color theme, and the dropped Match appearance, as it", () => {
     const storage = fakeStorage();
     storage.setItem("ascii-plates.library.v1", JSON.stringify({ backdrop: "canvas" }));
     expect(loadPreferences(storage).backdrop).toBe("paper");

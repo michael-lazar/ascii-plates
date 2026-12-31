@@ -6,6 +6,16 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The backdrop's default is called Adapt to color theme.** _Match
+  canvas_ promised the canvas's colour, but it only picks the dark or the
+  light grey by the document's default background, which is the theme's
+  _Bg_. _Adapt to theme_ could be read as following the appearance (the
+  dropped _Match appearance_), so _color_ ties it to the Theme Editor's
+  colours; _Dark or light by theme_ was the other option. The stored
+  value stays `paper`. The browser's appearance kept _Match system_ over
+  _Match browser_: a browser's own mode usually follows the system, and
+  the font dropdowns already say _(system)_ there.
+
 - **Fill outlines the cell it would match.** Fill had nothing under
   the pointer until a press, since the hover preview of its region went
   for flickering over the art and doing nothing for a finger. It is in

@@ -142,7 +142,7 @@ describe("SettingsDialog", () => {
 
     await user.click(screen.getByRole("tab", { name: "General" }));
     await user.selectOptions(screen.getByLabelText("Appearance"), "Dark");
-    await user.selectOptions(screen.getByLabelText("Backdrop"), "Match canvas");
+    await user.selectOptions(screen.getByLabelText("Backdrop"), "Adapt to color theme");
     await user.click(screen.getByRole("button", { name: "OK" }));
 
     expect(store.getState().prefs).toMatchObject({ appearance: "dark", backdrop: "paper" });
