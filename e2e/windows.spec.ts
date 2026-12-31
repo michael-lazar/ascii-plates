@@ -89,7 +89,11 @@ test.describe("windows", () => {
       .poll(() =>
         instance.window.evaluate(() => {
           const root = document.querySelector("#root")!;
-          return [innerHeight, root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth];
+          return [
+            innerHeight,
+            root.scrollHeight - root.clientHeight,
+            root.scrollWidth - root.clientWidth,
+          ];
         }),
       )
       .toEqual([620, 0, 0]);

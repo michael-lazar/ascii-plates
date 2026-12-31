@@ -10,7 +10,9 @@ describe("ReplaceDefaultsDialog", () => {
     renderUI(<ReplaceDefaultsDialog onClose={vi.fn()} />);
 
     expect(screen.getByRole("button", { name: "Replace" })).toBeDisabled();
-    expect(screen.getByText("No cells are currently using the default colors.")).toBeInTheDocument();
+    expect(
+      screen.getByText("No cells are currently using the default colors."),
+    ).toBeInTheDocument();
   });
 
   it("counts each channel, and replaces with the slot holding the default", async () => {

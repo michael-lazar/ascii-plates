@@ -532,7 +532,11 @@ export const LINE_CHANNEL_SHAPES: Record<
   Channel,
   ReadonlyArray<
     | { path: string; stroke?: "ink"; fill?: "ink" }
-    | { rect: { x: number; y: number; width: number; height: number; rx: number }; fill?: "blue"; stroke?: "ink" }
+    | {
+        rect: { x: number; y: number; width: number; height: number; rx: number };
+        fill?: "blue";
+        stroke?: "ink";
+      }
   >
 > = {
   char: [{ path: "M6.5 3V13M9.5 3V13M3 6.5H13M3 9.5H13", stroke: "ink" }],
