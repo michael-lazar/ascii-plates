@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { ATTRS, TOOLS } from "../src/state/types";
+import { ATTRS, SHOWN_TOOLS } from "../src/state/types";
 import { type LaunchedApp, launchApp, sendMenuCommand, sendOpenFile } from "./app";
 
 let instance: LaunchedApp;
@@ -107,11 +107,11 @@ test.describe("launching", () => {
   test("shows a usable set of controls", async () => {
     const { window } = instance;
 
-    // Every tool, every style switch, and twelve function keys. The Type
+    // Every shown tool, every style switch, and twelve function keys. The Type
     // tool is the one a fresh document opens with, and it has no options of
     // its own, so the only other .tool-buttons on screen are the tools.
     await expect(window.locator(".tool-button:not(.view-toggle, .attr-toggle)")).toHaveCount(
-      TOOLS.length,
+      SHOWN_TOOLS.length,
     );
     await expect(window.locator(".attr-toggle")).toHaveCount(ATTRS.length);
     // Grid, Guides, Reference Image and Preview.

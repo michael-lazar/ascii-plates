@@ -82,7 +82,9 @@ test.describe("the reference image", () => {
 
     await expect(instance.window.locator(".tool-options-name .is-current")).toHaveText("Reference");
     await expect(instance.window.locator(".statusbar")).toContainText("red.png");
-    await expect(instance.window.getByRole("slider", { name: "Opacity" })).toHaveValue("40");
+    await expect(
+      instance.window.getByRole("spinbutton", { name: /Reference opacity/ }),
+    ).toHaveValue("40");
 
     // Red at 40% over the paper: redder than it was, and not solid red.
     await expect.poll(middlePixel).not.toEqual(before);
