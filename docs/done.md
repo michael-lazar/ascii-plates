@@ -6,6 +6,15 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Select's icon is a dashed square.** It was Fluent's `select_object`,
+  whose corner handles read as a transform box and whose long lines read
+  as solid at 20px. `square_hint` (Regular) is the marquee paint programs
+  use (from memory) and pairs with the dashed Lasso: in the column, the
+  solid Box and Ellipse draw and the dashed shapes under them select. It
+  shares Box's outline, so the dashes alone tell the two apart; a wide
+  marquee drawn for the app was the runner-up. Explored in
+  https://claude.ai/artifact/5iQwWwD6LXYkuLooLECXrG.
+
 - **An ellipse is dragged corner to corner, framed and tagged as a box
   is.** Its size tag went when it stopped sharing the box's frame, which
   read as a square round a round shape. Putting the tag back alone looked

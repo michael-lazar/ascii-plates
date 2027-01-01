@@ -14,7 +14,7 @@ shipped in `public/licenses`, not credited on screen), at 20px unscaled, one ink
 Regular or Filled (https://claude.ai/artifact/2ToEFnJFoyodbEdXeUZJ3z,
 kept for revisiting the weights): Filled for Type, Fill, Stamp
 (Fluent's classification), Line, Dropper, Crop and B, I, U, S; Regular
-for the rest; table, frame, image and picture*in_picture_enter for the
+for the rest, Select being square_hint, dashed as the Lasso is; table, frame, image and picture*in_picture_enter for the
 view switches, the reference switch sharing the Reference tool's image.
 Fluent has no blink or reverse, so those are drawn in its manner: a lit
 cell beside a dashed unlit one, and an R knocked out of a rounded block.
