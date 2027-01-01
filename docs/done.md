@@ -6,6 +6,17 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **Deselecting goes back to the Text tool.** A click off a selection
+  already did, but Esc and _Deselect_ (Cmd+D, the menu, the bar) left
+  Select or Lasso in hand with nothing selected. They share
+  `clearSelection`, so all of them go back now, the cursor left where it
+  was. With nothing selected the tool stays, or Esc would put away a
+  Select just picked up; Pan stays too, since it only carries a
+  selection along. Photoshop keeps the marquee tool on deselect (from
+  memory), but there the next key is a shortcut and here it is text, and
+  a drag under the Text tool selects again. Delete and Cut keep the tool,
+  and so does Esc on a marquee still being dragged.
+
 - **The backdrop's default is called Adapt to color theme.** _Match
   canvas_ promised the canvas's colour, but it only picks the dark or the
   light grey by the document's default background, which is the theme's

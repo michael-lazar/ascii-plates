@@ -1967,6 +1967,29 @@ describe("reselect", () => {
     expect(store.getState().selection!.bounds).toEqual(bounds);
   });
 
+  it.each(["select", "lasso"] as const)("goes back to the Text tool from %s", (tool) => {
+    const { store } = selected();
+    store.setTool(tool);
+    const { cursor } = store.getState();
+    store.clearSelection();
+    expect(store.getState().selection).toBeNull();
+    expect(store.getState().tool).toBe("type");
+    expect(store.getState().cursor).toEqual(cursor);
+  });
+
+  it("keeps the tool when nothing was selected, and keeps Pan", () => {
+    const { store } = selected();
+    store.setSelection(null);
+    store.clearSelection();
+    expect(store.getState().tool).toBe("select");
+
+    store.selectAll();
+    store.setTool("pan");
+    store.clearSelection();
+    expect(store.getState().selection).toBeNull();
+    expect(store.getState().tool).toBe("pan");
+  });
+
   it("brings back one a tool dropped, picking Select up again", () => {
     const { store, bounds } = selected();
     store.setTool("brush");

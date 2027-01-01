@@ -439,6 +439,7 @@ describe("useKeyboard", () => {
 
       press("d", { ctrlKey: true });
       expect(store.getState().selection).toBeNull();
+      expect(store.getState().tool).toBe("type");
     });
 
     it("inverts the selection on Shift and the accelerator with I", () => {
@@ -459,6 +460,7 @@ describe("useKeyboard", () => {
       press("Escape");
 
       expect(store.getState().selection).toBeNull();
+      expect(store.getState().tool).toBe("type");
     });
 
     it("cancels a drag on Escape before touching the selection", () => {

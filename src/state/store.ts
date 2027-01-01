@@ -1959,9 +1959,19 @@ export class EditorStore {
     this.set({ selection: resizeSelection(lastSelection, plate.width, plate.height) });
   }
 
+  /**
+   * Let go of the selection: Esc and Deselect. Under Select and Lasso that
+   * goes back to the Text tool, as a click off the selection does, with
+   * the cursor left where it was. With nothing selected there is nothing
+   * to be finished with, so the tool stays; and so does Pan, which only
+   * carries a selection along.
+   */
   clearSelection(): void {
     this.commitFloating();
-    this.set({ selection: null });
+    const { selection, tool } = this.state;
+    if (!selection) return;
+    if (tool === "select" || tool === "lasso") this.setTool("type");
+    else this.set({ selection: null });
   }
 
   invertSelection(): void {
