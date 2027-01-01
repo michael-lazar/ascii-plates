@@ -326,8 +326,9 @@ function createDocumentWindow(
     backgroundColor: windowBackground(),
     title: name,
     // A native title bar on macOS cannot be given a colour. Hidden, it
-    // leaves its buttons over the page, which draws the bar in the
-    // chrome's own (src/ui/TitleBar.tsx).
+    // leaves its buttons over the page, which draws the bar: the chrome's
+    // colour in dark, the native look in light (src/ui/TitleBar.tsx). Hidden
+    // in both, since it cannot be changed once the window is made.
     ...(isMac ? { titleBarStyle: "hidden" as const } : {}),
     // The canvas is sized in CSS pixels and drawn at the device ratio.
     webPreferences: {

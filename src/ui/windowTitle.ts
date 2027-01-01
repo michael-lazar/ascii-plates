@@ -2,7 +2,9 @@
  * How much of the window's top its title bar takes, when the page draws it.
  *
  * On macOS the native title bar cannot be given a colour, so the host hides
- * it and the page draws a strip there in the chrome's own (TitleBar.tsx).
+ * it and the page draws a strip there (TitleBar.tsx), the chrome's own colour
+ * in dark and the native bar's in light. A window's title bar style is fixed
+ * when it is made, so light cannot go back to the native one.
  * The system still draws the window buttons over the strip. The host says
  * how tall it is, and 0 everywhere the system draws the whole bar: on
  * Windows and Linux, and in the browser. In full screen there is no bar,

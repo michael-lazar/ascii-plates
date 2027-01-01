@@ -63,10 +63,11 @@ half a pixel off whenever the window and the dialog differ by an odd
 number of pixels, which on a 1x screen blurs every bevel in it.
 
 The window's own title bar on macOS is drawn by the page (`.window-title`,
-`src/ui/TitleBar.tsx`): 32px of `--chrome` with the document's name centred
-in `--ui-size-display` bold, `--text-disabled` while another window is in
-front. It has no bevel or line under it, so it reads as one surface with
-the options bar. A dialog's backdrop does not dim it. The system takes
+`src/ui/TitleBar.tsx`), 32px tall with the document's name in
+`--ui-size-display` bold, greyed while another window is in front. In dark
+it is `--chrome` with the name centred and no line under it, so it reads
+as one surface with the options bar. In light it copies macOS 26's own:
+white, a #ebebeb hairline at its foot, the name beside the window buttons. A dialog's backdrop does not dim it. The system takes
 every press on it, so anything that floats is held below
 `titleBarHeight()` (`src/ui/windowTitle.ts`), `--window-title-height` in
 the stylesheet.

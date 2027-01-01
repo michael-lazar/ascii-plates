@@ -6,7 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **The title bar on macOS is the chrome's color.** Electron cannot tint a
+- **The title bar on macOS is the chrome's color in dark.** In light it
+  was liked better as it was, so there the page copies the native bar's
+  look (measured off an AppKit window). It is not the native bar: a
+  window's title bar style is fixed when it is made, and Appearance can
+  change while it is open. Electron cannot tint a
   native one, so it is hidden (`titleBarStyle: "hidden"`, which keeps the
   window buttons) and the page draws a 32px strip in its place, a native
   bar's height on macOS 26. Merging it into the options bar would have

@@ -577,6 +577,23 @@ body {
 }
 
 /*
+ * In light it is drawn as macOS 26 draws its own, measured off a native
+ * window: white, a hairline at its foot, and the name beside the buttons.
+ * Only dark takes the chrome's colour.
+ */
+:root:not([data-appearance="dark"]) .window-title {
+  justify-content: flex-start;
+  padding: 0 12px 0 84px;
+  background: #ffffff;
+  box-shadow: inset 0 -1px 0 #ebebeb;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+:root:not([data-appearance="dark"]) .window-title-inactive {
+  color: #858585;
+}
+
+/*
  * 744 by 620: as wide as an iPad mini held upright. The desktop window
  * stops at 780 (see electron/main.ts). Narrower than 744, the hotkeys,
  * their gaps already closed, run off the bar at about 742, the longest
