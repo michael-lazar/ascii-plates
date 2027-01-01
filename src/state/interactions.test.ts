@@ -11,6 +11,7 @@ import {
   cancelDrag,
   canvasPointer,
   commitCrop,
+  holdShapeKeys,
   type PointerInfo,
   pointerDown,
   pointerMove,
@@ -657,24 +658,55 @@ describe("box and ellipse tools", () => {
     expect(rows(store)).toEqual([".aaa..", ".aaa..", ".aaa.."]);
   });
 
-  it("draws an ellipse around the cell the drag began in", () => {
-    const store = setup(7, 5);
-    store.setTool("ellipse");
-    store.setShapeStyle("outline");
-    // The press is the centre and the release is a cell the curve has to
-    // run through, so the radii are solved for rather than read straight
-    // off the reach: two columns and two rows out puts the rim at three
-    // columns and two rows, which is seven across and five down.
-    drag(store, [3, 2], [5, 4]);
-    expect(rows(store)).toEqual([".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."]);
+  it("draws an ellipse corner to corner, whichever way the drag went", () => {
+    const ring = [".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."];
+    for (const [from, to] of [
+      [
+        [0, 0],
+        [6, 4],
+      ],
+      [
+        [6, 4],
+        [0, 0],
+      ],
+    ] as const) {
+      const store = setup(7, 5);
+      store.setTool("ellipse");
+      store.setShapeStyle("outline");
+      drag(store, [...from], [...to]);
+      expect(rows(store)).toEqual(ring);
+    }
   });
 
-  it("grows an ellipse outwards whichever way the drag went", () => {
+  it("draws from the middle with Alt held once the drag has begun", () => {
+    for (const tool of ["box", "ellipse"] as const) {
+      const store = setup(7, 5);
+      store.setTool(tool);
+      store.setShapeStyle("outline");
+      pointerDown(store, at(3, 2));
+      pointerMove(store, at(6, 4, { altKey: true }));
+      pointerUp(store, at(6, 4, { altKey: true }));
+      const end = tool === "box" ? "aaaaaaa" : ".aaaaa.";
+      expect(rows(store)).toEqual([end, "a.....a", "a.....a", "a.....a", end]);
+    }
+  });
+
+  it("still picks up the cell with Alt held before the press", () => {
     const store = setup(7, 5);
     store.setTool("ellipse");
-    store.setShapeStyle("outline");
-    drag(store, [3, 2], [1, 0]);
-    expect(rows(store)).toEqual([".aaaaa.", "a.....a", "a.....a", "a.....a", ".aaaaa."]);
+    pointerDown(store, at(3, 2, { altKey: true }));
+    expect(store.getState().drag).toBeNull();
+  });
+
+  it("takes Shift and Alt while the pointer is still", () => {
+    const store = setup(7, 5);
+    store.setTool("ellipse");
+    pointerDown(store, at(3, 2));
+    pointerMove(store, at(5, 3));
+    holdShapeKeys(store, { shift: true, alt: true });
+    expect(store.getState().drag).toMatchObject({ square: true, centered: true });
+    holdShapeKeys(store, { shift: false, alt: false });
+    expect(store.getState().drag).toMatchObject({ square: false, centered: false });
   });
 
   it("squares the box off to the eye, not to the cell count", () => {
@@ -710,11 +742,10 @@ describe("box and ellipse tools", () => {
     const store = setup(8, 4);
     store.setTool("ellipse");
     store.setShapeStyle("outline");
-    // Centred ten rows below the plate, with the release out on the rim of
-    // a shape thirteen cells in each direction: what crosses the canvas is
-    // the shoulder of a circle far bigger than it.
-    drag(store, [0, 14], [6, 2]);
-    expect(rows(store)).toEqual(["........", "aaaa....", "....aaa.", ".......a"]);
+    // From a corner up and left of the plate to one far below it: what
+    // crosses the canvas is the shoulder of a shape far bigger than it.
+    drag(store, [-8, 1], [8, 27]);
+    expect(rows(store)).toEqual(["........", "aaa.....", "...a....", "....a..."]);
   });
 
   it("erases on the right button instead of drawing", () => {

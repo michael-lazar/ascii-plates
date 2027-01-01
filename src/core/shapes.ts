@@ -31,29 +31,29 @@ interface Point {
   y: number;
 }
 
+/** How a shape drag is held: the keys that were down, as it stands. */
+export interface ShapeDragKeys {
+  /** Shift: squared off on screen, so a box is a square and an ellipse a circle. */
+  square: boolean;
+  /** Alt: the press is the middle rather than a corner. */
+  centered: boolean;
+}
+
 /**
  * The bounding box of a shape drag.
  *
- * The two shapes are dragged out differently, because they are described
- * differently. A rectangle is named by two opposite corners, so the drag
- * runs corner to corner. An ellipse is named by a centre and two radii --
- * nobody thinks of a circle as the thing inscribed in a square they have
- * not drawn yet -- so the press sets the centre and the drag names a point
- * on the rim, growing the shape outwards in all four directions at once.
- * That also makes every ellipse an odd number of cells across and down,
- * which is the only way a circle can have a cell at its middle.
+ * Both shapes run corner to corner, as they do in other art apps: the
+ * press is one corner of the box and the pointer holds the other. With
+ * `centered` the press is the middle instead, and the pointer still holds
+ * a corner, so the box is an odd number of cells each way.
  *
- * Holding shift squares it off -- on screen, not in cells. A cell is about
+ * `square` squares it off -- on screen, not in cells. A cell is about
  * twice as tall as it is wide in every monospace font, so an equal count of
  * rows and columns draws a tall rectangle and a visibly oval circle.
  * `aspect` is a cell's width over its height, and the constraint is applied
  * in that space, so a constrained drag gives back the shape the name
- * promises.
- *
- * A squared-off box takes the longer of its two sides, so it follows the
- * pointer rather than lagging behind whichever axis moved less. A squared
- * ellipse is a circle through the pointer, which is the same idea written
- * for a shape that has no sides.
+ * promises. It takes the longer of the two sides, so the shape follows the
+ * pointer rather than lagging behind whichever axis moved less.
  *
  * `span` is the width of the glyph the shape is drawn in. An emoji is two
  * columns wide, so a shape drawn in them is a whole number of emoji
@@ -61,14 +61,13 @@ interface Point {
  * `shapeStrokePoints` lays its stencil out a glyph at a time.
  */
 export function shapeRect(
-  kind: ShapeKind,
   from: Point,
   to: Point,
-  square: boolean,
+  { square, centered }: ShapeDragKeys,
   aspect: number,
   span: 1 | 2 = 1,
 ): Rect {
-  if (kind === "ellipse") return radiusRect(from, to, square, aspect, span);
+  if (centered) return centeredRect(from, to, square, aspect, span);
   const rect = cornerRect(from, to, square, aspect);
   if (span === 1) return rect;
 
@@ -101,90 +100,35 @@ function cornerRect(from: Point, to: Point, square: boolean, aspect: number): Re
 }
 
 /**
- * The box around a centre and a point on the rim, in cells.
+ * The box about a middle cell with the pointer at a corner, in cells.
  *
- * `from` is the middle cell and `to` is a cell the curve has to pass
- * through, so the box is a reach mirrored on both axes: always odd, always
- * centred on the cell the drag began in. Which side of the centre the
- * pointer is on does not matter, only how far away it is.
- *
- * The pointer is on the curve, not at the corner of the box around it.
- * Taking the two offsets as the two radii is the obvious reading of
- * "drag out a radius" and it is wrong everywhere except along an axis: an
- * ellipse is inscribed in its box and touches it only at four points, so
- * a drag out to the corner leaves the curve a long way inside the
- * pointer -- for a circle, a full 41% of the way back to the middle,
- * which is not a shape anyone was aiming at.
- *
- * So the radii are solved for instead, in screen units, from the one
- * thing the gesture actually says: the curve goes through here. That
- * leaves a degree of freedom, since any number of ellipses pass through a
- * point, and it is spent on keeping a drag along an axis meaning exactly
- * what it used to mean -- all reach to that side, nothing to the other.
- * The pair that does both is
- *
- *     a = sqrt(u * (u + v)),  b = sqrt(v * (u + v))
- *
- * for a pointer `u` across and `v` down from the centre, which satisfies
- * `u^2/a^2 + v^2/b^2 = 1` by construction. Drag straight out and `v` is
- * nought, so `a` is `u` and `b` is nothing. Drag at the diagonal and both
- * radii come out `sqrt(2)` times the reach, which is the circle through
- * the pointer.
- *
- * Shift asks for a circle, so there is nothing left to solve: both radii
- * are the distance to the pointer.
- *
- * An ellipse drawn in emoji is a whole number of them across, and that
- * cannot be centred on one column: an odd count puts a glyph in the middle
- * and an even one puts a seam there. So its middle is the edge of the
- * pressed cell nearer the pointer, and it grows a glyph at a time either
- * side of that -- one emoji wider each column the pointer moves, which is
- * the same rate a narrow ellipse grows at.
+ * A shape drawn in emoji is a whole number of them across, and that cannot
+ * be centred on one column: an odd count puts a glyph in the middle and an
+ * even one puts a seam there. So its middle is the edge of the pressed cell
+ * nearer the pointer, and it grows a glyph at a time either side of that,
+ * one emoji wider each column the pointer moves.
  */
-function radiusRect(from: Point, to: Point, square: boolean, aspect: number, span: 1 | 2): Rect {
+function centeredRect(from: Point, to: Point, square: boolean, aspect: number, span: 1 | 2): Rect {
   const ratio = aspect > 0 ? aspect : 1;
-  // Both reaches in cell heights, so they can be compared and combined.
-  const u = Math.abs(to.x - from.x) * ratio;
-  const v = Math.abs(to.y - from.y);
-  const sum = u + v;
+  let across = Math.abs(to.x - from.x);
+  let down = Math.abs(to.y - from.y);
+  // Half the width in glyphs, for a wide one.
+  if (span === 2) across = Math.max(1, across);
 
-  const a = square ? Math.hypot(u, v) : Math.sqrt(u * sum);
-  const b = square ? Math.hypot(u, v) : Math.sqrt(v * sum);
-
-  const ry = radiusCells(b);
-  const y = from.y - ry;
-  const height = ry * 2 + 1;
-
-  if (span === 2) {
-    // Measured from that edge, which is half a cell nearer the pointer
-    // than the middle of the pressed cell.
-    const glyphs = Math.max(1, radiusCells(a / ratio));
-    const middle = to.x < from.x ? from.x : from.x + 1;
-    return { x: middle - glyphs, y, width: glyphs * 2, height };
+  if (square) {
+    // Measured in cell heights, as in `cornerRect`. The narrow box has the
+    // middle column besides its two halves, and the wide one has not.
+    const middle = span === 1 ? 1 : 0;
+    const side = Math.max((across * 2 + middle) * ratio, down * 2 + 1);
+    across = Math.max(span - 1, Math.round((side / ratio - middle) / 2));
+    down = Math.round((side - 1) / 2);
   }
 
-  const rx = radiusCells(a / ratio);
-  return { x: from.x - rx, y, width: rx * 2 + 1, height };
-}
-
-/**
- * Whole cells of reach, from a radius measured in cells.
- *
- * Two corrections, both of them about the stencil rather than about the
- * geometry. `fillRow` samples cell centres against the ellipse inscribed
- * in the box, and a box of `2r + 1` cells inscribes a radius of `r + 0.5`
- * -- half a cell more than the reach it was built from -- so that half
- * cell comes off here, and the curve lands where it was asked to.
- *
- * What is left is rounded up rather than to the nearest cell. A radius
- * only exists in whole cells, and of the two it can land on, the larger
- * is the one that still has the pointer inside the shape: an ellipse a
- * cell wider than asked for is barely a different shape, and one a cell
- * narrower leaves the pointer outside the curve it drew, which is the
- * thing this whole arrangement is here to stop.
- */
-function radiusCells(reach: number): number {
-  return Math.max(0, Math.ceil(reach - 0.5));
+  const y = from.y - down;
+  const height = down * 2 + 1;
+  if (span === 1) return { x: from.x - across, y, width: across * 2 + 1, height };
+  const seam = to.x < from.x ? from.x : from.x + 1;
+  return { x: seam - across, y, width: across * 2, height };
 }
 
 /**

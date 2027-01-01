@@ -6,6 +6,25 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **An ellipse is dragged corner to corner, framed and tagged as a box
+  is.** Its size tag went when it stopped sharing the box's frame, which
+  read as a square round a round shape. Putting the tag back alone looked
+  added on, because a drag from the center leaves nothing at the corners
+  for a tag to belong to. So the drag changed instead. Krita's and GIMP's
+  manuals both describe dragging an ellipse inside its bounding rectangle
+  (verified), as Photoshop, Illustrator, Figma and Aseprite do (from
+  memory), and none found starts from the center. The press and the
+  pointer now hold the frame's corners, so the frame says what is being
+  held, and the tag sits where every other one does. Even sizes became
+  possible. Holding Alt once the drag has begun draws from the center,
+  for a box too, as it does for the crop, the reference image and a
+  ruler span; Alt before the press still picks up the cell. What was given
+  up is the curve passing through the pointer. Shift and Alt now take
+  effect on a shape with the pointer still; before, a key pressed without
+  moving changed the shape only as it landed. Every size tag is held at
+  the edge of the view when its corner is out of it. Explored in
+  https://claude.ai/artifact/JtgY5mYHYD2RyCmt7Zp7LB.
+
 - **No Deselect or Reselect command.** Select and Lasso had a button beside _Select
   all_ and _Invert_, the Edit menu an item, and both the key Cmd+D. Esc
   and a click off the selection do it, so all three are gone, though

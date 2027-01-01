@@ -195,11 +195,13 @@ for what happens there are deliberate:
   column. Backspace and Delete take the whole character, and so do Copy
   and Cut.
 
-**Box and ellipse** are dragged out the way each shape is described. A box
-runs corner to corner. An ellipse runs from its center outwards: the press
-is the middle and the drag is the radius, which is why every ellipse is an
-odd number of cells across and down, and why a circle has a cell at its
-middle. Both draw filled or as an outline, chosen with _Fill_ and
+**Box and ellipse** are dragged corner to corner: the press is one corner
+and the pointer holds the opposite one, so an ellipse can be any number of
+cells across and down. Hold Alt once the drag has begun to draw from the
+center instead: the press is the middle cell and the shape grows both
+ways, always an odd number of cells each way. Alt held before the press
+picks up the cell, as above. Shift and Alt work together, and pressing or
+letting go of either takes effect at once. Both draw filled or as an outline, chosen with _Fill_ and
 _Outline_ on the options bar; filled is where they start. Holding Shift squares the shape off against the shape of a
 cell, so a square is square and a circle is round on screen — roughly
 twice as many columns as rows, because that is what a monospace cell
@@ -207,13 +209,13 @@ measures. The drag is not pinned to the canvas: carry it past the edge, or
 press outside it, and the shape keeps growing, which is how you get a
 gentle arc across the canvas — the inside of a circle much larger than
 it. Only the part that falls on the canvas is drawn. As you drag, the
-glyphs are ghosted where they will land. A box gets a dashed frame round
-the outside of the cells it covers, with a tag on its top-left corner
-giving the size in cells, such as 5×7. An ellipse gets its curve dashed
-through the middles of its outermost cells, and no size tag. With an emoji loaded, a shape is
-laid out a whole emoji at a time, so it is always an even number of
-columns across and an ellipse grows by one emoji as the drag moves out a
-column.
+glyphs are ghosted where they will land. Either shape gets a dashed frame
+round the outside of the cells it covers, with a tag on its top-left
+corner giving the size in cells, such as 5×7. When that corner is out of
+view the tag is held at the edge of the view, as every size tag is. With
+an emoji loaded, a shape is laid out a whole emoji at a time, so it is
+always an even number of columns across, and one drawn from the center
+grows by one emoji as the drag moves out a column.
 
 **Spline** (hidden for now: it has no button and nothing in the window
 picks it up, but splines already in a plate still load, save and show,
@@ -645,7 +647,7 @@ a click off the selection does, but with the cursor where it was; with
 nothing selected it leaves the tool alone. Esc on a paste not yet
 placed throws it away and goes back to the Text tool too. While a marquee or a lasso is dragged out, a tag on
 its top-left corner gives its size in cells, such as 6×4, as Box
-does; for a lasso it is the size of the box it spans. A lasso
+and Ellipse do; for a lasso it is the size of the box it spans. A lasso
 being drawn shows the path traced so far as a solid line and the
 straight line that will close it back to the start as a dashed one.
 These outlines, like the dashed ones of a line or a shape being
@@ -1373,7 +1375,8 @@ version or the desktop app on a touch screen.
   screen. Hold one with a thumb while drawing with the other hand, or tap
   it to have it down for the next stroke only; tap it again to let it up
   unused. They do what the keyboard's keys do: Shift makes a box square
-  and adds to a selection, Alt picks up a cell, and so on. Shift with a
+  and adds to a selection, Alt picks up a cell or, held during a shape's
+  drag, draws it from the center, and so on. Shift with a
   swatch sets the background, and with a hotkey binds it.
 - **A pen** draws, and once one has touched the canvas a finger no longer
   does: one finger pans and two pinch, so a hand can rest on the screen.

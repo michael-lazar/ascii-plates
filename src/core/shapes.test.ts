@@ -18,52 +18,50 @@ function picture(kind: ShapeKind, style: ShapeStyle, rect: Rect): string[] {
   return rows.map((row) => row.join(""));
 }
 
+const PLAIN = { square: false, centered: false };
+const SQUARE = { square: true, centered: false };
+const CENTERED = { square: false, centered: true };
+
 function box(x: number, y: number, width: number, height: number): Rect {
   return { x, y, width, height };
 }
 
-describe("shapeRect, dragging a box out corner to corner", () => {
+describe("shapeRect, dragging corner to corner", () => {
   /** A cell twice as tall as it is wide, which is roughly every monospace. */
   const HALF = 0.5;
 
   it("spans both corners of a free drag", () => {
-    expect(shapeRect("box", { x: 2, y: 3 }, { x: 6, y: 5 }, false, HALF)).toEqual(box(2, 3, 5, 3));
+    expect(shapeRect({ x: 2, y: 3 }, { x: 6, y: 5 }, PLAIN, HALF)).toEqual(box(2, 3, 5, 3));
   });
 
   it("spans the same box however the drag was oriented", () => {
-    expect(shapeRect("box", { x: 6, y: 5 }, { x: 2, y: 3 }, false, HALF)).toEqual(box(2, 3, 5, 3));
+    expect(shapeRect({ x: 6, y: 5 }, { x: 2, y: 3 }, PLAIN, HALF)).toEqual(box(2, 3, 5, 3));
   });
 
   it("reaches wherever the drag went, including off the plate", () => {
-    expect(shapeRect("box", { x: 4, y: 4 }, { x: -6, y: -2 }, false, HALF)).toEqual(
-      box(-6, -2, 11, 7),
-    );
+    expect(shapeRect({ x: 4, y: 4 }, { x: -6, y: -2 }, PLAIN, HALF)).toEqual(box(-6, -2, 11, 7));
   });
 
   it("squares off to the eye, not to the cell count", () => {
     // Twenty columns of travel is ten cell heights across, so a square is
     // ten rows tall -- not twenty, which would draw a tall rectangle.
-    expect(shapeRect("box", { x: 0, y: 0 }, { x: 19, y: 2 }, true, HALF)).toEqual(
-      box(0, 0, 20, 10),
-    );
+    expect(shapeRect({ x: 0, y: 0 }, { x: 19, y: 2 }, SQUARE, HALF)).toEqual(box(0, 0, 20, 10));
   });
 
   it("squares off from the taller side when that is the longer one", () => {
-    expect(shapeRect("box", { x: 0, y: 0 }, { x: 3, y: 9 }, true, HALF)).toEqual(box(0, 0, 20, 10));
+    expect(shapeRect({ x: 0, y: 0 }, { x: 3, y: 9 }, SQUARE, HALF)).toEqual(box(0, 0, 20, 10));
   });
 
   it("falls back to equal counts when a cell is as wide as it is tall", () => {
-    expect(shapeRect("box", { x: 2, y: 3 }, { x: 9, y: 5 }, true, 1)).toEqual(box(2, 3, 8, 8));
+    expect(shapeRect({ x: 2, y: 3 }, { x: 9, y: 5 }, SQUARE, 1)).toEqual(box(2, 3, 8, 8));
   });
 
   it("squares off up and to the left as readily as down and to the right", () => {
-    expect(shapeRect("box", { x: 20, y: 20 }, { x: 11, y: 17 }, true, HALF)).toEqual(
-      box(11, 16, 10, 5),
-    );
+    expect(shapeRect({ x: 20, y: 20 }, { x: 11, y: 17 }, SQUARE, HALF)).toEqual(box(11, 16, 10, 5));
   });
 
   it("squares off past the plate's edge rather than stopping at it", () => {
-    expect(shapeRect("box", { x: 0, y: 0 }, { x: -19, y: -2 }, true, HALF)).toEqual(
+    expect(shapeRect({ x: 0, y: 0 }, { x: -19, y: -2 }, SQUARE, HALF)).toEqual(
       box(-19, -9, 20, 10),
     );
   });
@@ -71,104 +69,42 @@ describe("shapeRect, dragging a box out corner to corner", () => {
   it("collapses to the smallest square there is, which is two cells wide", () => {
     // One cell is a tall sliver; a pair side by side is as near square as
     // the grid gets.
-    expect(shapeRect("box", { x: 4, y: 4 }, { x: 4, y: 4 }, true, HALF)).toEqual(box(4, 4, 2, 1));
+    expect(shapeRect({ x: 4, y: 4 }, { x: 4, y: 4 }, SQUARE, HALF)).toEqual(box(4, 4, 2, 1));
   });
 
   it("treats a nonsense aspect as square cells rather than dividing by zero", () => {
-    expect(shapeRect("box", { x: 0, y: 0 }, { x: 5, y: 1 }, true, 0)).toEqual(box(0, 0, 6, 6));
+    expect(shapeRect({ x: 0, y: 0 }, { x: 5, y: 1 }, SQUARE, 0)).toEqual(box(0, 0, 6, 6));
   });
 });
 
-describe("shapeRect, dragging an ellipse out from its centre", () => {
+describe("shapeRect, dragging out from the middle", () => {
   const HALF = 0.5;
+  const middle = { x: 10, y: 10 };
 
-  it("mirrors the reach on both axes, so the press is the middle", () => {
-    // Straight out to the side: the whole reach goes into the horizontal
-    // radius and the ellipse is one row deep, with the pressed cell in the
-    // middle of it.
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 10 }, false, HALF)).toEqual(
-      box(7, 10, 7, 1),
-    );
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 10, y: 12 }, false, HALF)).toEqual(
-      box(10, 8, 1, 5),
-    );
+  it("mirrors the drag about the pressed cell, with the pointer at a corner", () => {
+    expect(shapeRect(middle, { x: 13, y: 12 }, CENTERED, HALF)).toEqual(box(7, 8, 7, 5));
   });
 
   it("cares how far the pointer went, not which way", () => {
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 7, y: 10 }, false, HALF)).toEqual(
-      box(7, 10, 7, 1),
-    );
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 7, y: 8 }, false, HALF)).toEqual(
-      shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 12 }, false, HALF),
-    );
-  });
-
-  it("grows past the pointer off the axis, so the curve passes through it", () => {
-    // Three columns and two rows of travel. Taken as the two radii that
-    // would be a seven by five box, whose curve misses the pointer by a
-    // wide margin -- the pointer is at the corner. Solved for instead, the
-    // box is eleven by seven and the curve runs through the cell the
-    // pointer is in.
-    expect(shapeRect("ellipse", { x: 10, y: 10 }, { x: 13, y: 12 }, false, HALF)).toEqual(
-      box(5, 7, 11, 7),
-    );
-  });
-
-  it("never draws a curve that stops short of the pointer", () => {
-    // The cells, not the arithmetic. Wherever the drag ends, that cell is
-    // inside the shape and the outline runs through it or through one of
-    // its neighbours -- a radius is a whole number of cells and the two it
-    // can round to are a cell apart, so a cell is as close as this gets.
-    // Checked all the way round, since it is the diagonals the corner
-    // reading got wrong.
-    const centre = { x: 40, y: 20 };
-    for (const dx of [-12, -7, -3, 0, 3, 7, 12]) {
-      for (const dy of [-6, -3, -1, 0, 1, 3, 6]) {
-        const to = { x: centre.x + dx, y: centre.y + dy };
-        const rect = shapeRect("ellipse", centre, to, false, HALF);
-        expect(shapePoints("ellipse", "fill", rect)).toContainEqual(to);
-
-        const outline = shapePoints("ellipse", "outline", rect);
-        const near = outline.some((p) => Math.abs(p.x - to.x) <= 1 && Math.abs(p.y - to.y) <= 1);
-        expect(near).toBe(true);
-      }
-    }
+    expect(shapeRect(middle, { x: 7, y: 8 }, CENTERED, HALF)).toEqual(box(7, 8, 7, 5));
   });
 
   it("is a single cell before the drag has gone anywhere", () => {
-    expect(shapeRect("ellipse", { x: 4, y: 4 }, { x: 4, y: 4 }, false, HALF)).toEqual(
-      box(4, 4, 1, 1),
-    );
+    expect(shapeRect(middle, middle, CENTERED, HALF)).toEqual(box(10, 10, 1, 1));
   });
 
-  it("reaches off the plate as freely as a box does", () => {
-    expect(shapeRect("ellipse", { x: 2, y: 2 }, { x: 9, y: 6 }, false, HALF)).toEqual(
-      box(-8, -3, 21, 11),
-    );
+  it("squares off to the eye about the middle", () => {
+    // Seventeen columns is eight and a half cell heights, and nine rows is
+    // the nearest odd count to it.
+    const keys = { square: true, centered: true };
+    expect(shapeRect({ x: 20, y: 20 }, { x: 28, y: 21 }, keys, HALF)).toEqual(box(12, 16, 17, 9));
   });
 
-  it("rounds a circle off to the eye, not to the cell count", () => {
-    // Eight columns of reach is four cell heights, so the vertical radius
-    // is four rows: nine deep and seventeen across.
-    expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 28, y: 21 }, true, HALF)).toEqual(
-      box(12, 16, 17, 9),
-    );
-  });
-
-  it("takes the taller reach when that is the longer one", () => {
-    expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 21, y: 24 }, true, HALF)).toEqual(
-      box(12, 16, 17, 9),
-    );
-  });
-
-  it("squares to the distance, so a circle reaches the pointer diagonally", () => {
-    // Eight columns and four rows is four cell heights each way, so the
-    // pointer is 5.66 cell heights out and the circle is that across --
-    // eleven rows deep. Taking the longer of the two reaches would have
-    // given nine, leaving the pointer outside the circle it drew.
-    expect(shapeRect("ellipse", { x: 20, y: 20 }, { x: 28, y: 24 }, true, HALF)).toEqual(
-      box(9, 14, 23, 13),
-    );
+  it("squares off from the taller reach when that is the longer one", () => {
+    const keys = { square: true, centered: true };
+    const rect = shapeRect({ x: 20, y: 20 }, { x: 21, y: 24 }, keys, HALF);
+    expect(rect.height).toBe(9);
+    expect(Math.abs(rect.width * HALF - rect.height)).toBeLessThanOrEqual(0.5);
   });
 });
 
@@ -319,7 +255,7 @@ describe("shapes drawn in a wide glyph", () => {
 
   /** Each glyph as "[]" from the column it starts in, around the box. */
   function emoji(kind: ShapeKind, from: { x: number; y: number }, to: { x: number; y: number }) {
-    const rect = shapeRect(kind, from, to, false, HALF, 2);
+    const rect = shapeRect(from, to, PLAIN, HALF, 2);
     const rows = Array.from({ length: rect.height }, () => new Array<string>(rect.width).fill("."));
     for (const p of shapeStrokePoints(kind, "outline", rect, SINGLE_CELL, plate, 2)) {
       rows[p.y - rect.y]![p.x - rect.x] = "[";
@@ -331,7 +267,7 @@ describe("shapes drawn in a wide glyph", () => {
   it("closes an ellipse's outline with no column a glyph cannot start in", () => {
     // Taken a column at a time, half this ring fell on the second column
     // of a glyph and was dropped, leaving it full of holes.
-    expect(emoji("ellipse", { x: 20, y: 10 }, { x: 24, y: 12 })).toEqual([
+    expect(emoji("ellipse", { x: 15, y: 7 }, { x: 26, y: 13 })).toEqual([
       "..[][][][]..",
       "..[]....[]..",
       "[]........[]",
@@ -342,33 +278,29 @@ describe("shapes drawn in a wide glyph", () => {
     ]);
   });
 
-  it("grows an ellipse a glyph at a time as the pointer moves out", () => {
+  it("grows a glyph at a time from the middle as the pointer moves out", () => {
     const widths = [1, 2, 3, 4, 5, 6].map(
-      (dx) => shapeRect("ellipse", { x: 20, y: 10 }, { x: 20 + dx, y: 10 }, false, HALF, 2).width,
+      (dx) => shapeRect({ x: 20, y: 10 }, { x: 20 + dx, y: 10 }, CENTERED, HALF, 2).width,
     );
     expect(widths).toEqual([2, 4, 6, 8, 10, 12]);
   });
 
-  it("centres an ellipse on the edge of the pressed cell nearer the pointer", () => {
-    const right = shapeRect("ellipse", { x: 20, y: 10 }, { x: 23, y: 10 }, false, HALF, 2);
-    const left = shapeRect("ellipse", { x: 20, y: 10 }, { x: 17, y: 10 }, false, HALF, 2);
+  it("centres on the edge of the pressed cell nearer the pointer", () => {
+    const right = shapeRect({ x: 20, y: 10 }, { x: 23, y: 10 }, CENTERED, HALF, 2);
+    const left = shapeRect({ x: 20, y: 10 }, { x: 17, y: 10 }, CENTERED, HALF, 2);
     expect(right.x + right.width / 2).toBe(21);
     expect(left.x + left.width / 2).toBe(20);
   });
 
-  it("is one glyph for a click", () => {
-    expect(shapeRect("ellipse", { x: 5, y: 5 }, { x: 5, y: 5 }, false, HALF, 2)).toEqual(
-      box(5, 5, 2, 1),
-    );
+  it("is one glyph for a click, from a corner or the middle", () => {
+    const at = { x: 5, y: 5 };
+    expect(shapeRect(at, at, PLAIN, HALF, 2)).toEqual(box(5, 5, 2, 1));
+    expect(shapeRect(at, at, CENTERED, HALF, 2)).toEqual(box(5, 5, 2, 1));
   });
 
   it("rounds a box up to whole glyphs on the side the pointer is", () => {
-    expect(shapeRect("box", { x: 4, y: 0 }, { x: 8, y: 2 }, false, HALF, 2)).toEqual(
-      box(4, 0, 6, 3),
-    );
-    expect(shapeRect("box", { x: 8, y: 0 }, { x: 4, y: 2 }, false, HALF, 2)).toEqual(
-      box(3, 0, 6, 3),
-    );
+    expect(shapeRect({ x: 4, y: 0 }, { x: 8, y: 2 }, PLAIN, HALF, 2)).toEqual(box(4, 0, 6, 3));
+    expect(shapeRect({ x: 8, y: 0 }, { x: 4, y: 2 }, PLAIN, HALF, 2)).toEqual(box(3, 0, 6, 3));
   });
 
   it("closes a box whose dragged width was odd", () => {

@@ -87,6 +87,17 @@ export interface PointerInfo {
   metrics: CellMetrics;
 }
 
+/**
+ * Shift or Alt pressed or let go with the pointer still: a shape being
+ * dragged takes it at once, so it does not change under the release.
+ */
+export function holdShapeKeys(store: EditorStore, keys: { shift: boolean; alt: boolean }): void {
+  const { drag } = store.getState();
+  if (drag?.kind !== "shape") return;
+  if (drag.square === keys.shift && drag.centered === keys.alt) return;
+  store.set({ drag: { ...drag, square: keys.shift, centered: keys.alt } });
+}
+
 /** A cell's width over its height, so a shape can be squared on screen. */
 function cellAspect(info: PointerInfo): number {
   return info.metrics.cellWidth / info.metrics.cellHeight;
@@ -258,6 +269,7 @@ export function pointerDown(store: EditorStore, info: PointerInfo): void {
           from: corner,
           to: corner,
           square: info.shiftKey,
+          centered: info.altKey,
           aspect: cellAspect(info),
           erasing,
         },
@@ -554,6 +566,7 @@ export function pointerMove(store: EditorStore, info: PointerInfo): void {
           ...drag,
           to: clampToReach(info.cell, plate.width, plate.height),
           square: info.shiftKey,
+          centered: info.altKey,
         },
       });
       return;
@@ -686,7 +699,13 @@ export function pointerUp(store: EditorStore, info: PointerInfo): void {
       store.set({ drag: null });
       const corner = clampToReach(info.cell, plate.width, plate.height);
       const span = drag.erasing ? 1 : store.brushSpan();
-      const rect = shapeRect(drag.shape, drag.from, corner, info.shiftKey, drag.aspect, span);
+      const rect = shapeRect(
+        drag.from,
+        corner,
+        { square: info.shiftKey, centered: info.altKey },
+        drag.aspect,
+        span,
+      );
       const points = shapeStrokePoints(
         drag.shape,
         state.shapeStyle,

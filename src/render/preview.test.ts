@@ -637,6 +637,7 @@ describe("previewCells", () => {
           from: { x: 1, y: 1 },
           to: { x: 4, y: 3 },
           square: false,
+          centered: false,
           aspect: 1,
           erasing: false,
         },

@@ -2,7 +2,6 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CROP_HANDLE_SIZE } from "@/core/crop";
 import { rectSelection } from "@/core/selection";
-import { shapeRect } from "@/core/shapes";
 import { canvasContexts } from "@/test/setup";
 import { drawAnywhere, layerCharAt, store as rawStore, renderUI } from "@/test/utils";
 import { CanvasView } from "@/ui/CanvasView";
@@ -935,42 +934,34 @@ describe("CanvasView", () => {
       expect(bottom - top).toBe(Math.round(4 * CELL_HEIGHT));
     });
 
-    it("traces an ellipse's curve through the middles of its cells", () => {
+    it("frames and tags an ellipse as it does a box", () => {
       const { store } = setup();
-      store.setTool("ellipse");
+      for (const tool of ["box", "ellipse"] as const) {
+        store.setTool(tool);
+        fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
+        fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
 
-      // Centred on (8, 6), its curve passing through (12, 8).
-      fireEvent.pointerDown(canvas(), { ...at(8, 6), button: 0, pointerId: 1 });
-      fireEvent.pointerMove(canvas(), { ...at(12, 8), button: 0, pointerId: 1 });
-
-      const box = shapeRect(
-        "ellipse",
-        { x: 8, y: 6 },
-        { x: 12, y: 8 },
-        false,
-        CELL_WIDTH / CELL_HEIGHT,
-      );
-      const xs = calls()
-        .filter((c) => c.name === "lineTo" || c.name === "moveTo")
-        .map((c) => c.args[0] as number);
-      // Half a cell in from either side: through the outermost glyphs.
-      expect(Math.min(...xs)).toBeCloseTo((box.x + 0.5) * CELL_WIDTH);
-      expect(Math.max(...xs)).toBeCloseTo((box.x + box.width - 0.5) * CELL_WIDTH);
-      // A curve, not a box, and no size on it.
-      expect(calls().filter((c) => c.name === "strokeRect")).toEqual([]);
-      expect(canvasContexts.at(-1)!.fillTexts.map((f) => f.text)).not.toContain(
-        `${box.width}×${box.height}`,
-      );
+        const { left, top, right, bottom } = guide();
+        expect(left).toBe(hairline(1 * CELL_WIDTH));
+        expect(top).toBe(hairline(1 * CELL_HEIGHT));
+        expect(right - left).toBe(Math.round(6 * CELL_WIDTH));
+        expect(bottom - top).toBe(Math.round(4 * CELL_HEIGHT));
+        expect(canvasContexts.at(-1)!.fillTexts.map((f) => f.text)).toContain("6×4");
+        // The glyphs show the curve; the guide is the frame alone.
+        expect(calls().filter((c) => c.name === "lineTo")).toEqual([]);
+        fireEvent.pointerUp(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+      }
     });
 
-    it("tags a box with its size as it is dragged", () => {
+    it("keeps the size tag in view when its corner is not", () => {
       const { store } = setup();
-      store.setTool("box");
+      store.setTool("ellipse");
+      fireEvent.pointerDown(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
+      fireEvent.pointerMove(canvas(), { ...at(-4, -3), button: 0, pointerId: 1 });
 
-      fireEvent.pointerDown(canvas(), { ...at(1, 1), button: 0, pointerId: 1 });
-      fireEvent.pointerMove(canvas(), { ...at(6, 4), button: 0, pointerId: 1 });
-      const texts = () => canvasContexts.at(-1)!.fillTexts.map((f) => f.text);
-      expect(texts()).toContain("6×4");
+      const tag = canvasContexts.at(-1)!.fillTexts.find((f) => f.text === "11×8")!;
+      expect(tag.x).toBeGreaterThanOrEqual(0);
+      expect(tag.y).toBeGreaterThanOrEqual(0);
     });
 
     it("tags a marquee and a lasso with their size as they are dragged", () => {

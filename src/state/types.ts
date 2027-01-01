@@ -97,6 +97,7 @@ export interface ToolDef {
  *   or more cells a row.
  * - Brush, Erase, Line, Box, Ellipse and Fill: Alt-click picks up the cell
  *   as the Dropper does, and keeps the tool.
+ * - Box and Ellipse: Alt held once the drag has begun draws from the center.
  * - Stamp: Alt-drag picks up the other way from the Copy/Cut switch, and
  *   with a stamp loaded takes a new one without Esc first; right-drag
  *   erases; Esc puts cut cells back, or else clears the stamp.
@@ -180,8 +181,8 @@ export const TOOLS: readonly ToolDef[] = [
     id: "ellipse",
     name: "Ellipse",
 
-    hint: "Drag from the center to draw an ellipse. Hold Shift for a circle.",
-    replaceHint: "Drag an ellipse from its center to replace a color. Hold Shift for a circle.",
+    hint: "Drag to draw an ellipse. Hold Shift for a circle.",
+    replaceHint: "Drag an ellipse to replace a color. Hold Shift for a circle.",
   },
   {
     id: "select",
@@ -1191,6 +1192,8 @@ export type DragState =
       to: Point;
       /** Shift held: the bounding box is squared off on screen. */
       square: boolean;
+      /** Alt held since the press: the press is the middle, not a corner. */
+      centered: boolean;
       /**
        * A cell's width over its height, taken when the drag began.
        *

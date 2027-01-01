@@ -299,44 +299,6 @@ function cellBox(
   return { x: viewport.offsetX + point.x * w, y: viewport.offsetY + point.y * h, w, h };
 }
 
-/** Segments in the traced ellipse outline. Smooth enough at any zoom. */
-const ELLIPSE_STEPS = 72;
-
-/**
- * Trace the ellipse through the centres of its outermost glyphs.
- *
- * Not round the outside of the cells: a cell stands at its own centre, so
- * a curve round the outside sits half a cell clear of every glyph it is
- * meant to describe. A glyph two cells wide stands a whole cell in.
- *
- * Stepped round as a polyline rather than drawn as an arc: the renderer's
- * context is a small hand-written interface, and a path of line segments
- * is indistinguishable from an arc at this size.
- */
-function strokeCellEllipse(
-  ctx: Canvas2D,
-  rect: Rect,
-  span: 1 | 2,
-  metrics: CellMetrics,
-  viewport: Viewport,
-): void {
-  const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
-  const rx = Math.max(0, ((rect.width - span) * origin.w) / 2);
-  const ry = Math.max(0, ((rect.height - 1) * origin.h) / 2);
-  const cx = origin.x + (rect.width * origin.w) / 2;
-  const cy = origin.y + (rect.height * origin.h) / 2;
-
-  ctx.beginPath();
-  for (let i = 0; i <= ELLIPSE_STEPS; i++) {
-    const angle = (i / ELLIPSE_STEPS) * Math.PI * 2;
-    const x = cx + rx * Math.cos(angle);
-    const y = cy + ry * Math.sin(angle);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-}
-
 function strokeCellRect(
   ctx: Canvas2D,
   from: Point,
@@ -361,20 +323,26 @@ const SIZE_TAG_FONT = "11px system-ui, 'Segoe UI', Tahoma, sans-serif";
 const SIZE_TAG_PAD = 3;
 const SIZE_TAG_HEIGHT = 15;
 
+/** A position moved no further than it takes to keep `size` pixels inside the view. */
+function held(at: number, size: number, view: number): number {
+  return Math.max(0, Math.min(at, view - size));
+}
+
 /**
  * A box's size, "5×7", tagged on its top-left corner: a shape, a marquee
  * or a lasso as it is dragged, and the crop area while the tool is in hand.
  *
  * Sat just above the box, where it covers nothing the shape is made of,
  * and tucked inside the top edge instead when the box runs too close to
- * the top of the view for it to fit. Drawn at a fixed pixel size: it is
- * chrome, and chrome does not zoom with the artwork.
+ * the top of the view for it to fit. Where the corner itself is out of
+ * view, the tag is held at the view's edge, so the size is always up.
+ * Drawn at a fixed pixel size: it is chrome, and chrome does not zoom with
+ * the artwork.
  */
 function drawSizeTag(
   ctx: Canvas2D,
   rect: { x: number; y: number; width: number; height: number },
-  metrics: CellMetrics,
-  viewport: Viewport,
+  { metrics, viewport, pixelRatio = 1 }: PreviewContext,
   /** Further room under the tag, to clear what sits on the corner: the crop's handle. */
   clearance = 0,
 ): void {
@@ -382,9 +350,10 @@ function drawSizeTag(
   const origin = cellBox({ x: rect.x, y: rect.y }, metrics, viewport);
   ctx.font = SIZE_TAG_FONT;
   const width = Math.ceil(ctx.measureText(text).width) + SIZE_TAG_PAD * 2;
-  const left = Math.round(origin.x);
+  const left = held(Math.round(origin.x), width, ctx.canvas.width / pixelRatio);
   const above = Math.round(origin.y) - SIZE_TAG_HEIGHT - 1 - clearance;
-  const top = above >= 0 ? above : Math.round(origin.y) + 2 + clearance;
+  const inside = Math.round(origin.y) + 2 + clearance;
+  const top = held(above >= 0 ? above : inside, SIZE_TAG_HEIGHT, ctx.canvas.height / pixelRatio);
 
   ctx.fillStyle = CHROME.sizeTag;
   ctx.fillRect(left, top, width, SIZE_TAG_HEIGHT);
@@ -914,7 +883,7 @@ function shapeDragRect(
   context: Pick<PreviewContext, "nibSpan">,
 ): Rect {
   const span = drag.erasing ? 1 : context.nibSpan;
-  return shapeRect(drag.shape, drag.from, drag.to, drag.square, drag.aspect, span);
+  return shapeRect(drag.from, drag.to, drag, drag.aspect, span);
 }
 
 /**
@@ -982,18 +951,9 @@ export function drawDragPreview(
       }
 
       ctx.setLineDash([3, 3]);
-      if (drag.shape === "ellipse") {
-        // The curve itself, which is what is being aimed at: the glyphs
-        // are a coarse sample of it, and say little about the curve.
-        const span = drag.erasing ? 1 : context.nibSpan;
-        inverted(ctx, () => strokeCellEllipse(ctx, rect, span, metrics, viewport));
-        ctx.setLineDash([]);
-        break;
-      }
-
       // The box the shape fills, dashed round the outside of its cells.
-      // It says how far the shape reaches, which the glyphs of an outline
-      // leave to be guessed.
+      // For an ellipse too: the press and the pointer are at its corners,
+      // where the curve never goes, so without it they hold nothing.
       inverted(ctx, () => {
         strokeCellRect(
           ctx,
@@ -1004,7 +964,7 @@ export function drawDragPreview(
         );
       });
       ctx.setLineDash([]);
-      drawSizeTag(ctx, rect, metrics, viewport);
+      drawSizeTag(ctx, rect, context);
       break;
     }
 
@@ -1016,12 +976,7 @@ export function drawDragPreview(
       ctx.strokeStyle = CHROME.selection;
       ctx.setLineDash([4, 4]);
       strokeCellRect(ctx, drag.from, drag.to, metrics, viewport);
-      drawSizeTag(
-        ctx,
-        rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y),
-        metrics,
-        viewport,
-      );
+      drawSizeTag(ctx, rectFromPoints(drag.from.x, drag.from.y, drag.to.x, drag.to.y), context);
       break;
     }
 
@@ -1064,7 +1019,7 @@ export function drawDragPreview(
         ctx.setLineDash([]);
       }
       const bounds = pointBounds(drag.points);
-      if (bounds) drawSizeTag(ctx, bounds, metrics, viewport);
+      if (bounds) drawSizeTag(ctx, bounds, context);
       break;
     }
 
@@ -1132,7 +1087,7 @@ export function drawCropFrame(ctx: Canvas2D, rect: Rect, context: PreviewContext
   const inside = framedInside(rect, plate);
   if (inside) strokeOutline(ctx, inside, view);
   strokeFrame(ctx, rect, view);
-  drawSizeTag(ctx, rect, metrics, viewport, Math.ceil(CROP_HANDLE_SIZE / 2));
+  drawSizeTag(ctx, rect, context, Math.ceil(CROP_HANDLE_SIZE / 2));
   ctx.restore();
 }
 

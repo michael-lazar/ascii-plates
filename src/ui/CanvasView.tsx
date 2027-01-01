@@ -68,6 +68,7 @@ import {
   canvasPointer,
   commitCrop,
   grabsSelection,
+  holdShapeKeys,
   PICKS_WITH_ALT,
   type PointerInfo,
   pointerDown,
@@ -100,13 +101,12 @@ const ZOOM_SENSITIVITY = 0.0025;
  * already has a text cursor -- so a box would only add noise.
  *
  * The box and the ellipse are left out for a different reason: the cell
- * under the pointer is not one of the cells they write. The ellipse's is
- * the centre, which is the one place on the shape that is certainly
- * empty, and the box's is a corner that only becomes a corner once the
- * drag has begun. A glyph shown there is a promise about a cell nothing
- * is going to be written to -- and once the drag is under way, both
- * shapes preview every cell they will set down, which is a better answer
- * than one cell outlined under the hand.
+ * under the pointer need not be one of the cells they write. It is a
+ * corner that only becomes one once the drag has begun, and an ellipse
+ * never covers its corners. A glyph shown there is a promise about a cell
+ * nothing is going to be written to -- and once the drag is under way,
+ * both shapes preview every cell they will set down, which is a better
+ * answer than one cell outlined under the hand.
  *
  * Fill acts on more than the cell under the pointer, but that cell is
  * the one it matches, so it outlines the glyph there as the Dropper does.
@@ -1154,13 +1154,15 @@ export function CanvasView(): React.ReactElement {
       altRef.current = held;
       // The Stamp's switch shows the way Alt flips it.
       store.setAltDown(held);
+      holdShapeKeys(store, { shift: shiftRef.current, alt: held });
       drawRef.current();
       showCanvasPointerRef.current();
     };
-    // Shift changes the selection tools' pointer, and nothing drawn.
+    // Shift changes the selection tools' pointer, and a shape being drawn.
     const holdShift = (held: boolean) => {
       if (shiftRef.current === held) return;
       shiftRef.current = held;
+      holdShapeKeys(store, { shift: held, alt: altRef.current });
       showCanvasPointerRef.current();
     };
     const down = (event: KeyboardEvent) => {
