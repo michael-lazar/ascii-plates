@@ -18,6 +18,8 @@ export const CHANNELS = {
   /** Save an exported theme, in the Save dialog with its own file type. */
   saveTheme: "theme:save",
   documentState: "plate:documentState",
+  /** The host telling a page whether its window is full screen. */
+  fullScreen: "window:fullScreen",
   menu: "menu",
   /** The keys that just chose a menu command, so the page can show them on a button. */
   menuAccelerator: "menu:accelerator",
@@ -62,6 +64,12 @@ export const CHANNELS = {
   /** Appearance (system, light or dark), from the page, for the native chrome. */
   setAppearance: "settings:setAppearance",
 } as const;
+
+/**
+ * How tall the strip is that the page draws for a title bar on macOS. The
+ * native one is this tall on macOS 26, and a little shorter before it.
+ */
+export const MAC_TITLE_BAR_HEIGHT = 32;
 
 /**
  * The command-line switch a window's page is told its Untitled name by:

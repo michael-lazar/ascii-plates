@@ -17,7 +17,7 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { CutSize } from "../src/core/formats";
 import type { Grid } from "../src/core/grid";
-import { CHANNELS, UNTITLED_ARG } from "./channels";
+import { CHANNELS, MAC_TITLE_BAR_HEIGHT, UNTITLED_ARG } from "./channels";
 import type { MenuState } from "./menu";
 
 function subscribe<T>(channel: string, handler: (payload: T) => void): () => void {
@@ -83,10 +83,16 @@ const bridge = {
   saveTheme: (contents: string, suggestedName: string) =>
     ipcRenderer.invoke(CHANNELS.saveTheme, contents, suggestedName) as Promise<string | null>,
 
-  /** Tell the window which document is open, for its title and proxy icon. */
+  /** Tell the window which document is open, for its title and modified dot. */
   setDocumentState: (state: { fileName: string; filePath: string | null; dirty: boolean }) => {
     ipcRenderer.send(CHANNELS.documentState, state);
   },
+
+  /** The height of the title bar the page is to draw; 0 where the system draws it. */
+  titleBarHeight: process.platform === "darwin" ? MAC_TITLE_BAR_HEIGHT : 0,
+
+  /** Whether the window is full screen, on load and as it changes. Returns an unsubscribe function. */
+  onFullScreen: (handler: (on: boolean) => void) => subscribe(CHANNELS.fullScreen, handler),
 
   /** Native menu commands. Returns an unsubscribe function. */
   onMenu: (handler: (command: string) => void) => subscribe(CHANNELS.menu, handler),

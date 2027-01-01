@@ -66,7 +66,8 @@ export type PanelSize = Pick<PanelPlacement, "x" | "y" | "growX" | "growY">;
  * so the grid always holds whole cells, and never below its docked size,
  * which is the size everything in it is laid out for. A held edge goes no
  * further than the app window's, and the edge across from it stays put.
- * A panel already hanging off the window is not made smaller for it.
+ * A panel already hanging off the window is not made smaller for it. `top`
+ * is the height of a title bar the page draws, which its top edge stops at.
  */
 export function resizePanel(
   start: PanelSize,
@@ -74,7 +75,7 @@ export function resizePanel(
   handle: ResizeHandle,
   dx: number,
   dy: number,
-  room: { width: number; height: number },
+  room: { width: number; height: number; top?: number },
   step: { x: number; y: number },
 ): PanelSize {
   const east = handle.includes("e");
@@ -93,7 +94,7 @@ export function resizePanel(
   const growY = south
     ? grow(start.growY, dy, room.height - box.bottom, step.y)
     : north
-      ? grow(start.growY, -dy, box.top, step.y)
+      ? grow(start.growY, -dy, box.top - (room.top ?? 0), step.y)
       : start.growY;
   return {
     x: west ? start.x - (growX - start.growX) : start.x,

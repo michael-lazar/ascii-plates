@@ -62,6 +62,15 @@ pixels (`useWholePixels` in `src/ui/Modal.tsx`), since centring puts it
 half a pixel off whenever the window and the dialog differ by an odd
 number of pixels, which on a 1x screen blurs every bevel in it.
 
+The window's own title bar on macOS is drawn by the page (`.window-title`,
+`src/ui/TitleBar.tsx`): 32px of `--chrome` with the document's name centred
+in `--ui-size-display` bold, `--text-disabled` while another window is in
+front. It has no bevel or line under it, so it reads as one surface with
+the options bar. A dialog's backdrop does not dim it. The system takes
+every press on it, so anything that floats is held below
+`titleBarHeight()` (`src/ui/windowTitle.ts`), `--window-title-height` in
+the stylesheet.
+
 Title bars are grey, except a dialog's. A floating window's is told from
 a docked panel's by depth and a grip rather than by colour; a dialog's is
 navy (`--title-bar`), since it is alone over a dimmed window; see Windows.

@@ -538,8 +538,42 @@ body {
   flex-direction: column;
   height: 100%;
   min-width: 744px;
-  min-height: 620px;
+  min-height: calc(620px + var(--window-title-height, 0px));
   background: var(--chrome);
+}
+
+/*
+ * The window's title bar on macOS, in place of the native one (TitleBar.tsx).
+ * The system draws its buttons over the left end, and takes every press on
+ * the strip, to move the window. Over a dialog's backdrop at 50, which does
+ * not dim a native title bar either.
+ */
+.window-title {
+  position: relative;
+  z-index: 51;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--window-title-height);
+  /* Clear of the window buttons, and as far in on the right, so the name is centred. */
+  padding: 0 84px;
+  background: var(--chrome);
+  color: var(--text);
+  font-size: var(--ui-size-display);
+  font-weight: bold;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-app-region: drag;
+}
+
+.window-title-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-title-inactive {
+  color: var(--text-disabled);
 }
 
 /*
@@ -1786,7 +1820,7 @@ fieldset:disabled {
   display: flex;
   flex-direction: column;
   max-width: 100vw;
-  max-height: 100vh;
+  max-height: calc(100vh - var(--window-title-height, 0px));
   box-shadow: var(--bevel-raised-inner), var(--drop-shadow);
 }
 

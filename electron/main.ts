@@ -42,7 +42,7 @@ import {
 import { type AgentServer, startAgentServer } from "./agentServer";
 import { type AgentEnvelope, type AgentTarget, agentSocketPath, ENABLE_ENV } from "./agentSocket";
 import { writeFileAtomic } from "./atomicWrite";
-import { CHANNELS, UNTITLED_ARG } from "./channels";
+import { CHANNELS, MAC_TITLE_BAR_HEIGHT, UNTITLED_ARG } from "./channels";
 import { DEFAULT_MENU_STATE, type MenuNode, type MenuState, menuTemplate } from "./menu";
 import {
   leftoverRecoveries,
@@ -282,9 +282,10 @@ function untitledName(): string {
 /**
  * The smallest the page in a window can be. `.app` in styles.css is held
  * to 620 high, and to 744 wide for an iPad held upright; the desktop
- * window stops a little wider than that.
+ * window stops a little wider than that. On macOS the page also draws the
+ * title bar, so it is taller by that.
  */
-const MIN_PAGE = { width: 780, height: 620 } as const;
+const MIN_PAGE = { width: 780, height: 620 + (isMac ? MAC_TITLE_BAR_HEIGHT : 0) } as const;
 
 /** Where a new window goes: down and right of the current one, or where the last one was. */
 function newBounds(): { bounds: Electron.Rectangle; maximized: boolean } {
@@ -324,6 +325,10 @@ function createDocumentWindow(
     minHeight: MIN_PAGE.height,
     backgroundColor: windowBackground(),
     title: name,
+    // A native title bar on macOS cannot be given a colour. Hidden, it
+    // leaves its buttons over the page, which draws the bar in the
+    // chrome's own (src/ui/TitleBar.tsx).
+    ...(isMac ? { titleBarStyle: "hidden" as const } : {}),
     // The canvas is sized in CSS pixels and drawn at the device ratio.
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -338,7 +343,7 @@ function createDocumentWindow(
   });
 
   // The minimum above is the whole window's, title bar and all, so the page
-  // was left 32 short of the 620 its layout is held to and scrolled. The
+  // was left short of the height its layout is held to and scrolled. The
   // frame is added to it here, rather than with `useContentSize`, because
   // the bounds saved and restored are the window's outer ones.
   const [outerWidth = 0, outerHeight = 0] = window.getSize();
@@ -389,6 +394,12 @@ function createDocumentWindow(
     event.preventDefault();
   });
 
+  const sayFullScreen = () => {
+    window.webContents.send(CHANNELS.fullScreen, window.isFullScreen());
+  };
+  window.on("enter-full-screen", sayFullScreen);
+  window.on("leave-full-screen", sayFullScreen);
+
   window.on("focus", () => {
     current = record;
     buildMenu(record.menuState);
@@ -415,6 +426,7 @@ function createDocumentWindow(
 
   // Every load, the first and any after a crash: the page starts empty.
   window.webContents.on("did-finish-load", () => {
+    sayFullScreen();
     if (sharedClipboard !== null) window.webContents.send(CHANNELS.clipboard, sharedClipboard);
     if (record.pending) handOver(record, record.pending);
     else if (record.recovering) handOverRecovered(record, record.recovering);
@@ -1126,8 +1138,8 @@ ipcMain.handle(CHANNELS.saveTheme, async (event, contents: string, suggestedName
 });
 
 /**
- * The renderer reports the open document so the window can carry a proxy
- * icon and the modified dot, the way a document-based app does. The title
+ * The renderer reports the open document so the window can carry its name
+ * and the modified dot, the way a document-based app does. The title
  * carries an asterisk too, since the dot is easy to miss and is
  * macOS's alone.
  */

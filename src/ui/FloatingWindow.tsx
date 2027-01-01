@@ -14,6 +14,7 @@
 import { useEffect, useRef } from "react";
 import { PANEL_IDS } from "@/state/types";
 import { CLOSE_ICON } from "@/ui/icons";
+import { titleBarHeight, useTitleBarHeight } from "@/ui/windowTitle";
 
 /** Under the dock target at 39 too, which is only there while a panel is carried over the sidebar. */
 const FRONT_Z = 40 + PANEL_IDS.length;
@@ -62,18 +63,19 @@ export function FloatingWindow({
   children,
 }: FloatingWindowProps): React.ReactElement {
   const boxRef = useRef<HTMLElement>(null);
+  const top = Math.max(useTitleBarHeight(), position.y);
   const onScreen = (x: number, y: number) => {
     const w = boxRef.current?.offsetWidth ?? 0;
     return {
       x: clamp(x, 0, Math.max(0, window.innerWidth - w)),
-      y: clamp(y, 0, Math.max(0, window.innerHeight - TITLE_HEIGHT)),
+      y: clamp(y, titleBarHeight(), Math.max(0, window.innerHeight - TITLE_HEIGHT)),
     };
   };
 
   const beginMove = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
     const grabX = event.clientX - position.x;
-    const grabY = event.clientY - position.y;
+    const grabY = event.clientY - top;
     const move = (e: PointerEvent) => {
       const at = onScreen(e.clientX - grabX, e.clientY - grabY);
       onMove(at.x, at.y);
@@ -105,7 +107,7 @@ export function FloatingWindow({
       ref={boxRef}
       className={`panel panel-floating ${className}`}
       aria-label={title}
-      style={{ left: position.x, top: position.y, zIndex: windowZ(behind, front) }}
+      style={{ left: position.x, top, zIndex: windowZ(behind, front) }}
       onPointerDownCapture={onRaise}
       onKeyDown={onKeyDown}
     >

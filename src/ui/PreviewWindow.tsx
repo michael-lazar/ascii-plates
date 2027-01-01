@@ -43,8 +43,8 @@ import {
   pictureSize,
   placePreview,
   type Rect,
+  type Room,
   resizePreview,
-  type Size,
   zoomPreviewAt,
 } from "@/state/previewWindow";
 import { toolNib } from "@/state/types";
@@ -53,6 +53,7 @@ import { windowZ } from "@/ui/FloatingWindow";
 import { useBlinking, useBlinkLit, useEditor, useStore } from "@/ui/hooks";
 import { CLOSE_ICON, FIT_ICON, MENU_ICON } from "@/ui/icons";
 import { menuArrows } from "@/ui/roving";
+import { titleBarHeight } from "@/ui/windowTitle";
 
 /**
  * The most cells the window follows a drag across. Past this a full draw
@@ -73,6 +74,11 @@ function previewTags(prefs: { previewFlipH: boolean; previewFlipV: boolean }): s
 /** How far one notch of the wheel zooms, as the canvas has it. */
 const ZOOM_SENSITIVITY = 0.01;
 
+/** The app's window, less a title bar the page draws. */
+function appRoom(): Room {
+  return { width: window.innerWidth, height: window.innerHeight, top: titleBarHeight() };
+}
+
 /** A gesture on the window in progress: a move by the title, or a resize. */
 type Gesture = { kind: "move"; rect: Rect } | { kind: "resize"; handle: PreviewHandle; rect: Rect };
 
@@ -89,10 +95,7 @@ export function PreviewWindow(): React.ReactElement {
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
   /** What the full-size picture was last drawn from, so a zoom or a pan only scales it. */
   const drawnRef = useRef<readonly unknown[] | null>(null);
-  const [room, setRoom] = useState<Size>(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
+  const [room, setRoom] = useState<Room>(appRoom);
   /** The canvas's box in the app's window, which is where the window first opens. */
   const [canvasBox, setCanvasBox] = useState<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const [gesture, setGesture] = useState<Gesture | null>(null);
@@ -143,10 +146,11 @@ export function PreviewWindow(): React.ReactElement {
     const layer = layerRef.current;
     if (!layer) return;
     const measure = () => {
+      const next = appRoom();
       setRoom((last) =>
-        last.width === window.innerWidth && last.height === window.innerHeight
+        last.width === next.width && last.height === next.height && last.top === next.top
           ? last
-          : { width: window.innerWidth, height: window.innerHeight },
+          : next,
       );
       const box = layer.getBoundingClientRect();
       setCanvasBox((last) =>

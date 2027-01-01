@@ -36,6 +36,7 @@ import { RESIZE_HANDLES, type ResizeHandle, resizePanel } from "@/state/panels";
 import type { DockTarget, PanelId } from "@/state/types";
 import { useEditor, useStore } from "@/ui/hooks";
 import { CLOSED_ICON, DOCK_ICON, FLOAT_ICON, OPEN_ICON } from "@/ui/icons";
+import { titleBarHeight, useTitleBarHeight } from "@/ui/windowTitle";
 
 /** Marks the sidebar as the place a dragged panel can be put back into. */
 export const DOCK_TARGET_ATTR = "data-dock-target";
@@ -110,7 +111,7 @@ function clamp(value: number, low: number, high: number): number {
 function onScreen(x: number, y: number, width: number): { x: number; y: number } {
   return {
     x: clamp(x, 0, Math.max(0, window.innerWidth - width)),
-    y: clamp(y, 0, Math.max(0, window.innerHeight - TITLE_HEIGHT)),
+    y: clamp(y, titleBarHeight(), Math.max(0, window.innerHeight - TITLE_HEIGHT)),
   };
 }
 
@@ -239,6 +240,9 @@ export function Panel({ id, title, children, openOn, resizeStep }: PanelProps): 
     if (floating) setOpen(true);
   }, [floating, setOpen]);
 
+  // A place it was left at before the page drew the title bar can be under it.
+  const windowTitle = useTitleBarHeight();
+
   const beginDrag = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
     const startX = event.clientX;
@@ -315,7 +319,11 @@ export function Panel({ id, title, children, openOn, resizeStep }: PanelProps): 
     // runs ahead of the edge it holds.
     target.setPointerCapture?.(event.pointerId);
     const move = (moved: PointerEvent) => {
-      const room = { width: window.innerWidth, height: window.innerHeight };
+      const room = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        top: titleBarHeight(),
+      };
       const dx = moved.clientX - startX;
       const dy = moved.clientY - startY;
       store.sizePanel(id, resizePanel(start, box, handle, dx, dy, room, resizeStep));
@@ -358,7 +366,7 @@ export function Panel({ id, title, children, openOn, resizeStep }: PanelProps): 
         floating
           ? ({
               left: placement.x,
-              top: placement.y,
+              top: Math.max(windowTitle, placement.y),
               zIndex: FLOAT_Z + placement.z,
               // Read by the panel's width here and by the grid's height inside.
               "--panel-grow-x": `${growX}px`,

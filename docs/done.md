@@ -6,6 +6,18 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **The title bar on macOS is the chrome's color.** Electron cannot tint a
+  native one, so it is hidden (`titleBarStyle: "hidden"`, which keeps the
+  window buttons) and the page draws a 32px strip in its place, a native
+  bar's height on macOS 26. Merging it into the options bar would have
+  saved the height, but crowded the tool's name and left little to drag
+  the window by. Given up: the proxy icon, and the folder menu a
+  Command-click on the name gave. The strip goes in full screen, where
+  the host tells the page (`window:fullScreen`). macOS takes every press
+  on it, so floating panels and windows stop below it, and the page's
+  smallest height is 652 there. Windows, Linux and the browser are
+  unchanged.
+
 - **Select's icon is a dashed square.** It was Fluent's `select_object`,
   whose corner handles read as a transform box and whose long lines read
   as solid at 20px. `square_hint` (Regular) is the marquee paint programs

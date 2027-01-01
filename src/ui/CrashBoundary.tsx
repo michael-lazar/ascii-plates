@@ -15,6 +15,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { store } from "@/state/store";
 import { APP_NAME_PLAIN } from "@/ui/brand";
 import { savePlate } from "@/ui/files";
+import { TitleBar } from "@/ui/TitleBar";
 
 interface CrashBoundaryProps {
   children: ReactNode;
@@ -39,7 +40,14 @@ export class CrashBoundary extends Component<CrashBoundaryProps, CrashBoundarySt
   override render(): ReactNode {
     const { error } = this.state;
     if (!error) return this.props.children;
-    return <CrashScreen error={error} />;
+    // The title bar too, or on macOS there is nothing to move the window by.
+    const { fileName, dirty } = store.getState();
+    return (
+      <>
+        <TitleBar fileName={fileName} dirty={dirty} />
+        <CrashScreen error={error} />
+      </>
+    );
   }
 }
 

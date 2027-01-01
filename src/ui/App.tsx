@@ -44,6 +44,7 @@ import { StatusBar } from "@/ui/StatusBar";
 import { useStrayFocus } from "@/ui/strayFocus";
 import { TextStylesWindow } from "@/ui/TextStylesWindow";
 import { ThemesWindow } from "@/ui/ThemesWindow";
+import { TitleBar } from "@/ui/TitleBar";
 import { ToolBar } from "@/ui/ToolBar";
 import { ToolOptions } from "@/ui/ToolOptions";
 import { useUnsavedDialog } from "@/ui/UnsavedDialog";
@@ -332,6 +333,8 @@ export function App(): React.ReactElement {
           </div>
         </div>
       ) : null}
+      <TitleBar fileName={state.fileName} dirty={state.dirty} />
+
       {/* On the desktop the OS menu bar is the menu; two would be confusing. */}
       {isDesktop() ? null : <MenuBar actions={actions} />}
 

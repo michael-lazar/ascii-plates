@@ -77,6 +77,14 @@ export interface Size {
   height: number;
 }
 
+/**
+ * The app's window, as room for the preview. `top` is the height of a title
+ * bar the page draws, which the preview stays below.
+ */
+export interface Room extends Size {
+  top?: number;
+}
+
 export interface Rect extends Size {
   x: number;
   y: number;
@@ -110,12 +118,12 @@ export function pictureSize(size: Size): Size {
 export function fitPreview(
   wanted: { width: number; height: number | null },
   aspect: number,
-  room: Size,
+  room: Room,
 ): Size {
   const height = wanted.height ?? previewHeight(wanted.width, aspect);
   return {
     width: Math.max(1, Math.floor(Math.min(wanted.width, room.width))),
-    height: Math.max(1, Math.floor(Math.min(height, room.height))),
+    height: Math.max(1, Math.floor(Math.min(height, room.height - (room.top ?? 0)))),
   };
 }
 
@@ -129,10 +137,10 @@ export function fitPreview(
  * carried between pixels had its title bar's buttons shaking as they
  * snapped to one side and then the other.
  */
-export function placePreview(at: { x: number; y: number }, size: Size, room: Size): Rect {
+export function placePreview(at: { x: number; y: number }, size: Size, room: Room): Rect {
   return {
     x: Math.round(Math.max(0, Math.min(room.width - size.width, at.x))),
-    y: Math.round(Math.max(0, Math.min(room.height - PREVIEW_TITLE, at.y))),
+    y: Math.round(Math.max(room.top ?? 0, Math.min(room.height - PREVIEW_TITLE, at.y))),
     width: size.width,
     height: size.height,
   };
@@ -169,7 +177,7 @@ export function resizePreview(
   handle: PreviewHandle,
   dx: number,
   dy: number,
-  room: Size,
+  room: Room,
   aspect: number | null,
 ): Rect {
   const east = handle.includes("e");
@@ -180,7 +188,9 @@ export function resizePreview(
   const maxWidth = Math.min(MAX_PREVIEW_SIDE, west ? start.x + start.width : room.width - start.x);
   const maxHeight = Math.min(
     MAX_PREVIEW_SIDE,
-    north ? start.y + start.height : Math.max(start.height, room.height - start.y),
+    north
+      ? start.y + start.height - (room.top ?? 0)
+      : Math.max(start.height, room.height - start.y),
   );
   const limit = (value: number, min: number, max: number) =>
     Math.round(Math.max(Math.min(min, max), Math.min(max, value)));

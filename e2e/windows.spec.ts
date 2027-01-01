@@ -96,7 +96,27 @@ test.describe("windows", () => {
           ];
         }),
       )
-      .toEqual([620, 0, 0]);
+      // On macOS the page draws the title bar too, 32 of it.
+      .toEqual([process.platform === "darwin" ? 652 : 620, 0, 0]);
+  });
+
+  test("draws its own title bar on macOS, which goes in full screen", async () => {
+    test.skip(process.platform !== "darwin", "The system draws the title bar elsewhere.");
+    const { app, window } = instance;
+    const bar = window.locator(".window-title");
+    await expect(bar).toHaveText("Untitled");
+    await edit(window);
+    await expect(bar).toHaveText("Untitled*");
+
+    // Said for it: a hidden window does not go into full screen.
+    const say = (on: boolean) =>
+      app.evaluate(({ BrowserWindow }, value) => {
+        BrowserWindow.getAllWindows()[0]!.webContents.send("window:fullScreen", value);
+      }, on);
+    await say(true);
+    await expect(bar).toHaveCount(0);
+    await say(false);
+    await expect(bar).toHaveText("Untitled*");
   });
 
   test("opens a file in the empty window rather than beside it", async () => {

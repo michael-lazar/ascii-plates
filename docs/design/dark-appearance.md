@@ -34,7 +34,7 @@ different thing and keeps the word: the setting needs another name.
   dark from the one showing; View ▸ Backdrop sits beside it.
 - Done: the desktop app sets `nativeTheme.themeSource` from it (the page
   sends it on the `settings:setAppearance` channel), so native menus, the
-  title bar and context menus match, and that is also what the pages'
+  title bar (since drawn by the page on macOS) and context menus match, and that is also what the pages'
   `prefers-color-scheme` reports. The main process keeps a copy in
   `session.json`, read before the first window, whose `backgroundColor`
   is the frame of the appearance it will open in (#d4d4d4 or #171c23,

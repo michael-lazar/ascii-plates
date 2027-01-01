@@ -1393,8 +1393,10 @@ version or the desktop app on a touch screen.
 ## On macOS
 
 It behaves as a document-based application: the window carries the
-document's name, a proxy icon you can drag, and the modified dot, with an
-asterisk after the name while there are unsaved changes. `.plate` files
+document's name and the modified dot, with an asterisk after the name
+while there are unsaved changes. The title bar is the same color as the
+rest of the window, in light and dark; dragging it moves the window, and
+it goes away in full screen. It has no proxy icon to drag. `.plate` files
 open on double-click or when dropped on the Dock icon, and appear under
 Open Recent. Closing with unsaved work asks first, and so does quitting,
 once for each window that has some. Window geometry is remembered, and

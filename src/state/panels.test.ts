@@ -77,6 +77,14 @@ describe("resizePanel", () => {
     });
   });
 
+  it("stops its top edge at a title bar the page draws", () => {
+    const under = { ...room, top: 32 };
+    expect(resizePanel(start, box, "n", 0, -500, under, { x: 22, y: 6 })).toMatchObject({
+      y: 32,
+      growY: 18,
+    });
+  });
+
   it("goes no smaller than docked", () => {
     const grown = { ...start, growX: 44, growY: 38 };
     expect(resizePanel(grown, box, "se", -500, -500, room, step)).toMatchObject({

@@ -89,6 +89,13 @@ describe("placePreview", () => {
     expect(placePreview({ x: 30, y: 900 }, size, ROOM).y).toBe(600 - PREVIEW_TITLE);
     expect(placePreview({ x: 30, y: -10 }, size, ROOM).y).toBe(0);
   });
+
+  it("stays below a title bar the page draws", () => {
+    const room = { ...ROOM, top: 32 };
+    expect(placePreview({ x: 30, y: 10 }, size, room).y).toBe(32);
+    const start = { x: 30, y: 52, width: 200, height: 150 };
+    expect(resizePreview(start, "n", 0, -500, room, null)).toMatchObject({ y: 32, height: 170 });
+  });
 });
 
 describe("firstPreviewPlace", () => {
