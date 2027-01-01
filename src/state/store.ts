@@ -1960,7 +1960,7 @@ export class EditorStore {
   }
 
   /**
-   * Let go of the selection: Esc and Deselect. Under Select and Lasso that
+   * Let go of the selection: Esc and Cmd+D. Under Select and Lasso that
    * goes back to the Text tool, as a click off the selection does, with
    * the cursor left where it was. With nothing selected there is nothing
    * to be finished with, so the tool stays; and so does Pan, which only

@@ -6,11 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **No Deselect button on the options bar.** Select and Lasso had one
-  beside _Select all_ and _Invert_. Esc, a click off the selection and
-  Cmd+D all do it, and it stays in the Edit menu, so the button only took
-  room; and since deselecting goes back to the Text tool, pressing it
-  would have swapped the bar out from under the pointer.
+- **No Deselect on the options bar or in the Edit menu.** Select and
+  Lasso had a button beside _Select all_ and _Invert_, and the menu an
+  item. Esc, a click off the selection and Cmd+D all do it, so both only
+  took room. Cmd+D is the page's own key now, in `useKeyboard.ts`, and
+  _Reselect_ stays in the menu, having no gesture of its own. Since
+  deselecting goes back to the Text tool, pressing the button would have
+  swapped the bar out from under the pointer.
 
 - **Deselecting goes back to the Text tool.** A click off a selection
   already did, but Esc and _Deselect_ (Cmd+D, the menu, the bar) left

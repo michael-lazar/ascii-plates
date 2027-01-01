@@ -389,12 +389,6 @@ export function menuTemplate(ctx: MenuContext): MenuNode[] {
       separator,
       { label: "Select All", accelerator: "CmdOrCtrl+A", command: "selectAll" },
       {
-        label: "Deselect",
-        accelerator: "CmdOrCtrl+D",
-        command: "deselect",
-        enabled: state.hasSelection,
-      },
-      {
         label: "Reselect",
         accelerator: "CmdOrCtrl+Shift+D",
         command: "reselect",

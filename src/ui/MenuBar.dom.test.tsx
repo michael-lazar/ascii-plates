@@ -319,19 +319,19 @@ describe("MenuBar", () => {
     expect(screen.queryByRole("menuitem", { name: /Revert to Saved/ })).toBeNull();
   });
 
-  it("enables Deselect only while there is a selection", async () => {
+  it("enables Crop to Selection only while there is a selection", async () => {
     const { user, store } = setup();
 
-    await user.click(screen.getByRole("button", { name: "Edit" }));
-    expect(item("Deselect")).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    expect(item("Crop to Selection")).toBeDisabled();
     await user.keyboard("{Escape}");
 
     const { width, height } = store.getState().plate;
     store.setSelection(rectSelection({ x: 0, y: 0, width: 3, height: 3 }, width, height));
 
-    await user.click(screen.getByRole("button", { name: "Edit" }));
-    await user.click(item("Deselect"));
-    expect(store.getState().selection).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Document" }));
+    await user.click(item("Crop to Selection"));
+    expect(store.getState().plate).toMatchObject({ width: 3, height: 3 });
   });
 
   it("selects the whole plate", async () => {
@@ -640,10 +640,10 @@ describe("MenuBar", () => {
       await user.keyboard("{End}{Home}");
       expect(document.activeElement).toBe(first);
 
-      // Deselect is disabled with nothing selected, and passed over.
+      // Reselect is disabled with nothing to bring back, and passed over.
       item("Select All").focus();
       await user.keyboard("{ArrowDown}");
-      expect(item("Deselect")).toBeDisabled();
+      expect(item("Reselect")).toBeDisabled();
       expect(item("Invert Selection")).toHaveFocus();
     });
 

@@ -129,12 +129,9 @@ describe("commandMap", () => {
       field.remove();
     });
 
-    it("selects everything, and deselects", () => {
+    it("selects everything", () => {
       run("selectAll");
       expect(store.getState().selection).not.toBeNull();
-
-      run("deselect");
-      expect(store.getState().selection).toBeNull();
     });
 
     it("inverts the selection", () => {
