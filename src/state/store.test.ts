@@ -1947,28 +1947,16 @@ describe("pasteText", () => {
   });
 });
 
-describe("reselect", () => {
-  function selected(): {
-    store: EditorStore;
-    bounds: { x: number; y: number; width: number; height: number };
-  } {
+describe("deselecting", () => {
+  function selected(): EditorStore {
     const store = setup();
     store.setTool("select");
-    const bounds = { x: 1, y: 1, width: 3, height: 2 };
-    store.setSelection(rectSelection(bounds, 8, 4));
-    return { store, bounds };
+    store.setSelection(rectSelection({ x: 1, y: 1, width: 3, height: 2 }, 8, 4));
+    return store;
   }
 
-  it("brings back a selection that was deselected", () => {
-    const { store, bounds } = selected();
-    store.clearSelection();
-    expect(store.getState().selection).toBeNull();
-    store.reselect();
-    expect(store.getState().selection!.bounds).toEqual(bounds);
-  });
-
   it.each(["select", "lasso"] as const)("goes back to the Text tool from %s", (tool) => {
-    const { store } = selected();
+    const store = selected();
     store.setTool(tool);
     const { cursor } = store.getState();
     store.clearSelection();
@@ -1978,7 +1966,7 @@ describe("reselect", () => {
   });
 
   it("keeps the tool when nothing was selected, and keeps Pan", () => {
-    const { store } = selected();
+    const store = selected();
     store.setSelection(null);
     store.clearSelection();
     expect(store.getState().tool).toBe("select");
@@ -1988,42 +1976,6 @@ describe("reselect", () => {
     store.clearSelection();
     expect(store.getState().selection).toBeNull();
     expect(store.getState().tool).toBe("pan");
-  });
-
-  it("brings back one a tool dropped, picking Select up again", () => {
-    const { store, bounds } = selected();
-    store.setTool("brush");
-    expect(store.getState().selection).toBeNull();
-    store.reselect();
-    expect(store.getState().tool).toBe("select");
-    expect(store.getState().selection!.bounds).toEqual(bounds);
-  });
-
-  it("does not keep the outline of a paste thrown away", () => {
-    const { store, bounds } = selected();
-    store.clearSelection();
-    store.pasteText("zz");
-    store.cancelFloating();
-    store.reselect();
-    expect(store.getState().selection!.bounds).toEqual(bounds);
-  });
-
-  it("keeps a selection that was moved, once it is deselected", () => {
-    const { store } = selected();
-    store.liftSelection(store.getState().selection!);
-    store.nudgeFloating(1, 0);
-    store.commitFloating();
-    const moved = store.getState().selection!.bounds;
-    store.clearSelection();
-    store.reselect();
-    expect(store.getState().selection!.bounds).toEqual(moved);
-  });
-
-  it("forgets the selection when another document is opened", () => {
-    const { store } = selected();
-    store.clearSelection();
-    store.newDocument(8, 4);
-    expect(store.getState().lastSelection).toBeNull();
   });
 });
 

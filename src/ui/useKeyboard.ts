@@ -212,8 +212,7 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
         const alt = web ? false : event.altKey;
 
         // The other of light and dark. By the key's place, since on a Mac
-        // Option and Shift turn D into another letter. Before Cmd+D, which
-        // a Ctrl+Alt+Shift+D would otherwise reach as d.
+        // Option and Shift turn D into another letter.
         if (alt && event.shiftKey && event.code === "KeyD") {
           event.preventDefault();
           store.nextAppearance(currentAppearance());
@@ -252,13 +251,6 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           case "a":
             event.preventDefault();
             store.selectAll();
-            return;
-          // Shift+Cmd+D, where Photoshop has Reselect. Cmd+D alone is
-          // nothing here: Esc and a click off the selection deselect.
-          case "d":
-            if (!event.shiftKey) return;
-            event.preventDefault();
-            store.reselect();
             return;
           // Shift+Cmd+I, where Photoshop has it. Cmd+I alone is italic.
           case "i":

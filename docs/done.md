@@ -6,12 +6,13 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **No Deselect command.** Select and Lasso had a button beside _Select
+- **No Deselect or Reselect command.** Select and Lasso had a button beside _Select
   all_ and _Invert_, the Edit menu an item, and both the key Cmd+D. Esc
   and a click off the selection do it, so all three are gone, though
-  Photoshop has the key (from memory). _Reselect_ keeps Cmd+Shift+D and
-  stays in the menu, having no gesture of its own. Since
-  deselecting goes back to the Text tool, pressing the button would have
+  Photoshop has the key (from memory). _Reselect_ and its
+  Cmd+Shift+D went with them, and so did the last selection the store
+  kept for it: one let go of comes back only with an undo that restores
+  it. Since deselecting goes back to the Text tool, pressing the button would have
   swapped the bar out from under the pointer.
 
 - **Deselecting goes back to the Text tool.** A click off a selection

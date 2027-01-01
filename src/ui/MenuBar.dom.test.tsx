@@ -640,10 +640,8 @@ describe("MenuBar", () => {
       await user.keyboard("{End}{Home}");
       expect(document.activeElement).toBe(first);
 
-      // Reselect is disabled with nothing to bring back, and passed over.
       item("Select All").focus();
       await user.keyboard("{ArrowDown}");
-      expect(item("Reselect")).toBeDisabled();
       expect(item("Invert Selection")).toHaveFocus();
     });
 

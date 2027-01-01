@@ -288,7 +288,6 @@ function initialState(prefs: Preferences, monospace: string | null = null): Edit
     pickApply: { char: true, fg: true, bg: true, attr: true },
     fillContiguous: DEFAULT_FILL.contiguous,
     selection: null,
-    lastSelection: null,
     floating: null,
     stamp: null,
     stampFromChar: false,
@@ -378,9 +377,6 @@ export class EditorStore {
    */
   private unrecorded = 0;
   private savedUnrecorded = 0;
-  /** The selection `noteDroppedSelection` last saw, and the last a held block owned. */
-  private seenSelection: Selection | null = null;
-  private heldSelection: Selection | null = null;
   /** The step and revision `settleDirty` last saw. */
   private seenStep: HistoryEntry | null = null;
   private seenRevision = 0;
@@ -437,26 +433,7 @@ export class EditorStore {
     if (dirty !== this.state.dirty) this.state = { ...this.state, dirty };
   }
 
-  /**
-   * Keep the selection that just went, for Reselect. One a held block
-   * owned -- a paste set down or thrown away -- was never a selection
-   * anyone made, so it is not kept.
-   */
-  private noteDroppedSelection(): void {
-    const { selection, floating } = this.state;
-    const was = this.seenSelection;
-    this.seenSelection = selection;
-    // The outline round a held block is the block's, not a selection
-    // anyone made. Once the block is set down and its outline stays, it
-    // is a selection like any other.
-    if (floating) this.heldSelection = selection;
-    else if (selection) this.heldSelection = null;
-    if (!was || selection || was === this.heldSelection) return;
-    if (was !== this.state.lastSelection) this.state = { ...this.state, lastSelection: was };
-  }
-
   private emit(): void {
-    this.noteDroppedSelection();
     this.settleDirty();
     this.forgetStaleHistoryMessage();
     this.relayHeld();
@@ -1096,8 +1073,6 @@ export class EditorStore {
     this.pending = null;
     this.pendingSplines = null;
     this.strokeEnd = null;
-    this.seenSelection = null;
-    this.heldSelection = null;
     this.savedStep = null;
     this.seenStep = null;
     this.savedUnrecorded = this.unrecorded;
@@ -1114,7 +1089,6 @@ export class EditorStore {
       filePath,
       dirty: false,
       selection: null,
-      lastSelection: null,
       floating: null,
       cursor: { x: 0, y: 0 },
       cursorShown: false,
@@ -1950,21 +1924,12 @@ export class EditorStore {
     return selection !== null && this.keyAnchor?.selection === selection;
   }
 
-  /** Bring back the last selection that went away, as Photoshop's Reselect does. */
-  reselect(): void {
-    const { lastSelection, plate } = this.state;
-    if (!lastSelection) return;
-    this.commitFloating();
-    this.holdSelection();
-    this.set({ selection: resizeSelection(lastSelection, plate.width, plate.height) });
-  }
-
   /**
-   * Let go of the selection, on Esc. Under Select and Lasso that
-   * goes back to the Text tool, as a click off the selection does, with
-   * the cursor left where it was. With nothing selected there is nothing
-   * to be finished with, so the tool stays; and so does Pan, which only
-   * carries a selection along.
+   * Let go of the selection, on Esc. Under Select and Lasso that goes
+   * back to the Text tool, as a click off the selection does, with the
+   * cursor left where it was. With nothing selected there is nothing to be
+   * finished with, so the tool stays; and so does Pan, which only carries
+   * a selection along.
    */
   clearSelection(): void {
     this.commitFloating();
