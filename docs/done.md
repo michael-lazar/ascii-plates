@@ -6,11 +6,11 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
-- **No Deselect on the options bar or in the Edit menu.** Select and
-  Lasso had a button beside _Select all_ and _Invert_, and the menu an
-  item. Esc, a click off the selection and Cmd+D all do it, so both only
-  took room. Cmd+D is the page's own key now, in `useKeyboard.ts`, and
-  _Reselect_ stays in the menu, having no gesture of its own. Since
+- **No Deselect command.** Select and Lasso had a button beside _Select
+  all_ and _Invert_, the Edit menu an item, and both the key Cmd+D. Esc
+  and a click off the selection do it, so all three are gone, though
+  Photoshop has the key (from memory). _Reselect_ keeps Cmd+Shift+D and
+  stays in the menu, having no gesture of its own. Since
   deselecting goes back to the Text tool, pressing the button would have
   swapped the bar out from under the pointer.
 

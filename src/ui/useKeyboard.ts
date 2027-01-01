@@ -253,11 +253,12 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
             event.preventDefault();
             store.selectAll();
             return;
-          // Shift+Cmd+D brings back what Cmd+D took, as in Photoshop.
+          // Shift+Cmd+D, where Photoshop has Reselect. Cmd+D alone is
+          // nothing here: Esc and a click off the selection deselect.
           case "d":
+            if (!event.shiftKey) return;
             event.preventDefault();
-            if (event.shiftKey) store.reselect();
-            else store.clearSelection();
+            store.reselect();
             return;
           // Shift+Cmd+I, where Photoshop has it. Cmd+I alone is italic.
           case "i":

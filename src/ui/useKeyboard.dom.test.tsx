@@ -431,15 +431,15 @@ describe("useKeyboard", () => {
   });
 
   describe("selection", () => {
-    it("selects everything and deselects again", () => {
+    it("selects everything, and leaves Cmd+D alone", () => {
       const { store } = setup();
 
       press("a", { ctrlKey: true });
       expect(store.getState().selection).not.toBeNull();
 
       press("d", { ctrlKey: true });
-      expect(store.getState().selection).toBeNull();
-      expect(store.getState().tool).toBe("type");
+      expect(store.getState().selection).not.toBeNull();
+      expect(store.getState().tool).toBe("select");
     });
 
     it("inverts the selection on Shift and the accelerator with I", () => {
