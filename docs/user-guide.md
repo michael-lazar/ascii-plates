@@ -645,7 +645,8 @@ selection that went away, whether it was deselected, cleared with Esc,
 clicked away or dropped by picking up a tool that does not keep one.
 Under Select or Lasso, Esc and _Deselect_ (`Cmd+D`) go back to the Text
 tool, as a click off the selection does, with the cursor where it was;
-with nothing selected they leave the tool alone. While a marquee or a lasso is dragged out, a tag on
+with nothing selected they leave the tool alone. Esc on a paste not yet
+placed throws it away and goes back to the Text tool too. While a marquee or a lasso is dragged out, a tag on
 its top-left corner gives its size in cells, such as 6×4, as Box and
 Ellipse do; for a lasso it is the size of the box it spans. A lasso
 being drawn shows the path traced so far as a solid line and the

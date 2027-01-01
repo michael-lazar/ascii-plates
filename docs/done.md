@@ -14,8 +14,11 @@ pending, so nothing here needs reading before picking something up.
   Select just picked up; Pan stays too, since it only carries a
   selection along. Photoshop keeps the marquee tool on deselect (from
   memory), but there the next key is a shortcut and here it is text, and
-  a drag under the Text tool selects again. Delete and Cut keep the tool,
-  and so does Esc on a marquee still being dragged.
+  a drag under the Text tool selects again. Esc on a paste not yet placed
+  goes back too: the paste had picked up Select, and throwing it away left
+  Select with nothing selected. Delete and Cut keep the tool, and so does
+  Esc on a marquee still being dragged or a move, which leaves its cells
+  selected.
 
 - **The backdrop's default is called Adapt to color theme.** _Match
   canvas_ promised the canvas's colour, but it only picks the dark or the

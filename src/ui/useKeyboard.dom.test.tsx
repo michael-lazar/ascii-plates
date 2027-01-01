@@ -463,6 +463,31 @@ describe("useKeyboard", () => {
       expect(store.getState().tool).toBe("type");
     });
 
+    it("goes back to the Text tool on Escape from a paste not yet placed", () => {
+      const { store } = setup();
+      store.pasteText("zz");
+      expect(store.getState().tool).toBe("select");
+
+      press("Escape");
+
+      expect(store.getState().floating).toBeNull();
+      expect(store.getState().selection).toBeNull();
+      expect(store.getState().tool).toBe("type");
+    });
+
+    it("keeps the tool on Escape from a move, with the cells still selected", () => {
+      const { store } = setup();
+      store.selectAll();
+      store.carrySelection(1, 0);
+      expect(store.getState().floating).not.toBeNull();
+
+      press("Escape");
+
+      expect(store.getState().floating).toBeNull();
+      expect(store.getState().selection).not.toBeNull();
+      expect(store.getState().tool).toBe("select");
+    });
+
     it("cancels a drag on Escape before touching the selection", () => {
       const { store } = setup();
       store.selectAll();

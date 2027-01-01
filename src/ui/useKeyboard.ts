@@ -434,8 +434,15 @@ export function useKeyboard(store: EditorStore, actions: KeyboardActions): void 
           // yet, so there is nothing to undo. A crop frame goes back around
           // the whole canvas, which is the same thing for a framing: it has
           // not been applied, so there is nothing to undo there either.
-          if (state.floating) store.cancelFloating();
-          else if (state.drag) cancelDrag(store);
+          if (state.floating) {
+            store.cancelFloating();
+            // A paste thrown away leaves nothing selected, so it goes back
+            // to the Text tool as deselecting does. A lifted block goes
+            // back with its selection round it, and keeps the tool.
+            if (state.floating.pasted && (state.tool === "select" || state.tool === "lasso")) {
+              store.setTool("type");
+            }
+          } else if (state.drag) cancelDrag(store);
           // A selected ruler mark is let go before anything on the canvas:
           // it was the last thing pressed, and the canvas clears it.
           else if (store.selectedRulerMark() !== null) store.selectRulerMark(null);
