@@ -644,8 +644,8 @@ Under Select or Lasso, Esc deselects and goes back to the Text tool, as
 a click off the selection does, but with the cursor where it was; with
 nothing selected it leaves the tool alone. Esc on a paste not yet
 placed throws it away and goes back to the Text tool too. While a marquee or a lasso is dragged out, a tag on
-its top-left corner gives its size in cells, such as 6×4, as Box and
-Ellipse do; for a lasso it is the size of the box it spans. A lasso
+its top-left corner gives its size in cells, such as 6×4, as Box
+does; for a lasso it is the size of the box it spans. A lasso
 being drawn shows the path traced so far as a solid line and the
 straight line that will close it back to the start as a dashed one.
 These outlines, like the dashed ones of a line or a shape being
