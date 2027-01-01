@@ -65,13 +65,13 @@ describe("a button's shortcut", () => {
 
   it("leaves a disabled button up", () => {
     const { store } = renderUI(<App />);
-    store.setTool("select");
-    const deselect = screen.getByRole("button", { name: "Deselect" });
+    store.setTool("stamp");
+    const clear = screen.getByTitle("Clear the stamp (Esc)");
 
-    fireEvent.keyDown(window, { key: "d", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "Escape" });
 
-    expect(deselect).toBeDisabled();
-    expect(deselect).not.toHaveAttribute(KEY_PRESSED_ATTR);
+    expect(clear).toBeDisabled();
+    expect(clear).not.toHaveAttribute(KEY_PRESSED_ATTR);
   });
 
   it("keeps a button down that its own key has just disabled", () => {

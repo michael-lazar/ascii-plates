@@ -394,16 +394,16 @@ describe("ToolOptions", () => {
       const { store, user } = renderUI(<ToolOptions />);
       store.setTool("select");
 
-      // Nothing selected, so there is nothing to drop -- but the button
+      // Nothing selected, so there is nothing to delete -- but the button
       // holds its place, because a control that comes and goes is the
       // thing this bar exists to stop.
-      expect(screen.getByRole("button", { name: "Deselect" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
 
       await user.click(screen.getByRole("button", { name: "Select all" }));
       expect(store.getState().selection).not.toBeNull();
-      expect(screen.getByRole("button", { name: "Deselect" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
 
-      await user.click(screen.getByRole("button", { name: "Deselect" }));
+      await user.click(screen.getByRole("button", { name: "Invert" }));
       expect(store.getState().selection).toBeNull();
     });
 
@@ -469,7 +469,7 @@ describe("ToolOptions", () => {
         "pan",
       ] as const) {
         store.setTool(tool);
-        for (const name of ["Select all", "Deselect", "Apply", "Reset", "Remove"]) {
+        for (const name of ["Select all", "Invert", "Apply", "Reset", "Remove"]) {
           expect(screen.queryByRole("button", { name })).toBeNull();
         }
       }

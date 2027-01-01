@@ -261,15 +261,6 @@ const SELECTION_COMMANDS: CommandGroup = {
       },
     },
     {
-      name: "Deselect",
-      hint: `Deselect (${accelLabel("D")})`,
-      shortcut: accelChord("D"),
-      enabled: (state) => state.selection !== null,
-      run: (store) => {
-        store.clearSelection();
-      },
-    },
-    {
       name: "Invert",
       hint: `Select every cell outside the selection (${accelLabel("Shift+I")})`,
       shortcut: accelChord("Shift+I"),

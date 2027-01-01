@@ -6,6 +6,12 @@ Current work is in [CLAUDE.md](../CLAUDE.md).
 This is a record rather than a list to work from: nothing here is
 pending, so nothing here needs reading before picking something up.
 
+- **No Deselect button on the options bar.** Select and Lasso had one
+  beside _Select all_ and _Invert_. Esc, a click off the selection and
+  Cmd+D all do it, and it stays in the Edit menu, so the button only took
+  room; and since deselecting goes back to the Text tool, pressing it
+  would have swapped the bar out from under the pointer.
+
 - **Deselecting goes back to the Text tool.** A click off a selection
   already did, but Esc and _Deselect_ (Cmd+D, the menu, the bar) left
   Select or Lasso in hand with nothing selected. They share
