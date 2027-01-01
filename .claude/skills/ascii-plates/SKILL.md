@@ -123,9 +123,9 @@ the plate with that layer.
 | `stroke(points, { tool })` | Drag the pointer through cells with a tool, as a hand would |
 | `log(...)`, `args` | Print back to the terminal; the JSON given with `--args` |
 
-The Ellipse tool drags from the centre, and the curve passes *through*
-the pointer, so a `stroke` with it is hard to aim: use `shape` for a box
-or an ellipse of a known size. A run leaves the Recent characters as
+The Box and Ellipse tools drag corner to corner, so a `stroke` with
+either fills the rectangle between its first and last points. `shape`
+takes the rectangle directly. A run leaves the Recent characters as
 they were, whatever it types.
 
 `return` a value to have it printed. A script that throws changes nothing.

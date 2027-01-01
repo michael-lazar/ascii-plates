@@ -25,7 +25,6 @@ Do not consider a tooltip as sufficient to explain what an input or button does.
 ## Open Issues
 
 - Pick the character wells for the dark appearance (with the chrome, black on white, or the hotkey keys in the brush's colours, stepped by the temporary Ctrl+Alt+Shift+D in src/ui/appearancePreview.ts), then drop the others and the key.
-- Bring back the measurement display for the ellipse tool, consider best way to do it.
 
 ## Parked Issues
 
